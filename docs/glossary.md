@@ -79,6 +79,13 @@ Extend this file whenever a lecture introduces new notation. Conventions follow 
 | MLP / fully connected NN | x⁽ˡ⁾ = ϕ((W⁽ˡ⁾)ᵀx⁽ˡ⁻¹⁾ + b⁽ˡ⁾), L hidden layers of K neurons, ϕ = activation (⚠ same letter as feature map); O(dK + K²L) parameters (lecture 07b). |
 | Activations | sigmoid σ; ReLU (x)₊ = max{0, x}; GELU x·Φ(x) ≈ x·σ(1.702x). |
 | Universal approximation (Barron) | one hidden layer, n neurons: ∫_{‖x‖≤r}(f − fₙ)² ≤ (2Cr)²/n if ∫\|ω\|\|f̂(ω)\|dω ≤ C. ReLU nets = exactly the continuous PWL functions in 1-D (weight = slope change, bias = kink). |
+| Backpropagation, z⁽ˡ⁾, δ⁽ˡ⁾ | z⁽ˡ⁾ = (W⁽ˡ⁾)ᵀx⁽ˡ⁻¹⁾ + b⁽ˡ⁾ (pre-activation), δ⁽ˡ⁾ = ∂ℒₙ/∂z⁽ˡ⁾; δ⁽ᴸ⁺¹⁾ = z⁽ᴸ⁺¹⁾ − yₙ, δ⁽ˡ⁾ = (W⁽ˡ⁺¹⁾δ⁽ˡ⁺¹⁾) ⊙ ϕ′(z⁽ˡ⁾); ∂ℒₙ/∂wᵢⱼ⁽ˡ⁾ = δⱼ⁽ˡ⁾xᵢ⁽ˡ⁻¹⁾, ∂ℒₙ/∂bⱼ⁽ˡ⁾ = δⱼ⁽ˡ⁾; cost O(K²L) (lecture 08a). ⊙ = Hadamard (entrywise) product. |
+| He initialization | wᵢ ∼ 𝒩(0, σ²I) with σ² = 2/K for ReLU (preserves the variance of pre-activations); Xavier = 1/K. |
+| BatchNorm / LayerNorm | normalize each pre-activation over the mini-batch (BN; fixed EMA statistics at inference) / over the features of one sample (LN; same at train and test), then γ ⊙ z̄ + β. |
+| Convolution (filter f, size K, stride S, padding P) | xₙ,ₘ⁽¹⁾ = Σ_{k,l} f_{k,l}x⁽⁰⁾_{nS+k,mS+l}; weight sharing + local connectivity; W_out = ⌊(W_in + 2P − K)/S⌋ + 1; receptive field 1 + Σⱼ(K⁽ʲ⁾ − 1)Πᵢ<ⱼS⁽ⁱ⁾ (lecture 08b). |
+| Pooling | max / average over a window, downsampling, no parameters. |
+| Residual / skip connection | Y = R(X) + X; makes very deep nets trainable. |
+| Weight decay, dropout, data augmentation | ℓ₂ penalty (λ/2)Σ‖W⁽ˡ⁾‖²_F (biases excluded), step (1 − ηλ)w − η∇ℒ / keep each node with prob. p at training, scale by p at test (or 1/p at train) / label-preserving transforms τ added to the training set. |
 | k-NN, nbh_{S,k}(x) | k nearest training points to x; predict majority vote (classif.) / average (regression). Non-parametric, no training. |
 | Curse of dimensionality | in high d, neighbourhoods are not local (box capturing 1 % of U[0,1]¹⁰ has side 0.63); N must grow exponentially in d. |
 | 1-NN bound | 𝔼[L(f_S)] ≤ 2L(f*) + 4c√d N^{−1/(d+1)} for c-Lipschitz η(x) = ℙ(Y = 1 \| x). |

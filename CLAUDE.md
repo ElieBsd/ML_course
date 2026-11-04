@@ -25,7 +25,7 @@ labs/exNN/solution/                 official solutions (published ~1 week later,
 labs/exNN/template/test_utils.py    doctest runner: `test(fn)` checks the docstring examples
 exam/final-exam-YYYY[-solutions].pdf   finals 2016–2025 (all have solutions)
 exam/mock-midterm-exam/             mock midterms 2014, 2015, 2017, 2018 (with solutions)
-projects/                           (not yet present; will hold project1/, project2/)
+projects/projectN/                  official P1/P2 material; projects/project2/CLAUDE.md = our P2 context
 docs/                               agent-facing documentation (this system)
 ```
 

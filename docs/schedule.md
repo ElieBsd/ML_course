@@ -13,19 +13,19 @@ Status column = **the student's personal progress** (not just what is published)
 | 6 | 10-13 | Support Vector Machines (06a, Jaggi) | k-NN & curse of dimensionality (06b, Jaggi) | Lab 6 (10-15): SVM via SGD (primal) + coordinate ascent (dual) | Slides 06a/06b + ex06 template + ex05 solution pulled 2026-10-13 | ✅ sheet ready 2026-10-13 (`docs/lectures/06-svm-knn.md`); **06a caught up 2026-10-15 (sl. 1–27; sl. 9 skimmed, sl. 22–23 light)**; **06b caught up 2026-10-20** (proofs p. 37–46 idea only); **week-6 cards done 2026-10-20** (24 own + 34 official); lab 6 ⏳ |
 | — | 10-20 | *semester break (not counted in the week numbering)* | — | — | — | — |
 | 7 | 10-27 | Kernel ridge regression & kernel trick (07a, Flammarion) | NN: basic structure, representation power (07b, Flammarion) | Lab 7 (10-29): kernels theory, softmax cross-entropy, PyTorch intro (2-D function approx., MNIST) | **Project 1 due 10-29** · slides 07a/07b + ex07 template pulled 2026-10-28 | ✅ sheet ready 2026-10-28 (`docs/lectures/07-kernels-neural-networks.md`); 07a ✅ 2026-10-28 (18–22 quickly; proofs 19–20 skipped); **07b ✅ 2026-10-29** (all 46 p.; ℓ₁ rectangles/sigmoid proof 25–38 at intuition level; ReLU ↔ PWL 40–43 in detail; induction proof 44–45 skimmed); **week-7 cards done 2026-10-30**; lab 7 ⏳ |
-| 8 | 11-03 | NN: Backpropagation, activation functions | NN: CNNs, regularization, data augmentation, dropout | Lab 8 (11-05) | **Project 2 starts** (11-03) | ⏳ |
-| 9 | 11-10 | NN: Transformers | Adversarial ML | Lab 9 (11-12) | — | ⏳ |
-| 10 | 11-17 | Ethics and Fairness in ML | Unsupervised learning; K-Means; GMM | Lab 10 (11-19) | — | ⏳ |
+| 8 | 11-03 | NN: training, SGD, backpropagation, init, BatchNorm/LayerNorm (08a, Flammarion) | NN: CNNs, residual nets, data augmentation, weight decay, dropout (08b, Flammarion) | Lab 8 (11-05): backprop cost/memory, He init, Adam vs SGDM, receptive field; PyTorch MLP vs CNN, ResNet | **Project 2 starts** (11-03; description published 2026-11-03, P2 = 30 %, ML4Science only) · slides 08a/08b + ex08 template + ex07 solution pulled 2026-11-04 | 🔄 sheet ready 2026-11-04 (`docs/lectures/08-nn-training-cnn-regularization.md`); 08a ⏳; 08b ⏳; lab 8 ⏳ |
+| 9 | 11-10 | NN: Transformers | Adversarial ML | Lab 9 (11-12) | **P2 lab confirmation due 11-12** (form filled by Vitaliy 2026-10-28) | ⏳ |
+| 10 | 11-17 | Ethics and Fairness in ML | Unsupervised learning; K-Means; GMM | Lab 10 (11-19) | P2 team-formation cutoff 11-18 (contact staff if no team of 3) | ⏳ |
 | 11 | 11-24 | GMM; EM algorithm | Matrix Factorizations | Lab 11 + Project Q&A (11-26) | — | ⏳ |
 | 12 | 12-01 | Text Representation Learning | LLMs | Lab 12 + Project Q&A (12-03) | — | ⏳ |
 | 13 | 12-08 | LLMs; Self-supervised Learning | GANs + Diffusion models | Lab 13 (12-10) | — | ⏳ |
-| 14 | 12-15 | Guest lecture — Edouard Grave: "Audio/Speech LM" | Projects pitch session (optional, 12-16) | — | **Project 2 due 12-17** | ⏳ |
+| 14 | 12-15 | Guest lecture — Edouard Grave: "Audio/Speech LM" | Projects pitch session (optional, 12-16) | — | **Project 2 due Thu 12-17 16:00 sharp** | ⏳ |
 | — | Jan 2027 | **Final exam** — date TBD (January session), STCC. Past years: mid-Jan, 15:15–18:15 | | | | ⏳ |
 
 Notes
 - Website lists labs on the Wednesday row, but sessions are Thursdays (lab 1 sheet is dated Sept 10). Dates above are Thursdays.
 - 2025 edition had the same structure (P1 10 % then; **P1 is not graded in 2026**). 2025 exam: Thu 2026-01-15, 15:15–18:15.
-- Lecture PDFs appear in `lectures/NN/` before each lecture (annotated version 1–2 days after); lab solutions a few days after (ex02 solution came 2026-09-21; the 2025 rule of withholding ex02–ex07 until the P1 deadline does not seem to apply in 2026). 2025 P2 description came out 10-09, three weeks before the P1 deadline.
+- Lecture PDFs appear in `lectures/NN/` before each lecture (annotated version 1–2 days after); lab solutions a few days after (ex02 solution came 2026-09-21; the 2025 rule of withholding ex02–ex07 until the P1 deadline does not seem to apply in 2026). 2025 P2 description came out 10-09; **2026 P2 description came out 2026-11-03** (start of week 8, after the P1 deadline).
 - 2025 lab topics per week (likely identical): see `docs/history-2025.md`.
 - Revision-app cards are written **once both lectures of the week are caught up** (not lecture by lecture, never ahead).
 - Revision-app cards per lecture: the lectures listed in `revision/content/course.yaml` have their cards (01a–07b as of 2026-10-30).

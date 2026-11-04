@@ -10,6 +10,7 @@ Semester **week 7** (10-27/28; the 10-20 break week is not counted).
 **Annotated version:** Flammarion lecture → **none expected**. **Proxy:** the 2025 decks (taught by R. West, slide credits Flammarion) are the same content but with extra build-up pages: `git show '48f3822^:lectures/07/lecture07a_annotated.pdf'` (25 p.) and `…/lecture07b_annotated.pdf` (54 p.). Notes from them are marked *(2025 ann.)*.
 - Page map 07a: 2026 p. 1–10 = 2025 p. 1–10; 2026 p. 11 = 2025 p. 12; **2026 p. N = 2025 p. N+2 for N ≥ 12** (2025 p. 11 and p. 14 were build-ups).
 - Page map 07b: 2026 p. 1–27 = 2025 p. 1–27; p. 28 = 29; p. 29 = 30–31; p. 30 = 32–33; p. 31–35 = 34–38; p. 36 = 39–40; p. 37–39 = 41–43; p. 40 = 44–45; p. 41 = 46–48; p. 42 = 49–50; **p. 43–46 = 51–54**.
+- Upstream re-pushed `lecture07b.pdf` on 2026-10-30 ("typo slide 7"): only the index labels of the p. 7 figure changed (b_d, w_d → b₄, w₄ for the 4 hidden units); no content change.
 - **Only content change vs 2025:** 07a p. 15 polynomial kernel is now **(1 + xᵀx′)²** with ϕ ∈ ℝ¹⁰ (2025: homogeneous (xᵀx′)² with ϕ ∈ ℝ⁶).
 
 Formulas below come from the PDF text layer (real text in these decks), checked against renders where √ signs were lost.

@@ -31,7 +31,7 @@ Exam rules: closed book, **one A4 cheat sheet, both sides** allowed. No calculat
 ## Projects (summary; details in `docs/projects.md`)
 - Both in **groups of 3** (2 only exceptionally, with approval). Python code + PDF report.
 - **P1:** implement the main methods from lectures/labs so far; AICrowd competition on a real dataset (https://www.aicrowd.com/challenges/epfl-machine-learning-project-1). 2-page report. Starts 2026-09-16/17.
-- **P2 (ML4Science):** real-world challenge with any EPFL research group or Swiss academic institution (https://www.epfl.ch/labs/mlo/ml4science/). Ideas must be approved by the host lab and the course team **early November**. 4-page report. Starts 2026-11-03/04. Project Q&A during labs on 11-26 and 12-03. Optional pitch session 2026-12-16.
+- **P2 (ML4Science only in 2026):** real-world challenge with any EPFL research group or Swiss academic institution (https://www.epfl.ch/labs/mlo/ml4science/). Host lab confirms the team via the lab registration form **by 2026-11-12**. 4-page report + ethics section + AI-usage statement. Description published 2026-11-03; due **2026-12-17 16:00**. Project Q&A during labs on 11-26 and 12-03. Optional pitch session 2026-12-16.
 
 ## Course goals (from info sheet)
 Define and distinguish regression / classification / clustering / dimensionality reduction; implement and apply ML methods; evaluate rigorously with cross-validation; manage overfitting and cost/accuracy trade-offs; understand the fundamental theory. Warning from lab 1 sheet: **the final exam is heavily theoretical** despite the practical projects — do the theory exercises in the lab sheets.
