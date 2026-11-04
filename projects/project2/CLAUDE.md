@@ -11,7 +11,7 @@ Context for agents. Official description: `project2_descriptions.pdf` (this fold
 
 ## Deliverables (from the 2026 description)
 - **Report**: ≤ 4 pages, LaTeX (template `projects/project1/latex-example-paper/`), meaningful title; + **Ethical risks section** (200–400 words, outside the 4 pages, Digital Ethics Canvas) + **AI-usage statement** in the appendix (keep a log of how Claude/LLMs are used from day one).
-- **Code**: team GitHub repo (not created yet as of 2026-11-04), link pinned to the final commit; README with organization + reproduction steps; data prep, features, CV, pre-trained models; data > 100 MB → download instructions/script. External libraries/models allowed if cited.
+- **Code**: team GitHub repo **https://github.com/nexiumito/ML_2026_Project_2** (public, owned by Elie, created 2026-11-04; local clone `~/EPFL/Master/M1/S1/ML_2026_Project_2`; Antoine and Gabin to be added as collaborators by Elie), link pinned to the final commit; README with organization + reproduction steps; data prep, features, CV, pre-trained models; data > 100 MB → download instructions/script. External libraries/models allowed if cited.
 - Grading: solid baselines (trivial baseline first, quantify each addition), reproducibility (all hyperparameters, folds, preprocessing), novelty/creativity (specific problem, why, how, before/after), ethics, write-up quality; host lab suggests the domain-merit grade in January 2027.
 
 ## Working rules
