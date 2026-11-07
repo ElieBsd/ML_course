@@ -1,12 +1,12 @@
 # Project 2 — ML4Science with the SIP lab (UNIGE)
 
-Context for agents. Official description: `project2_descriptions.pdf` (this folder). Full notes, history and grading rubric: `docs/projects.md` § Project 2.
+Context for agents. Official description: `project2_description.pdf` (this folder). Full notes, history and grading rubric: `docs/projects.md` § Project 2.
 
 ## Key facts
 - **30 % of the course grade.** Deadline **Thu 2026-12-17, 16:00 sharp** on http://mlcourse.epfl.ch (editable until then).
 - Team: **Elie Bussod, Gabin Prunet, Antoine Mandly** (EPFL emails elie.bussod, gabin.prunet, antoine.mandly).
 - Host lab: **SIP — Stochastic Information Processing, Université de Genève** (Prof. S. Voloshynovskiy; mentor Vitaliy Kinakh). Hosting confirmed by the lab's form 2026-10-28 (row 42 of the course's "ML for science project offerings" sheet).
-- Topic (draft): authentication of **copy detection patterns (CDP)** — reproduce the thesis' codebook / pattern-reliability baselines (BPC model, masked Hamming / PLL), then course-style ML on the 512-d codebook features with proper CV; protocols: unseen fakes, cross-device (iPhone ↔ Samsung), cross-printer; optional CNN on raw images. Data: Indigo 1x1 base (scanner subset public on sipcloud; phone captures via the lab) — access requested 2026-10-28.
+- Topic (draft): authentication of **copy detection patterns (CDP)** — reproduce the thesis' codebook / pattern-reliability baselines (BPC model, masked Hamming / PLL), then course-style ML on the 512-d codebook features with proper CV; protocols: unseen fakes, cross-device (iPhone ↔ Samsung), cross-printer; optional CNN on raw images. Data: Indigo 1x1 base (scanner subset public on sipcloud; phone captures via the lab). **Access goes through Joakim Tutt** (Vitaliy, 2026-11-04); no reply from Joakim as of 2026-11-07 → start without data, chase him when it blocks.
 - Reference code: `github.com/sip-group/snf-it-dis-code` → `pattern-reliability/`.
 
 ## Deliverables (from the 2026 description)
