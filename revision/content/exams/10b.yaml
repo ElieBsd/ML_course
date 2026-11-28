@@ -1,0 +1,388 @@
+# Official past-exam questions whose primary lecture is 10b (K-means, K-means++, GMM model and parameter counts) — stems and choices
+# verbatim. Answers read from the ticked boxes of the rendered solution pages (2019+) or from the solution text (2016–2017).
+# Written 2026-11-28 (week-10 content session). EM questions (lecture 11a) and PCA / K-means-vs-PCA questions (11b) stay pending.
+
+- id: exam-2025-q19
+  type: mcq
+  origin: exam_official
+  lecture: "10b"
+  themes: [clustering]
+  priority: core
+  front: |
+    *(K-means)* Given a dataset $\mathcal D = \{x_1, \dots, x_n\}$ with $x_i \in \mathbb R^d$, the K-means problem aims to find the optimal cluster centers
+    $C^* = \{\mu_1, \dots, \mu_K\}$ given by
+    $$C^* = \arg\min_{C = \{\mu_1, \dots, \mu_K\}} R(C) \quad\text{where}\quad R(C) = \sum_{x_i \in \mathcal D}\min_{z_i}\|x_i - \mu_{z_i}\|_2^2,$$
+    where $z_i \in \{1, \dots, K\}$ with $K \ge 2$ indicates the cluster assigned to data point $x_i$. In this problem, we consider the K-means algorithm
+    (also known as Lloyd's algorithm) you covered in class as an approach for solving the K-means problem. Assume that the K-means algorithm terminates
+    once $R(C)$ did not improve for one iteration.
+
+    To determine a good choice of $K$, we run K-means for $K \in \{2, \dots, n\}$. What trend do we expect to find as we increase $K$?
+  choices:
+    - '$R(C^*)$ initially increases and then decreases.'
+    - '$R(C^*)$ decreases.'
+    - '$R(C^*)$ initially decreases and then increases.'
+    - '$R(C^*)$ increases.'
+  answer: [1]
+  explanation: |
+    Official solution: with more centres, every point either keeps its centre or gets a closer one, so $\|x_i - \mu_{z_i}\|_2^2$ can only stay the same or
+    decrease ⇒ $R(C^*)$ decreases monotonically with $K$, down to $R(C^*) = 0$ for $K = n$ (every point is its own centre). There is no U-shape (that is
+    why the WCSS, even on test data, cannot choose $K$: elbow method instead, 10b p. 26). "Decreases then increases" is the supervised test-error intuition,
+    which does not apply here.
+  trap: "Optimal WCSS only decreases with K (0 at K = n)."
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2025-solutions.pdf, page: 10, label: "Final 2025 Q19"}
+    - {kind: lecture, pdf: lectures/10/lecture10b.pdf, page: 26, label: "10b p. 26"}
+  added: 2026-11-28
+
+- id: exam-2024-q10
+  type: mcq
+  origin: exam_official
+  lecture: "10b"
+  themes: [clustering, convexity]
+  priority: core
+  front: |
+    Which of the following statements is true about the K-means algorithm with the following objective function?
+    $$J = \sum_{n=1}^N\sum_{k=1}^K z_{nk}\|x_n - \mu_k\|^2 \ \text{ subject to } z_{nk} \in \{0, 1\} \text{ and } \sum_{k=1}^K z_{nk} = 1 \text{ for all } n.$$
+  choices:
+    - 'The objective value might increase during training ($J_{t+1} > J_t$) due to non-convexity of the objective function or poor initialization.'
+    - 'K-means converges to a local minimum because the objective function is convex.'
+    - 'Increasing the number of clusters ($K$) always decreases (or keeps constant) the optimal objective value.'
+    - 'K-means is guaranteed to converge to the global minimum of the objective function.'
+  answer: [2]
+  explanation: |
+    Official solution: with more clusters each point can be assigned to a closer centroid, so the **optimal** objective decreases or stays constant.
+    Wrong options: the objective **never increases** during training (assignment and update steps each minimize it, 10b p. 19); it is **non-convex**
+    (p. 16); there is no guarantee of reaching the global minimum (p. 20).
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2024-solutions.pdf, page: 6, label: "Final 2024 Q10"}
+    - {kind: lecture, pdf: lectures/10/lecture10b.pdf, page: 19, label: "10b p. 19"}
+  added: 2026-11-28
+
+- id: exam-2024-q11
+  type: mcq
+  origin: exam_official
+  lecture: "10b"
+  themes: [clustering]
+  priority: core
+  front: |
+    Suppose you are using the K-means++ algorithm to initialize the centroids for a clustering problem. The dataset consists of the following 1D points:
+    $\{1, 2, 3, 10, 11, 12\}$. The first centroid is chosen at random as 2. Which point is more likely to be selected as the next centroid?
+  choices:
+    - 'All points are equally likely to be selected as the next centroid.'
+    - '1 or 3 (equally likely)'
+    - '11'
+    - '10'
+    - '12'
+  answer: [4]
+  explanation: |
+    Official solution: K-means++ picks $x_n$ with probability proportional to its **squared** distance to the nearest chosen centroid (10b p. 25).
+    Squared distances to 2: $1, 0, 1, 64, 81, 100$; ignoring 2 (already a centroid), they sum to $247$, so $\mathbb P(12) = 100/247$ (vs $81/247$ for 11,
+    $64/247$ for 10, $1/247$ each for 1 and 3). Uniform probabilities would be plain random initialization, not K-means++.
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2024-solutions.pdf, page: 6, label: "Final 2024 Q11"}
+    - {kind: lecture, pdf: lectures/10/lecture10b.pdf, page: 25, label: "10b p. 25"}
+  added: 2026-11-28
+
+- id: exam-2023-q7
+  type: mcq
+  origin: exam_official
+  lecture: "10b"
+  themes: [clustering]
+  priority: core
+  front: |
+    Consider K-means with a modification to the loss seen in class such that each data point $x_n$ is now weighted according to function $w$ with weight
+    $w(x_n) \ge 0$. The optimization problem becomes:
+    $$\min_{z, \mu} \mathcal L(z, \mu) = \sum_{n=1}^N w(x_n)\sum_{k=1}^K z_{nk}\|x_n - \mu_k\|_2^2$$
+    $$\text{s.t. } \mu_k \in \mathbb R^D,\ z_{nk} \in \{0, 1\},\ \sum_{k=1}^K z_{nk} = 1,$$
+    where $z_n = [z_{n1}, z_{n2}, \dots, z_{nK}]^\top$, $z = [z_1, z_2, \dots, z_N]^\top$, $\mu = [\mu_1, \mu_2, \dots, \mu_K]^\top$.
+
+    Following the same strategy as for K-means, the new iterative updates become
+  choices:
+    - '$z_{nk} = 1$ if $k = \arg\min_j w(x_n)\|x_n - \mu_j\|_2^2$, $0$ otherwise; and $\mu_k = \frac{\sum_{n=1}^N z_{nk}x_n}{\sum_{n=1}^N z_{nk}}$'
+    - '$z_{nk} = 1$ if $k = \arg\min_j w(x_n)\|x_n - \mu_j\|_2^2$, $0$ otherwise; and $\mu_k = \frac{\sum_{n=1}^N z_{nk}w(x_n)x_n}{\sum_{n=1}^N z_{nk}}$'
+    - '$z_{nk} = 1$ if $k = \arg\min_j \|x_n - \mu_j\|_2^2$, $0$ otherwise; and $\mu_k = \frac{\sum_{n=1}^N z_{nk}x_n}{\sum_{n=1}^N z_{nk}}$'
+    - '$z_{nk} = 1$ if $k = \arg\min_j \|x_n - \mu_j\|_2^2$, $0$ otherwise; and $\mu_k = \frac{\sum_{n=1}^N z_{nk}w(x_n)x_n}{\sum_{n=1}^N z_{nk}w(x_n)}$'
+  answer: [3]
+  explanation: |
+    Official solution, as coordinate descent (10b p. 20): (1) for fixed $\mu$, point $n$ only appears through $w(x_n)\sum_k z_{nk}\|x_n - \mu_k\|^2$ and the
+    positive factor $w(x_n)$ does not change which centre is closest ⇒ the assignment is unchanged; (2) for fixed $z$, setting the gradient
+    $-2\sum_n w(x_n)z_{nk}(x_n - \mu_k)$ to zero gives the **weighted mean**. Sanity check from the solution: a constant weight $w(x_n) = 2$ must not change
+    anything — the second option fails it (it doubles $\mu_k$), the first and third keep the unweighted mean, which ignores the weights.
+  trap: "Weights do not change the argmin per point; the centre becomes a weighted mean (weights in numerator AND denominator)."
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2023-solutions.pdf, page: 4, label: "Final 2023 Q7"}
+    - {kind: lecture, pdf: lectures/10/lecture10b.pdf, page: 17, label: "10b p. 17"}
+  added: 2026-11-28
+  notes: "The exam writes each assignment rule as a cases brace (1 if …, 0 otherwise); rewritten inline for phone width, content unchanged."
+
+- id: exam-2023-q8
+  type: mcq
+  origin: exam_official
+  lecture: "10b"
+  themes: [clustering, gmm]
+  priority: core
+  front: |
+    Four simulated datasets are illustrated in Figure 2. As you can see, we have 3 distinct clusters in each dataset. We are interested in applying either
+    K-means clustering or a Gaussian mixture model (GMM) for recovering the correct clustering (meaning that the clustering algorithm correctly assigns each
+    data point to its true underlying cluster). Assuming sufficient initializations, which of the following statements is correct?
+  images:
+    - {src: img/exam-2023-q8.png, alt: "Figure 2: four scatter plots, each with 3 clusters whose centres are marked +. A, B and C: three elongated elliptical clusters with different orientations, well apart. D: a tall vertical cluster on the left, a tiny dense round cluster at the top middle, and a wide round cluster on the right."}
+  choices:
+    - 'Only GMM can perfectly cluster Dataset B.'
+    - 'Only GMM can perfectly cluster Dataset D.'
+    - 'K-means cannot perfectly cluster any of the datasets due to the presence of non-spherical clusters.'
+    - 'Only GMM can perfectly cluster Dataset C.'
+    - 'Only GMM can perfectly cluster Dataset A.'
+  answer: [1]
+  explanation: |
+    Official solution: draw the perpendicular bisectors between the centres (the K-means boundaries, 10b p. 29). In Dataset D, the tall leftmost cluster
+    crosses the bisector between its centre and the small dense middle cluster, so its upper points would be assigned to the middle cluster: K-means cannot
+    recover it, while a GMM (own covariance $\Sigma_k$ and weight $\pi_k$ per component, p. 34) can. In A, B and C the bisectors separate the (finite) clusters
+    perfectly, so K-means succeeds even though the clusters are elongated — non-spherical alone is not the problem.
+  trap: "K-means fails when the bisectors between centres do not separate the clusters, not merely when clusters are elongated."
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2023-solutions.pdf, page: 5, label: "Final 2023 Q8"}
+    - {kind: lecture, pdf: lectures/10/lecture10b.pdf, page: 29, label: "10b p. 29"}
+  added: 2026-11-28
+
+- id: exam-2022-q12
+  type: mcq
+  origin: exam_official
+  lecture: "10b"
+  themes: [gmm]
+  priority: core
+  front: |
+    We apply a Gaussian Mixture Model made of $K$ *isotropic* Gaussians (invariant to rotation around its center) to $N$ vectors of dimension $D$.
+    What is the number of *free* parameters of this model?
+  choices:
+    - '$NKD + N$'
+    - '$2NKD$'
+    - '$NKD + NKD^2$'
+    - '$NKD + NKD^2 + N$'
+    - '$KD + 2K - 1 + N - 1$'
+    - '$2KD + N - 1$'
+    - '$NKD$'
+    - '$2NKD + N$'
+    - '$KD + KD^2 - 1$'
+    - '$KD + K - 1$'
+    - '$KD + K + N$'
+    - '$2KD - 1$'
+    - '$KD + 2K - 1$'
+  answer: [12]
+  explanation: |
+    Official solution: $KD + 2K - 1$. Each of the $K$ components has a weight $\pi_k \in \mathbb R$, a mean $\mu_k \in \mathbb R^D$ and, being isotropic
+    ($\Sigma_k = \sigma_k^2 I$), a single scalar $\sigma_k$; the constraint $\sum_k \pi_k = 1$ removes one parameter ⇒ $K + KD + K - 1$ (10b p. 34).
+    Every option with $N$ is a trap: the model's parameters do not grow with the number of data points. $KD + K - 1$ forgets the variances;
+    $KD + KD^2 - 1$ counts full covariances.
+  trap: "No N in a parameter count; isotropic = one σₖ per component; π has K − 1 free values."
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2022-solutions.pdf, page: 6, label: "Final 2022 Q12"}
+    - {kind: lecture, pdf: lectures/10/lecture10b.pdf, page: 34, label: "10b p. 34"}
+  added: 2026-11-28
+  notes: "All 13 options verbatim, exam order (MAX_CHOICES raised to 13 for this question on 2026-11-28)."
+
+- id: exam-2021-q21
+  type: mcq
+  origin: exam_official
+  lecture: "10b"
+  themes: [clustering]
+  priority: core
+  front: |
+    For any vector $v \in \mathbb R^D$ let $\|v\|_2 := \sqrt{v_1^2 + \dots + v_D^2}$ denote the Euclidean norm. Let $x_1, \dots, x_N \in \mathbb R^D$ be a dataset of
+    $N \ge 2$ distinct points. For any integer $K \ge 1$, consider the following value:
+    $$L^\star_K = \inf_{\substack{\mu_1, \dots, \mu_K \in \mathbb R^D \\ z_{nk} \in \{0,1\} \text{ s.t. } \sum_{k=1}^K z_{nk} = 1}} \frac1N\sum_{n=1}^N\sum_{k=1}^K z_{nk}\|x_n - \mu_k\|_2^2$$
+    The statements below are all true except one. Which of the following statement is *false*?
+  choices:
+    - 'For $2 \le K < N$ and with the initial means randomly chosen as $K$ data points, the K-means algorithm with $K$ clusters is **not** guaranteed to reach the optimal $L^\star_K$ loss value.'
+    - 'For $2 \le K < N$, $L^\star_K$ is hard to compute.'
+    - 'For $K \ge N$, $L^\star_K = 0$.'
+    - 'The sequence $(L^\star_K)_{1 \le K \le N}$ is **not** necessarily strictly decreasing.'
+    - '$L^\star_1$ corresponds to the population variance of the dataset.'
+  answer: [3]
+  explanation: |
+    Official solution: $(L^\star_K)_{1 \le K \le N}$ **is** necessarily strictly decreasing: since the points are distinct, from an optimal $K$-solution with
+    $K < N$ some data point $x_i$ is not a centre; adding $\mu_{K+1} = x_i$ makes its term $0$ and strictly decreases the loss.
+    The other statements are true: K-means only reaches a fixed point, not necessarily the optimum (10b p. 20); the problem is NP-hard (p. 16); with $K \ge N$
+    every point can be its own centre; with $K = 1$ the best centre is the mean and $L^\star_1 = \frac1N\sum_n\|x_n - \bar x\|^2$, the population variance.
+  trap: "Distinct points ⇒ strictly decreasing (not just non-increasing)."
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2021-solutions.pdf, page: 11, label: "Final 2021 Q21"}
+    - {kind: lecture, pdf: lectures/10/lecture10b.pdf, page: 20, label: "10b p. 20"}
+  added: 2026-11-28
+
+- id: exam-2021-q22
+  type: mcq
+  origin: exam_official
+  lecture: "10b"
+  also_lectures: ["07a"]
+  themes: [clustering, gmm, kernels, polynomial-features]
+  priority: core
+  shuffle: false
+  front: |
+    You are given the data $(x_n, y_n)_{1 \le n \le N} \in \mathbb R^2$ illustrated in Figure 2 which you want to cluster into an inner ring and an outer ring
+    (hence a number of clusters $K = 2$). Which of the following statement(s) is/are correct?
+
+    (a) There exists some initialization such that K-means clustering succeeds.
+
+    (b) There exists an appropriate feature expansion such that K-means (with standard initialization) succeeds.
+
+    (c) There exists an appropriate feature expansion such that the Expectation Maximization algorithm (with standard initialization) for a Gaussian
+    Mixture Model succeeds.
+  images:
+    - {src: img/exam-2021-q22.png, alt: "Figure 2: two concentric rings of points in the plane, an inner ring of radius about 1 and an outer ring of radius about 3, both centred at the origin."}
+  choices:
+    - 'Only a and c'
+    - 'Only a'
+    - 'All of them'
+    - 'Only b and c'
+    - 'None of them'
+    - 'Only a and b'
+    - 'Only c'
+    - 'Only b'
+  answer: [3]
+  explanation: |
+    (a) is false: whatever the initialization, K-means boundaries are perpendicular bisectors between two centres (10b p. 29), i.e. a straight line,
+    and no line separates a ring from the disc it surrounds. (b) and (c) are true. Official solution: use the features $(x_i, y_i, c\sqrt{x_i^2 + y_i^2})$
+    for $c$ large enough — the third coordinate is the radius, about 1 for the inner ring and 3 for the outer one, so after scaling it dominates and the two rings
+    become two well-separated groups that both K-means and a GMM (fitted by EM) recover. Same idea as a feature map making data linearly separable (07a p. 9).
+  trap: "No initialization fixes the linear (bisector) boundary; a radius feature does."
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2021-solutions.pdf, page: 12, label: "Final 2021 Q22"}
+    - {kind: lecture, pdf: lectures/10/lecture10b.pdf, page: 29, label: "10b p. 29"}
+    - {kind: lecture, pdf: lectures/07/lecture07a.pdf, page: 9, label: "07a p. 9"}
+  added: 2026-11-28
+  notes: "Option (c) names EM (lecture 11a) but only requires knowing that a GMM can be fitted to the expanded features; no EM detail needed."
+
+- id: exam-2019-q7
+  type: mcq
+  origin: exam_official
+  lecture: "10b"
+  themes: [clustering]
+  priority: core
+  front: |
+    *(K-means Clustering)* Consider K-means clustering in $D$-dimensional real space and assume that $K$ is known. We have $N$ samples.
+    We have seen in class that this corresponds to solving the following optimization problem:
+    $$\min_{z, \mu} \mathcal L(z, \mu) = \sum_{n=1}^N\sum_{k=1}^K z_{nk}\|x_n - \mu_k\|_2^2$$
+    where $z_n = [z_{n1}, z_{n2}, \dots, z_{nK}]^\top$, $z = [z_1, z_2, \dots, z_N]^\top$, $\mu = [\mu_1, \mu_2, \dots, \mu_K]^\top$.
+
+    What extra conditions do we need to render this formulation correct?
+  choices:
+    - 's.t. $\mu_k \in \mathbb R^N$, $z_{nk} \in [0, 1]$, $\sum_{n=1}^N z_{nk} = 1$'
+    - 's.t. $\mu_k \in \mathbb R^D$, $z_{nk} \in \{0, 1\}$, $\sum_{k=1}^K z_{nk} = 1$'
+    - 's.t. $\mu_k \in \mathbb R^N$, $z_{nk} \in \{0, 1\}$, $\sum_{n=1}^N z_{nk} = 0$'
+    - 's.t. $\mu_k \in \mathbb R^D$, $z_{nk} \in \{-1, 1\}$, $\sum_{k=1}^K z_{nk} = 0$'
+    - 's.t. $z_{nk} \in \mathbb R^D$, $\mu_k \in \{-1, 1\}$, $\sum_{k=1}^K z_{nk} = 1$'
+    - 's.t. $z_{nk} \in \mathbb R^D$, $\mu_k \in \{0, 1\}$, $\sum_{k=1}^K z_{nk} = 1$'
+    - 's.t. $z_{nk} \in \mathbb R^D$, $\mu_k \in \{0, 1\}$, $\sum_{k=1}^K \mu = 1$'
+    - 's.t. $z_{nk} \in \mathbb R^K$, $\mu_k \in \{-1, 1\}$, $\sum_{k=1}^K z_{nk} = 0$'
+    - 's.t. $\mu_k \in \mathbb R^K$, $z_{nk} \in [0, 1]$, $\sum_{n=1}^N z_{nk} = 0$'
+  answer: [1]
+  explanation: |
+    Official solution: the optimization is over the $K$ centres $\mu_k$, each a vector in $\mathbb R^D$ (same space as the data), and the membership variables
+    $z_{nk} \in \{0, 1\}$ with exactly one $1$ per point: $\sum_{k=1}^K z_{nk} = 1$ for each $n$ (10b p. 15). Traps: summing over $n$ instead of $k$ (that would
+    force each cluster to contain one point), relaxing $z_{nk}$ to $[0, 1]$ (soft assignments, no longer K-means), centres in $\mathbb R^N$ or $\mathbb R^K$,
+    or swapping the roles of $z$ and $\mu$.
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2019-solutions.pdf, page: 5, label: "Final 2019 Q7"}
+    - {kind: lecture, pdf: lectures/10/lecture10b.pdf, page: 15, label: "10b p. 15"}
+  added: 2026-11-28
+
+- id: exam-2017-q20
+  type: mcq
+  origin: exam_official
+  lecture: "10b"
+  themes: [clustering]
+  priority: core
+  shuffle: false
+  front: |
+    Is it true that K-means can be equivalently written as the following matrix factorization problem? Here $X$ denotes the $N\times D$ data matrix.
+    The $\mu_k$ denote columns of $M$, rows of $Z$, and $\mathcal L(z, \mu) = \|X^\top - MZ^\top\|^2_{\text{Frob}}$.
+    $$\min_{z, \mu} \mathcal L(z, \mu) \quad \text{s.t. } \mu_k \in \mathbb R^D,\ z_{nk} \in \{0, 1\},\ \sum_{k=1}^K z_{nk} = 1.$$
+  choices:
+    - 'yes'
+    - 'no'
+  answer: [0]
+  explanation: |
+    Official solution: yes. This is exactly 10b p. 21: $X^\top \in \mathbb R^{D\times N}$ has the points as columns, $M \in \mathbb R^{D\times K}$ the centres as
+    columns, and column $n$ of $Z^\top$ is the one-hot vector $z_n$, so column $n$ of $MZ^\top$ is the centre of $x_n$'s cluster and the squared Frobenius norm
+    sums $\|x_n - \mu_k\|^2$ over the assigned pairs = the WCSS. The equivalence relies on $z_{nk} \in \{0, 1\}$ (with real $z_{nk}$ the answer is no:
+    Final 2016 Q13).
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2017-solutions.pdf, page: 11, label: "Final 2017 P20"}
+    - {kind: lecture, pdf: lectures/10/lecture10b.pdf, page: 21, label: "10b p. 21"}
+  added: 2026-11-28
+  notes: "'The μk denote columns of M, rows of Z' is verbatim (the rows of Z are the z_n)."
+
+- id: exam-2016-q13
+  type: mcq
+  origin: exam_official
+  lecture: "10b"
+  themes: [clustering]
+  priority: core
+  shuffle: false
+  front: |
+    K-means can be equivalently written as the following Matrix Factorization
+    $$\min_{z, \mu} \mathcal L(z, \mu) = \|X - MZ^\top\|^2_{\text{Frob}} \quad \text{s.t. } \mu_k \in \mathbb R^D,\ z_{nk} \in \mathbb R,\ \sum_{k=1}^K z_{nk} = 1.$$
+  choices:
+    - 'yes'
+    - 'no'
+  answer: [1]
+  explanation: |
+    Official solution: no, $z$ must be integer. With $z_{nk} \in \mathbb R$ (only summing to 1), each $x_n$ may be reconstructed by any affine combination of
+    the centres, which can fit the data much better than its single closest centre: this is a different (relaxed) problem. K-means needs
+    $z_{nk} \in \{0, 1\}$ (10b p. 21; with that constraint the answer is yes, Final 2017 P20). Here $X$ is $D\times N$ (2016 convention: points as columns).
+  trap: "K-means as MF needs z ∈ {0, 1}; real z is a different problem."
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2016-solutions.pdf, page: 4, label: "Final 2016 Q13"}
+    - {kind: lecture, pdf: lectures/10/lecture10b.pdf, page: 21, label: "10b p. 21"}
+  added: 2026-11-28
+  notes: "Solution text is at the top of p. 5. Index had multi: true, but it is a single-answer yes/no question."
+
+- id: exam-2016-q11
+  type: mcq
+  origin: exam_official
+  lecture: "10b"
+  themes: [clustering]
+  priority: core
+  front: |
+    Consider the K-means algorithm. Which of the following assertions is correct?
+  choices:
+    - 'Regardless of the initialization the algorithm converges.'
+    - 'Regardless of the initialization the algorithm always finds the same clusters.'
+    - 'If we initialize the K-means algorithm with optimal clusters then it will find in one step optimal representation points.'
+    - 'If we initialize the K-means algorithm with optimal representation points then it will find in one step optimal clusters.'
+  answer: [0, 2, 3]
+  multi: true
+  explanation: |
+    Official solution: a, c and d. Convergence from any initialization follows from the monotone decrease of a lower-bounded objective with finitely many
+    assignments (10b p. 19–20). The clusters found **do** depend on the initialization (local solutions, p. 23). Given the optimal clusters, the update step
+    returns their means, which are the optimal representation points (centres); given the optimal centres, the assignment step returns the optimal clusters
+    (p. 17) — each step is an exact minimization over one block (coordinate descent, p. 20).
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2016-solutions.pdf, page: 4, label: "Final 2016 Q11"}
+    - {kind: lecture, pdf: lectures/10/lecture10b.pdf, page: 20, label: "10b p. 20"}
+  added: 2026-11-28
+
+- id: exam-2016-q14
+  type: mcq
+  origin: exam_official
+  lecture: "10b"
+  themes: [gmm]
+  priority: core
+  front: |
+    In a Gaussian Mixture Model, assuming $D, K \ll N$, the number of free parameters, after marginalization of the latent variables $z_n$, is
+  choices:
+    - 'quadratic in $D$'
+    - 'cubic in $D$'
+    - 'linear in $N$'
+  answer: [0]
+  multi: true
+  explanation: |
+    Official solution: quadratic in $D$; the number is $\mathcal O(D^2K)$. After marginalizing $z_n$, the model is $p(x) = \sum_k \pi_k\mathcal N(x \mid \mu_k, \Sigma_k)$
+    (10b p. 35): $K - 1$ weights, $KD$ means and $K\cdot D(D + 1)/2$ covariance entries — dominated by the covariances, quadratic (not cubic) in $D$.
+    Nothing grows with $N$ once the latent $z_n$ (one per data point) are marginalized out.
+  trap: "Full covariances ⇒ O(KD²) parameters; no dependence on N."
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2016-solutions.pdf, page: 5, label: "Final 2016 Q14"}
+    - {kind: lecture, pdf: lectures/10/lecture10b.pdf, page: 35, label: "10b p. 35"}
+  added: 2026-11-28

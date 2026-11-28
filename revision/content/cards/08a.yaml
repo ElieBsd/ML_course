@@ -1,0 +1,257 @@
+# Lecture 08a — Neural Networks: Training, SGD and Backpropagation (+ initialization, BatchNorm / LayerNorm) ("08a p. N" = PDF page N,
+# no printed numbers; Flammarion, no annotated deck). Written 2026-11-28 (week-8 content session), exam-format tf/mcq only (SPEC §8.2).
+# Officials in exams/08a.yaml already cover: backprop cost Θ(K²L) linear in depth / quadratic in width (2016 Q21, 2022 Q31, 2024 Q7),
+# equal / zero initialization ⇒ symmetric neurons (2016 Q22, 2021 Q10), all-dead ReLUs at init ⇒ zero gradient (2017 P10), backprop on a
+# small network: disconnected edge ⇒ 0, changed operating point ⇒ unknown (2018 P7–P9), backprop ≠ global optimum (2019 Q14),
+# ∂ℒ/∂w ∝ layer input, hidden error uses next-layer weights (2020 Q12), init matters (2020 Q24), batch gradients δ_W = Xᵀδ_Y (2022 Q15),
+# SGD vs full GD for deep nets (2023 Q17), BN at inference uses fixed EMA statistics + normalization ≠ arbitrary init (2024 Q7),
+# BN makes each batch slower (2024 Q37), PReLU subgradients (2021 Q16, 02a material).
+# Weight sharing / CNN / dropout / weight decay: cards/08b.yaml. Student focus (SPEC §8.4 weeks 8–9) kept: backprop toy chain rule,
+# vanishing-gradient factors (p. 19), He init (p. 21–22), BatchNorm γ/β (p. 26).
+
+- id: style-08a-delta-recursion
+  type: mcq
+  origin: exam_style
+  lecture: "08a"
+  themes: [nn-training]
+  priority: core
+  front: |
+    *(Backward pass)* With $z^{(l)} = (W^{(l)})^\top x^{(l-1)} + b^{(l)}$, $x^{(l)} = \phi(z^{(l)})$ and $\delta^{(l)} = \partial\mathcal L_n/\partial z^{(l)}$,
+    which recursion computes $\delta^{(l)}$ from the layer above?
+  choices:
+    - '$\delta^{(l)} = \big(W^{(l+1)}\delta^{(l+1)}\big) \odot \phi''(z^{(l)})$'
+    - '$\delta^{(l)} = \big((W^{(l+1)})^\top\delta^{(l+1)}\big) \odot \phi''(z^{(l)})$'
+    - '$\delta^{(l)} = \big(W^{(l+1)}\delta^{(l+1)}\big) \odot \phi''(z^{(l+1)})$'
+    - '$\delta^{(l)} = \big(W^{(l+1)}\delta^{(l+1)}\big) \odot \phi(z^{(l)})$'
+  answer: [0]
+  explanation: |
+    08a p. 14–15: $z_k^{(l+1)} = \sum_i w_{i,k}^{(l+1)}\phi(z_i^{(l)}) + b_k^{(l+1)}$, so $\partial z_k^{(l+1)}/\partial z_j^{(l)} = \phi'(z_j^{(l)})\,w_{j,k}^{(l+1)}$ and
+    $\delta_j^{(l)} = \sum_k w_{j,k}^{(l+1)}\delta_k^{(l+1)}\,\phi'(z_j^{(l)})$: row $j$ of $W^{(l+1)}$ times $\delta^{(l+1)}$, i.e. **no** transpose
+    (the forward pass uses $(W^{(l)})^\top$, the backward pass $W^{(l+1)}$). The derivative is taken at the **same** layer's pre-activation $z^{(l)}$
+    (the p. 16 figure prints $\phi'(z^{(2)})$ for $\delta^{(1)}$: a typo). It is $\phi'$, not $\phi$: the chain rule differentiates the activation.
+    Start: $\delta^{(L+1)} = z^{(L+1)} - y_n$ for $\tfrac12(y_n - z^{(L+1)})^2$.
+  trap: "Forward uses Wᵀ, backward uses W; φ′ at z⁽ˡ⁾ of the same layer."
+  sources:
+    - {kind: lecture, pdf: lectures/08/lecture08a.pdf, page: 15, label: "08a p. 15"}
+    - {kind: lecture, pdf: lectures/08/lecture08a.pdf, page: 16, label: "08a p. 16"}
+  added: 2026-11-28
+
+- id: style-08a-toy-backprop
+  type: mcq
+  origin: exam_style
+  lecture: "08a"
+  themes: [nn-training]
+  priority: core
+  front: |
+    *(Backprop by hand)* Scalar network $z_1 = w_1x + b_1$, $h = \mathrm{ReLU}(z_1)$, $\hat y = w_2h + b_2$, loss $\mathcal L = \tfrac12(y - \hat y)^2$.
+    With $x = 2$, $w_1 = 1$, $b_1 = -1$, $w_2 = 3$, $b_2 = 0$ and $y = 1$, what is $\partial\mathcal L/\partial w_1$?
+  choices: ["$12$", "$6$", "$-12$", "$4$"]
+  answer: [0]
+  explanation: |
+    Forward: $z_1 = 2 - 1 = 1$, $h = 1$, $\hat y = 3$. Backward (08a p. 16–17): $\delta_2 = \hat y - y = 2$; $\delta_1 = w_2\,\delta_2\,\mathrm{ReLU}'(z_1) = 3\cdot2\cdot1 = 6$;
+    $\partial\mathcal L/\partial w_1 = \delta_1\cdot x = 12$. $6$ is $\delta_1 = \partial\mathcal L/\partial b_1$ (forgets the input $x$); $-12$ uses $y - \hat y$
+    instead of $\hat y - y$; $4 = \delta_2\cdot x$ forgets the weight $w_2$ on the way back. (Had $z_1 < 0$, $\mathrm{ReLU}' = 0$ would make it $0$.)
+  trap: "∂ℒ/∂w = δ (of the node the edge enters) × input (of the edge)."
+  sources:
+    - {kind: lecture, pdf: lectures/08/lecture08a.pdf, page: 17, label: "08a p. 17"}
+    - {kind: lecture, pdf: lectures/08/lecture08a.pdf, page: 18, label: "08a p. 18"}
+  added: 2026-11-28
+
+- id: style-08a-vanishing-sigmoid
+  type: mcq
+  origin: exam_style
+  lecture: "08a"
+  also_lectures: ["05b"]
+  themes: [nn-training]
+  priority: core
+  front: |
+    *(Vanishing gradients)* A chain network with one neuron per layer, $L = 10$ hidden layers, sigmoid activations and all weights equal to $1$.
+    Which bound holds for $|\delta^{(1)}| / |\delta^{(L+1)}|$, the shrinkage of the backpropagated signal from the output to the first layer?
+  choices:
+    - '$\le (1/4)^{10} \approx 10^{-6}$'
+    - '$\le 10\cdot\tfrac14 = 2.5$'
+    - '$\le (1/2)^{10} \approx 10^{-3}$'
+    - '$\le 1/4$'
+  answer: [0]
+  explanation: |
+    Each layer multiplies the signal by $w\,\sigma'(z^{(l)})$ (08a p. 15) and $\sigma' = \sigma(1-\sigma) \le \tfrac14$ (05b p. 5), so after 10 layers the factor is at most
+    $(1/4)^{10} \approx 9.5\cdot10^{-7}$: the chain rule **multiplies** $L$ factors, so gradients shrink (or, with large weights, grow) **exponentially** in depth (08a p. 19).
+    $2.5$ adds the factors (linear in depth); $(1/2)^{10}$ confuses $\sigma'(0) = \tfrac14$ with $\sigma(0) = \tfrac12$; $1/4$ counts a single layer.
+  trap: "Vanishing/exploding = product of L factors ⇒ exponential in depth."
+  sources:
+    - {kind: lecture, pdf: lectures/08/lecture08a.pdf, page: 19, label: "08a p. 19"}
+    - {kind: lecture, pdf: lectures/05/lecture05b.pdf, page: 5, label: "05b p. 5"}
+  added: 2026-11-28
+
+- id: style-08a-vanishing-not-remedy
+  type: mcq
+  origin: exam_style
+  lecture: "08a"
+  also_lectures: ["08b"]
+  themes: [nn-training]
+  priority: core
+  front: "*(Vanishing / exploding gradients)* Which of the following is **not** a remedy for vanishing or exploding gradients in a deep network?"
+  choices:
+    - "Replacing the ReLU activations by sigmoid activations"
+    - "Adding skip connections (residual blocks)"
+    - "Initializing the weights with a variance that keeps the layer-wise variance constant (He initialization)"
+    - "Inserting normalization layers (BatchNorm / LayerNorm)"
+  answer: [0]
+  explanation: |
+    08a p. 19 lists the remedies: suitable activation functions, weight normalization, proper initialization, skip connections. Sigmoid **saturates**:
+    $\sigma' \le \tfrac14$ everywhere and $\approx 0$ for large $|z|$, which makes vanishing gradients worse; ReLU has derivative 1 for $z > 0$.
+    He initialization controls the layer-wise variance (p. 21–22), normalization stabilizes activation magnitudes (p. 30), skip connections
+    $Y = R(X) + X$ give an identity path through the network (08b p. 23–24).
+  sources:
+    - {kind: lecture, pdf: lectures/08/lecture08a.pdf, page: 19, label: "08a p. 19"}
+  added: 2026-11-28
+
+- id: style-08a-he-variance
+  type: mcq
+  origin: exam_style
+  lecture: "08a"
+  themes: [nn-training]
+  priority: core
+  front: |
+    *(He initialization)* A ReLU layer receives $K = 256$ inputs. With $w_i \sim \mathcal N(0, \sigma^2)$ i.i.d., which **variance** $\sigma^2$ keeps the variance
+    of the next pre-activations equal to that of the previous ones?
+  choices: ['$1/128$', '$1/256$', '$1/512$', '$\sqrt{1/128} \approx 0.088$']
+  answer: [0]
+  explanation: |
+    08a p. 22 / lab 8 P2: $\mathrm{Var}[z^{(l+1)}_i] = K\sigma^2\,\mathbb E[\mathrm{ReLU}(z)^2] = K\sigma^2\cdot\tfrac12$, because ReLU keeps $z^2$ on half of the
+    symmetric distribution. Setting it to 1 gives $\sigma^2 = 2/K = 1/128$, i.e. $\sigma = \sqrt{2/K}$. $1/256$ is "Xavier" ($K\,\mathrm{Var}[w] = 1$), which forgets the
+    factor ½ of the ReLU (p. 21: it stalls a 30-layer ReLU net); $1/512$ halves in the wrong direction; $\sqrt{1/128}$ is the standard deviation, not the variance.
+  trap: "He: σ² = 2/K (std √(2/K)); Xavier 1/K ignores the ReLU's ½."
+  sources:
+    - {kind: lecture, pdf: lectures/08/lecture08a.pdf, page: 22, label: "08a p. 22"}
+    - {kind: lab, pdf: labs/ex08/exercise08.pdf, page: 1, label: "Lab 8, Problem 2"}
+  added: 2026-11-28
+
+- id: style-08a-he-factor-two
+  type: tf
+  origin: exam_style
+  lecture: "08a"
+  themes: [nn-training]
+  priority: core
+  front: "*(Initialization)* For a deep (30-layer) ReLU network, initializing with $K\\,\\mathrm{Var}[w] = 1$ instead of $\\tfrac12K\\,\\mathrm{Var}[w] = 1$ — only a factor 2 in the variance — can be enough to make training fail."
+  answer: true
+  explanation: |
+    08a p. 21 (He et al. 2015): with "He" ($\tfrac12K\,\mathrm{Var}[w] = 1$) the error decreases, with "Xavier" ($K\,\mathrm{Var}[w] = 1$) it stays flat:
+    "even a two-fold difference in the scale of initialization can be crucial". Through $L$ layers a factor $c$ per layer compounds to $c^{L}$
+    ($(1/2)^{30} \approx 10^{-9}$ for the activations' variance), the same exponential effect as vanishing gradients (p. 19).
+  sources:
+    - {kind: lecture, pdf: lectures/08/lecture08a.pdf, page: 21, label: "08a p. 21"}
+  added: 2026-11-28
+
+- id: style-08a-bn-gamma-beta
+  type: tf
+  origin: exam_style
+  lecture: "08a"
+  themes: [nn-training]
+  priority: core
+  front: "*(BatchNorm)* Because BatchNorm normalizes every pre-activation component to mean 0 and variance 1 over the batch, a BatchNorm layer can no longer output activations with another mean or scale."
+  answer: false
+  explanation: |
+    Step 2 of BatchNorm (08a p. 24–26): $\hat z_n^{(l)} = \gamma^{(l)} \odot \bar z_n^{(l)} + \beta^{(l)}$ with **learnable** $\gamma^{(l)}$ (scale) and $\beta^{(l)}$ (shift)
+    in $\mathbb R^K$, one per component. They let the network choose any mean and scale, and can even undo the normalization
+    ($\gamma = \sqrt{\sigma_B^2 + \varepsilon}$, $\beta = \mu_B$ recovers the original activations). Only the intermediate $\bar z$ has mean 0 / variance 1.
+  trap: "γ, β are learned: BN can recover the original activations."
+  sources:
+    - {kind: lecture, pdf: lectures/08/lecture08a.pdf, page: 26, label: "08a p. 26"}
+  added: 2026-11-28
+
+- id: style-08a-bn-no-bias
+  type: tf
+  origin: exam_style
+  lecture: "08a"
+  themes: [nn-training]
+  priority: core
+  front: "*(BatchNorm)* In a layer $z = W^\\top x + b$ followed directly by BatchNorm (with $\\varepsilon \\approx 0$), the bias $b$ has no effect on the output of the BatchNorm layer."
+  answer: true
+  explanation: |
+    08a p. 27: for $\varepsilon \approx 0$, $\mathrm{BN}(a \odot z_n + b) = \mathrm{BN}(z_n)$ for $a \in \mathbb R^K_{>0}$, $b \in \mathbb R^K$: the batch mean subtracts any
+    constant shift and the batch standard deviation divides out any positive scale. Hence "there is no need to include a bias before BatchNorm" —
+    the shift role is taken by BN's own learnable $\beta$. The same scale invariance in $W$ is why weight decay has no direct regularization effect
+    with BN (08b p. 31).
+  sources:
+    - {kind: lecture, pdf: lectures/08/lecture08a.pdf, page: 27, label: "08a p. 27"}
+  added: 2026-11-28
+
+- id: style-08a-bn-vs-ln-axis
+  type: mcq
+  origin: exam_style
+  lecture: "08a"
+  themes: [nn-training]
+  priority: core
+  front: |
+    *(Normalization layers)* A layer's pre-activations for a mini-batch of $M$ samples form a $K\times M$ matrix ($K$ features, one column per sample).
+    Over which entries do BatchNorm and LayerNorm compute their mean and variance during training?
+  choices:
+    - "BN: for each feature, over the $M$ samples of the batch; LN: for each sample, over its $K$ features"
+    - "BN: for each sample, over its $K$ features; LN: for each feature, over the $M$ samples of the batch"
+    - "Both: over all $K\\cdot M$ entries of the batch"
+    - "BN: for each feature, over the whole training set; LN: for each sample, over its $K$ features"
+  answer: [0]
+  explanation: |
+    BatchNorm (08a p. 24–26) normalizes **component-wise over the batch**: $\mu_B = \tfrac1M\sum_n z_n$, one mean per feature. LayerNorm (p. 29)
+    normalizes **across the features of one observation**: $\mu_n = \tfrac1K\sum_k z_n(k)$, one mean per sample — hence no batch dependency. The second
+    option swaps them. Statistics over the whole training set are what BN uses at **inference** (estimated by moving averages, p. 27), not during training.
+  trap: "BN = per feature across the batch; LN = per sample across features."
+  sources:
+    - {kind: lecture, pdf: lectures/08/lecture08a.pdf, page: 26, label: "08a p. 26"}
+    - {kind: lecture, pdf: lectures/08/lecture08a.pdf, page: 29, label: "08a p. 29"}
+  added: 2026-11-28
+
+- id: style-08a-ln-inference
+  type: tf
+  origin: exam_style
+  lecture: "08a"
+  themes: [nn-training]
+  priority: core
+  front: "*(LayerNorm)* Like BatchNorm, LayerNorm must switch to running averages of its statistics, estimated during training, when the network is used for inference."
+  answer: false
+  explanation: |
+    LayerNorm computes the mean and variance over the $K$ features of each sample (08a p. 29): "no batch dependency, use the same for training and
+    inference". It works even with batch size 1, which is why it is standard in transformers and text models. Only BatchNorm, whose statistics depend on the
+    batch, needs fixed estimates $\hat\mu = \mathbb E_B[\mu_B]$, $\hat\sigma = \mathbb E_B[\sigma_B]$ (moving averages) at inference, and large enough batches (p. 27).
+  sources:
+    - {kind: lecture, pdf: lectures/08/lecture08a.pdf, page: 29, label: "08a p. 29"}
+    - {kind: lecture, pdf: lectures/08/lecture08a.pdf, page: 27, label: "08a p. 27"}
+  added: 2026-11-28
+
+- id: style-08a-bn-regularization
+  type: tf
+  origin: exam_style
+  lecture: "08a"
+  themes: [nn-training, regularization]
+  priority: core
+  front: "*(BatchNorm)* BatchNorm only makes optimization faster and more stable; it has no regularization effect."
+  answer: false
+  explanation: |
+    08a p. 30, benefits of normalization layers: stabilizes activation magnitudes / reduces the impact of initialization, speeds up training and allows
+    larger learning rates, **and** an "additional regularization effect from noisy batch statistics $\mu_B^{(l)}, \sigma_B^{(l)}$": each sample is normalized
+    with statistics that depend on the random other samples of its batch, a form of noise injection. (It is still not a substitute for data augmentation.)
+  sources:
+    - {kind: lecture, pdf: lectures/08/lecture08a.pdf, page: 30, label: "08a p. 30"}
+  added: 2026-11-28
+
+- id: style-08a-train-cost
+  type: mcq
+  origin: exam_style
+  lecture: "08a"
+  themes: [nn-training]
+  priority: core
+  front: |
+    *(Compute)* Fully connected network, $L$ layers of width $K$, mini-batch of $n$ inputs. Counting only matrix multiplications, one training step
+    (forward + backward) costs roughly how many times one inference forward pass?
+  choices: ["$3\\times$", "$2\\times$", "$1\\times$", "$L\\times$"]
+  answer: [0]
+  explanation: |
+    Lab 8 P1: each layer $Y = XW$ costs $nK^2$ in the forward pass. The backward pass needs **two** products of the same size per layer: $\delta_X = \delta_Y W^\top$
+    (to continue the recursion, 08a p. 16) and $\delta_W = X^\top\delta_Y$ (the weight gradient, p. 17). Total $3nK^2L$ vs $nK^2L$. $2\times$ forgets one of
+    the two backward products; $L\times$ is what you would pay by redoing the chain rule independently for each layer — backprop reuses the $\delta$'s
+    (p. 8). Training also needs more memory: the forward activations must be stored for $\delta_W$.
+  sources:
+    - {kind: lab, pdf: labs/ex08/exercise08.pdf, page: 1, label: "Lab 8, Problem 1"}
+    - {kind: lecture, pdf: lectures/08/lecture08a.pdf, page: 18, label: "08a p. 18"}
+  added: 2026-11-28

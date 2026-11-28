@@ -1,0 +1,311 @@
+# Lecture 10a — Ethics and Fairness in ML ("10a p. N" = PDF page N, no printed numbers; Flammarion, no annotated deck; deck updated
+# upstream 2026-11-28 with p. 29–30 Platt scaling / group calibration by default).
+# Written 2026-11-28 (week-10 content session), exam-format tf/mcq only (SPEC §8.2).
+# Officials in exams/10a.yaml already cover: removing A is ineffective because the other features are proxies (2025 Q18),
+# the three criteria cannot hold simultaneously when A is correlated with Y (2025 Q29), equal FPR/FNR is separation, not
+# independence (2024 Q36).
+# Case studies (Amazon, Street Bump, Google Translate, Nymwars, Kaggle), framing slides (practical vs moral irrelevance) and the
+# bonus proofs (p. 34–37, statements only via the perfect-classifier card) get no card.
+# Student confusions (SPEC §8.4 "Week 10") kept: what each criterion conditions on, the worked example 60 % vs 30 % with
+# TPR 90 % / FPR 10 % (separation ✓, independence ✗, sufficiency ✗).
+
+- id: style-10a-fpr-definition
+  type: mcq
+  origin: exam_style
+  lecture: "10a"
+  themes: [fairness, classification, probability]
+  priority: core
+  front: |
+    *(Confusion matrix)* With decision $D \in \{0, 1\}$ and true label $Y \in \{0, 1\}$, the **false positive rate** is:
+  choices:
+    - '$\mathbb P(D = 1 \mid Y = 0)$'
+    - '$\mathbb P(Y = 0 \mid D = 1)$'
+    - '$\mathbb P(D = 1, Y = 0)$'
+    - '$\mathbb P(D = 0 \mid Y = 1)$'
+  answer: [0]
+  explanation: |
+    Rates are conditioned on the **true class** (10a p. 21): FPR $= \mathbb P(D = 1 \mid Y = 0)$, the fraction of actual negatives that are accepted
+    (TPR $= \mathbb P(D = 1 \mid Y = 1)$, TNR $= \mathbb P(D = 0 \mid Y = 0)$, FNR $= \mathbb P(D = 0 \mid Y = 1)$).
+    $\mathbb P(Y = 0 \mid D = 1)$ conditions on the decision (fraction of accepted people who are negative): that is the quantity sufficiency
+    equalizes, not an error rate. $\mathbb P(D = 1, Y = 0)$ is a joint probability (it also depends on how many negatives there are).
+    $\mathbb P(D = 0 \mid Y = 1)$ is the FNR.
+  trap: "Error rates condition on the truth Y, not on the decision D."
+  sources:
+    - {kind: lecture, pdf: lectures/10/lecture10a.pdf, page: 21, label: "10a p. 21"}
+  added: 2026-11-28
+
+- id: style-10a-separation-definition
+  type: mcq
+  origin: exam_style
+  lecture: "10a"
+  themes: [fairness, probability]
+  priority: core
+  front: |
+    *(Fairness criteria)* $A$ = sensitive attribute, $Y$ = true outcome, $R$ = score. Which conditional independence is the **separation** criterion?
+  choices:
+    - '$A \perp R \mid Y$'
+    - '$A \perp R$'
+    - '$A \perp Y \mid R$'
+    - '$R \perp Y \mid A$'
+  answer: [0]
+  explanation: |
+    The three criteria differ by **what is conditioned on** (10a p. 23): independence $A \perp R$ (nothing; equal acceptance rate, p. 24),
+    separation $A \perp R \mid Y$ (the truth; equal FPR and FNR, p. 26), sufficiency $A \perp Y \mid R$ (the score; same positive rate among people
+    with the same score, p. 27). $R \perp Y \mid A$ would say that the score carries no information on $Y$ inside each group: a useless score, not a
+    fairness criterion.
+  trap: "Separation conditions on Y (the truth), sufficiency on R (the score)."
+  sources:
+    - {kind: lecture, pdf: lectures/10/lecture10a.pdf, page: 23, label: "10a p. 23"}
+    - {kind: lecture, pdf: lectures/10/lecture10a.pdf, page: 26, label: "10a p. 26"}
+  added: 2026-11-28
+
+- id: style-10a-sufficiency-meaning
+  type: tf
+  origin: exam_style
+  lecture: "10a"
+  themes: [fairness, probability]
+  priority: core
+  front: |
+    *(Sufficiency)* Sufficiency $A \perp Y \mid R$ means that, among individuals who received the **same score** $r$, the fraction with $Y = 1$
+    is the same in every group.
+  answer: true
+  explanation: |
+    $A \perp Y \mid R$ gives $\mathbb P(Y = 1 \mid R = r, A = a) = \mathbb P(Y = 1 \mid R = r, A = b)$ for all $r$ (10a p. 27): once $R$ is known,
+    $A$ brings no extra information to predict $Y$. It is the decision-maker's view (a score means the same thing in every group).
+    Equal error rates given the **truth** $Y$ would be separation (p. 26); equal acceptance rates would be independence (p. 24).
+  sources:
+    - {kind: lecture, pdf: lectures/10/lecture10a.pdf, page: 27, label: "10a p. 27"}
+  added: 2026-11-28
+
+- id: style-10a-independence-ignores-y
+  type: tf
+  origin: exam_style
+  lecture: "10a"
+  themes: [fairness]
+  priority: core
+  front: |
+    *(Independence)* If a hiring rule satisfies independence ($A \perp R$), then in every group the accepted candidates are equally likely to be
+    qualified.
+  answer: false
+  explanation: |
+    Independence only equalizes the **acceptance rate** $\mathbb P(D = 1 \mid A)$ (10a p. 24); it ignores $Y$. The slide's counterexample (p. 25):
+    a company hires carefully in group $a$ and at random in group $b$ at the same rate $p$ ⇒ independence holds, yet unqualified candidates are more
+    likely to be selected in group $b$, who then appear to perform worse. A positive decision can be a true or a false positive: independence lets
+    one group's true positives be "matched" by another group's false positives.
+  trap: "Independence says nothing about Y: equal acceptance rates, not equal quality of acceptances."
+  sources:
+    - {kind: lecture, pdf: lectures/10/lecture10a.pdf, page: 25, label: "10a p. 25"}
+  added: 2026-11-28
+
+- id: style-10a-which-need-y
+  type: mcq
+  origin: exam_style
+  lecture: "10a"
+  themes: [fairness]
+  priority: core
+  front: |
+    *(Fairness criteria)* At decision time, the true outcomes $Y$ of the applicants are unknown. Which criteria can be checked **without** knowing $Y$?
+  choices:
+    - 'Independence only'
+    - 'Separation only'
+    - 'Independence and sufficiency'
+    - 'All three: they only involve the scores $R$ and the groups $A$'
+  answer: [0]
+  explanation: |
+    Independence $A \perp R$ involves only the score/decision and the group: equal acceptance rates can be checked immediately (10a p. 24).
+    Separation is explicitly a **post-hoc** criterion (p. 26): FPR and FNR condition on $Y$, so they can only be computed in retrospect, once positives
+    and negatives are known. Sufficiency $\mathbb P(Y = 1 \mid R = r, A)$ (p. 27) also involves $Y$.
+  sources:
+    - {kind: lecture, pdf: lectures/10/lecture10a.pdf, page: 26, label: "10a p. 26"}
+    - {kind: lecture, pdf: lectures/10/lecture10a.pdf, page: 24, label: "10a p. 24"}
+  added: 2026-11-28
+
+- id: style-10a-worked-example-base-rates
+  type: mcq
+  origin: exam_style
+  lecture: "10a"
+  themes: [fairness, probability]
+  priority: core
+  front: |
+    *(Fairness, computation)* Binary decision $D$ (take $R = D$). Base rates: $\mathbb P(Y = 1 \mid A = a) = 60\,\%$, $\mathbb P(Y = 1 \mid A = b) = 30\,\%$.
+    In **both** groups the classifier has TPR $= 90\,\%$ and FPR $= 10\,\%$. Which criteria hold?
+  choices:
+    - 'Separation only'
+    - 'Separation and independence'
+    - 'Separation and sufficiency'
+    - 'All three'
+  answer: [0]
+  explanation: |
+    Equal TPR (hence equal FNR $= 10\,\%$) and equal FPR in both groups ⇒ **separation** holds (10a p. 26).
+    Acceptance rates: $a$: $0.6\cdot0.9 + 0.4\cdot0.1 = 58\,\%$, $b$: $0.3\cdot0.9 + 0.7\cdot0.1 = 34\,\%$ ⇒ **independence fails** (p. 24).
+    Precision $\mathbb P(Y = 1 \mid D = 1, A)$: $a$: $0.54/0.58 \approx 93\,\%$, $b$: $0.27/0.34 \approx 79\,\%$ ⇒ **sufficiency fails** (p. 27).
+    This is the incompatibility of p. 32: with different base rates ($A \not\perp Y$) and an informative classifier, equalizing error rates breaks
+    the other two.
+  trap: "Same error rates + different base rates ⇒ different acceptance rates and different precisions."
+  sources:
+    - {kind: lecture, pdf: lectures/10/lecture10a.pdf, page: 32, label: "10a p. 32"}
+    - {kind: lecture, pdf: lectures/10/lecture10a.pdf, page: 26, label: "10a p. 26"}
+  added: 2026-11-28
+
+- id: style-10a-table-independence-not-separation
+  type: mcq
+  origin: exam_style
+  lecture: "10a"
+  themes: [fairness, probability]
+  priority: core
+  front: |
+    *(Fairness, computation)* 100 applicants per group.
+
+    - Group $a$: 50 qualified ($Y = 1$), 40 of them accepted; 50 unqualified, 10 of them accepted.
+    - Group $b$: 20 qualified, 16 of them accepted; 80 unqualified, 34 of them accepted.
+
+    Which statement is correct?
+  choices:
+    - 'Independence holds; separation and sufficiency fail'
+    - 'Independence and separation hold; sufficiency fails'
+    - 'Separation holds; independence fails'
+    - 'None of the three criteria holds'
+  answer: [0]
+  explanation: |
+    Acceptance rates: $a$: $50/100$, $b$: $50/100$ ⇒ **independence holds** (10a p. 24).
+    TPR: $40/50 = 16/20 = 0.8$ (equal FNR), but FPR: $a$: $10/50 = 0.2$, $b$: $34/80 = 0.425$ ⇒ **separation fails** (p. 26): it needs equal FPR **and** FNR.
+    Precision $\mathbb P(Y = 1 \mid D = 1, A)$: $a$: $40/50 = 0.8$, $b$: $16/50 = 0.32$ ⇒ **sufficiency fails** (p. 27).
+    This is the "hiring without care in group $b$" scenario of p. 25: same acceptance rate, but many more false positives in $b$.
+  sources:
+    - {kind: lecture, pdf: lectures/10/lecture10a.pdf, page: 25, label: "10a p. 25"}
+    - {kind: lecture, pdf: lectures/10/lecture10a.pdf, page: 26, label: "10a p. 26"}
+  added: 2026-11-28
+
+- id: style-10a-perfect-classifier
+  type: mcq
+  origin: exam_style
+  lecture: "10a"
+  themes: [fairness, probability]
+  priority: core
+  front: |
+    *(Fairness, degenerate case)* A **perfect** classifier $D = Y$ (take $R = D$) is used on two groups with base rates $\mathbb P(Y = 1 \mid A = a) = 60\,\%$
+    and $\mathbb P(Y = 1 \mid A = b) = 30\,\%$. Which criteria hold?
+  choices:
+    - 'Separation and sufficiency, but not independence'
+    - 'Independence only'
+    - 'Separation only: the criteria are mutually exclusive when $A$ and $Y$ are correlated'
+    - 'All three'
+  answer: [0]
+  explanation: |
+    FPR $= 0$ and FNR $= 0$ in both groups ⇒ separation. $\mathbb P(Y = 1 \mid D = 1, A) = 1$ and $\mathbb P(Y = 1 \mid D = 0, A) = 0$ in both groups ⇒ sufficiency.
+    Acceptance rates $= $ base rates ($60\,\%$ vs $30\,\%$) ⇒ no independence (10a p. 24).
+    No contradiction with p. 32/37: the separation-vs-sufficiency theorem assumes every event of $(A, R, Y)$ has **positive probability**, and here
+    $\mathbb P(D = 1, Y = 0) = 0$ — this is one of the "degenerate cases". Independence still fails, as it must when $A \not\perp Y$ and $R$ is informative
+    (p. 34).
+  trap: "Mutually exclusive except in degenerate cases — a perfect classifier is one."
+  sources:
+    - {kind: lecture, pdf: lectures/10/lecture10a.pdf, page: 37, label: "10a p. 37"}
+    - {kind: lecture, pdf: lectures/10/lecture10a.pdf, page: 32, label: "10a p. 32"}
+  added: 2026-11-28
+
+- id: style-10a-calibration-implies
+  type: tf
+  origin: exam_style
+  lecture: "10a"
+  themes: [fairness, probability]
+  priority: core
+  front: |
+    *(Calibration)* If the score $R$ is calibrated within each group, i.e. $\mathbb P(Y = 1 \mid R = r, A = a) = r$ for all $r$ and all groups $a$,
+    then $R$ satisfies **separation**.
+  answer: false
+  explanation: |
+    Calibration by group implies **sufficiency** (10a p. 28): $\mathbb P(Y = 1 \mid R = r, A = a) = r$ does not depend on $a$, which is exactly
+    $A \perp Y \mid R$. It says nothing about error rates given $Y$; with different base rates a group-calibrated score generally violates separation
+    (the criteria are mutually exclusive except in degenerate cases, p. 32). Calibration ($\mathbb P(Y = 1 \mid R = r) = r$) lets you read the score as a
+    probability, as a group-level guarantee, not an individual one.
+  trap: "Calibration by group ⇒ sufficiency (not separation)."
+  sources:
+    - {kind: lecture, pdf: lectures/10/lecture10a.pdf, page: 28, label: "10a p. 28"}
+  added: 2026-11-28
+
+- id: style-10a-platt-scaling
+  type: mcq
+  origin: exam_style
+  lecture: "10a"
+  also_lectures: ["05b"]
+  themes: [fairness, logistic-regression]
+  priority: core
+  front: |
+    *(Calibration)* What does **Platt scaling** do to an uncalibrated score $R$?
+  choices:
+    - 'Fits $S = 1/(1 + \exp(\alpha R + \beta))$ to the labels $Y$ by minimizing the log loss: a 1-D logistic regression on $R$'
+    - 'Rescales $R$ linearly to $[0, 1]$ using its minimum and maximum on the training set'
+    - 'Retrains the whole model with a constraint forcing equal acceptance rates across groups'
+    - 'Picks a separate threshold $t_a$ for each group so that the error rates match'
+  answer: [0]
+  explanation: |
+    10a p. 29: find $\alpha, \beta$ so that the sigmoid $S = \frac{1}{1 + \exp(\alpha R + \beta)}$ fits the target $Y$, by minimizing the log loss
+    (cross-entropy of 05b) — i.e. logistic regression with the single feature $R$. The new score $S$ is (approximately) calibrated.
+    Min–max rescaling gives a number in $[0, 1]$ but not a probability. Training with a constraint is the in-training approach (p. 31);
+    group thresholds are post-processing for separation (p. 31), not calibration.
+  sources:
+    - {kind: lecture, pdf: lectures/10/lecture10a.pdf, page: 29, label: "10a p. 29"}
+  added: 2026-11-28
+  notes: "Slide writes 'minimizing the log loss E[Y log S + (1 − Y) log(1 − S)]' without the minus sign; the explanation says 'log loss' only."
+
+- id: style-10a-sufficiency-by-default
+  type: tf
+  origin: exam_style
+  lecture: "10a"
+  themes: [fairness]
+  priority: core
+  front: |
+    *(Group calibration)* Sufficiency (calibration by group) is often satisfied by default by unconstrained learning: the closer a model is to the
+    Bayes-optimal score, the better its group calibration.
+  answer: true
+  explanation: |
+    10a p. 30 (informal theorem, Liu, Simchowitz and Hardt 2019, UCI Adult plot): group calibration is "not a constraint on ML but what ML does by
+    default". The Bayes-optimal score $\mathbb P(Y = 1 \mid X)$ is calibrated, and if $A$ is (nearly) recoverable from $X$ it is also calibrated by group.
+    Consequence with p. 32: a good unconstrained model tends to satisfy sufficiency and hence **violates** independence and separation when base
+    rates differ.
+  sources:
+    - {kind: lecture, pdf: lectures/10/lecture10a.pdf, page: 30, label: "10a p. 30"}
+  added: 2026-11-28
+
+- id: style-10a-post-processing
+  type: mcq
+  origin: exam_style
+  lecture: "10a"
+  themes: [fairness]
+  priority: core
+  front: |
+    *(Achieving fairness)* After training a credit-scoring model, you choose a **different threshold for each group** so that the false positive and
+    false negative rates become equal. This approach is:
+  choices:
+    - 'Post-processing'
+    - 'Pre-processing'
+    - 'A constraint at training time'
+    - 'Fairness through unawareness'
+  answer: [0]
+  explanation: |
+    10a p. 31: **post-processing** adjusts an already learned classifier (here the thresholds) to meet the criterion; **at training time** the
+    constraint is put inside the optimization; **pre-processing** changes the features/representation $Z$ so that $Z \perp A$ (Zemel et al. 2015).
+    Fairness through unawareness = simply dropping $A$, which fails because of proxies (p. 22). Price of group thresholds (p. 17): two candidates
+    with identical features can receive different decisions depending on their group.
+  sources:
+    - {kind: lecture, pdf: lectures/10/lecture10a.pdf, page: 31, label: "10a p. 31"}
+    - {kind: lecture, pdf: lectures/10/lecture10a.pdf, page: 17, label: "10a p. 17"}
+  added: 2026-11-28
+
+- id: style-10a-sample-size-disparity
+  type: tf
+  origin: exam_style
+  lecture: "10a"
+  themes: [fairness, generalization]
+  priority: core
+  front: |
+    *(Sample size disparity)* If a classifier has a low true error on the whole population, its error is also low on every group of the population.
+  answer: false
+  explanation: |
+    The true error is an **average** over the population (10a p. 15): a small minority group weighs little, so a low overall error can hide a terrible
+    error on that group. With fewer data on minorities (uniform subsampling, under-representation), ML tends to generalize from the majority — partly
+    because we avoid overfitting to small groups. Check the error **per group**.
+  trap: "The error is an average: a small group can be badly served."
+  sources:
+    - {kind: lecture, pdf: lectures/10/lecture10a.pdf, page: 15, label: "10a p. 15"}
+  added: 2026-11-28

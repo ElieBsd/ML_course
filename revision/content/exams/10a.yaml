@@ -1,0 +1,71 @@
+# Official past-exam questions whose primary lecture is 10a (fairness) — stems and choices verbatim. Answers read from the ticked
+# boxes of the rendered solution pages (all 2024–2025) and checked against the solution text. Written 2026-11-28 (week-10 content session).
+
+- id: exam-2025-q18
+  type: mcq
+  origin: exam_official
+  lecture: "10a"
+  themes: [fairness]
+  priority: core
+  front: |
+    *(Fairness)* A bank is training a machine learning model to predict creditworthiness ($Y \in \{0, 1\}$). The dataset contains a sensitive
+    attribute $A$ (e.g., race) and several other features $X$ (e.g., income, zip code, profession). The engineers decide to remove the column $A$
+    from the training data to ensure the model cannot discriminate based on race.
+    Which of the following statements best describes the effectiveness of this strategy?
+  choices:
+    - 'This strategy is effective because the model cannot learn a correlation with $A$ if $A$ is not in the input.'
+    - 'This strategy is ineffective because it causes the model to overfit to the minority class.'
+    - 'This strategy is ineffective because the remaining features $X$ are likely to be correlated with $A$ in a way that allow the model to make a decision based on $A$.'
+    - 'This strategy is effective, provided that the dataset is balanced (equal number of samples from all groups).'
+  answer: [2]
+  explanation: |
+    Official solution: removing sensitive attributes does not solve the fairness problem, because other features act as **proxies** for $A$ and let the
+    model reconstruct it. This is "no fairness through unawareness" (10a p. 22): many features slightly correlated with $A$ form a **redundant encoding**,
+    and the classifier learned without $A$ is essentially equivalent (Amazon same-day delivery: purchases ↔ wealth ↔ race, p. 4–5).
+    The model can learn a correlation with $A$ through those proxies; removing a column has nothing to do with overfitting the minority class; balancing
+    the dataset does not remove the proxies either.
+  trap: "No fairness through unawareness: zip code, income, profession are proxies for A."
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2025-solutions.pdf, page: 9, label: "Final 2025 Q18"}
+    - {kind: lecture, pdf: lectures/10/lecture10a.pdf, page: 22, label: "10a p. 22"}
+  added: 2026-11-28
+
+- id: exam-2025-q29
+  type: tf
+  origin: exam_official
+  lecture: "10a"
+  themes: [fairness]
+  priority: core
+  front: |
+    *(Fairness)* In non-degenerate cases, where the sensitive attribute $A$ is correlated with the target variable $Y$, it is possible to simultaneously
+    satisfy the independence, separation, and sufficiency criteria.
+  answer: false
+  explanation: |
+    Official solution: false, these criteria are mutually exclusive except in degenerate cases (10a p. 32). The bonus results (p. 34–37) make it precise:
+    if $A \not\perp Y$, independence and sufficiency cannot both hold; if also $R \not\perp Y$, independence and separation cannot both hold; if every event
+    of $(A, R, Y)$ has positive probability, separation and sufficiency cannot both hold. So in non-degenerate cases with $A$ correlated with $Y$, no two of
+    them can hold together, let alone all three.
+  trap: "Different base rates ⇒ at most one criterion (except degenerate cases such as a perfect or useless classifier)."
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2025-solutions.pdf, page: 15, label: "Final 2025 Q29"}
+    - {kind: lecture, pdf: lectures/10/lecture10a.pdf, page: 32, label: "10a p. 32"}
+  added: 2026-11-28
+
+- id: exam-2024-q36
+  type: tf
+  origin: exam_official
+  lecture: "10a"
+  themes: [fairness]
+  priority: core
+  front: |
+    *(Fairness)* The independence criterion of fairness requires that the false positive rate (FPR) and false negative rate (FNR) must be equal across
+    all groups.
+  answer: false
+  explanation: |
+    Official solution: equal FPR and FNR across groups is the **separation** criterion $A \perp R \mid Y$ (10a p. 26). Independence $A \perp R$ requires
+    the probability of a positive outcome given the sensitive attribute, $\mathbb P(D = 1 \mid A = a)$, to be equal across groups (equal acceptance rate, p. 24).
+  trap: "Independence = equal acceptance rate; separation = equal FPR and FNR."
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2024-solutions.pdf, page: 15, label: "Final 2024 Q36"}
+    - {kind: lecture, pdf: lectures/10/lecture10a.pdf, page: 26, label: "10a p. 26"}
+  added: 2026-11-28

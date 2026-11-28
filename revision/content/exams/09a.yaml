@@ -1,0 +1,239 @@
+# Official past-exam questions whose primary lecture is 09a (Transformers: self-attention, masking, complexity, positional information) —
+# stems and choices verbatim (a shared setup is repeated in italics when the exam stem referred to the previous question).
+# Answers read from the ticked boxes of the solutions PDFs (all 2023+). Written 2026-11-28 (week-9 content session).
+# Left pending (need the LLM / text-representation lectures): 2025 Q30, 2024 Q28, 2024 Q35 (BERT / masked LM), 2021 Q19.
+# 2025 Q11 (receptive field conv ∘ attention ∘ conv) is indexed under 08b + 09a and is handled with week 8.
+
+- id: exam-2025-q14
+  type: mcq
+  origin: exam_official
+  lecture: "09a"
+  themes: [transformers]
+  priority: core
+  shuffle: false
+  front: |
+    *(Attention)* Recall that the output of self-attention is given by the following formula:
+    $$Z = f(X) = \mathrm{softmax}\Big(\frac{XW_QW_K^\top X^\top}{\sqrt{d_k}}\Big)XW_V,$$
+    where $X \in \mathbb R^{n\times d}$, $W_Q \in \mathbb R^{d\times d_k}$, $W_K \in \mathbb R^{d\times d_k}$, $W_V \in \mathbb R^{d\times d}$ are the data, query, key, and value
+    matrices, respectively. Here, $d$ is the dimensionality of the tokens, $d_k$ is the hidden dimensionality, $n$ is the sequence length.
+    The softmax is applied row-wise. Additionally, the dimensions satisfy $d_k < d < n$.
+    Let $R \in \{0, 1\}^{n\times n}$ be a permutation matrix, i.e, it satisfies $R^\top R = RR^\top = I_n$. Consider the reordered input tokens
+    $X' = RX$. Which of the following mathematical statements correctly describes the relationship between the new output $Z' = f(X')$
+    and the original output $Z$?
+  choices:
+    - '$Z'' \neq RZ$ and $Z'' \neq Z$'
+    - '$Z'' = RZ$'
+    - '$Z'' = ZR^\top$'
+    - '$Z'' = Z$'
+  answer: [1]
+  explanation: |
+    Official solution (09a p. 36): with $Q = XW_Q$, $K = XW_K$, $V = XW_V$,
+    $$Z' = \mathrm{softmax}\Big(\frac{RQK^\top R^\top}{\sqrt{d_k}}\Big)RV = R\,\mathrm{softmax}\Big(\frac{QK^\top}{\sqrt{d_k}}\Big)R^\top RV = RZ.$$
+    Left-multiplying by $R$ permutes the rows (the softmax is row-wise, so it can be pulled out); right-multiplying by $R^\top$ permutes the
+    entries inside each row, which only reorders the terms of each row's sum; then $R^\top R = I$. Self-attention is permutation
+    **equivariant**: permuting the input tokens permutes the output rows. $Z' = Z$ would be *invariance* (output unchanged);
+    $ZR^\top$ would permute the columns (feature dimensions), and is not even defined here since $Z \in \mathbb R^{n\times d}$ and $R \in \mathbb R^{n\times n}$ with $d < n$.
+    This is why positional encodings are needed (p. 37).
+  trap: "Equivariant (Z' = RZ), not invariant (Z' = Z)."
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2025-solutions.pdf, page: 8, label: "Final 2025 Q14"}
+    - {kind: lecture, pdf: lectures/09/lecture09a.pdf, page: 36, label: "09a p. 36"}
+  added: 2026-11-28
+
+- id: exam-2025-q15
+  type: mcq
+  origin: exam_official
+  lecture: "09a"
+  themes: [transformers]
+  priority: core
+  front: |
+    *(Setup: self-attention $Z = f(X) = \mathrm{softmax}\big(XW_QW_K^\top X^\top/\sqrt{d_k}\big)XW_V$ with $X \in \mathbb R^{n\times d}$, $n$ = sequence length, softmax applied row-wise.)*
+
+    In a decoder-only model, the model must be prevented from "cheating" by seeing future words. This is enforced mathematically by
+    adding a causal mask matrix $M \in \mathbb R^{n\times n}$ to the self-attention operation of above:
+    $$Z = f(X) = \mathrm{softmax}\Big(\frac{XW_QW_K^\top X^\top + M}{\sqrt{d_k}}\Big)XW_V,$$
+    Which is the correct definition of the matrix $M$?
+  choices:
+    - '$M_{ij} = M_{ji}$ for all $i, j$.'
+    - '$M_{ij} = -\infty$ if $j < i$ and $M_{ij} = 0$ otherwise.'
+    - '$M_{ij} = -\infty$ if $j > i$ and $M_{ij} = 0$ otherwise.'
+    - '$M_{ij} = -\infty$ if $i \neq j$ and $M_{ij} = 0$ otherwise.'
+  answer: [2]
+  explanation: |
+    Official solution (09a p. 24): row $i$ of $P$ = the weights with which output token $i$ looks at the input tokens $j$. Token $i$ may only
+    attend to positions $j \le i$ (itself and the past), so the **future** entries $j > i$ get $-\infty$ ⇒ $e^{-\infty} = 0$ weight after the
+    softmax; $M_{ij} = 0$ for $j \le i$ leaves the scores unchanged. $P$ is then lower-triangular ($-\infty$ above the diagonal).
+    $j < i$ would hide the past and let token $i$ see the future (the opposite); $i \neq j$ would let each token see only itself;
+    a symmetric $M$ cannot distinguish past from future.
+  trap: "Mask the future: −∞ where j > i (above the diagonal)."
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2025-solutions.pdf, page: 8, label: "Final 2025 Q15"}
+    - {kind: lecture, pdf: lectures/09/lecture09a.pdf, page: 24, label: "09a p. 24"}
+  added: 2026-11-28
+
+- id: exam-2025-q16
+  type: mcq
+  origin: exam_official
+  lecture: "09a"
+  themes: [transformers]
+  priority: core
+  front: |
+    *(Setup: self-attention $Z = \mathrm{softmax}\big((XW_QW_K^\top X^\top + M)/\sqrt{d_k}\big)XW_V$ with $X \in \mathbb R^{n\times d}$, where the causal mask
+    $M \in \mathbb R^{n\times n}$ prevents each token from seeing future tokens.)*
+
+    Which of the following statements is TRUE about the influence of the causal mask matrix $M$ on the complexity of the self-attention
+    operation, expressed in terms of the sequence length $n$?
+  choices:
+    - 'It keeps the complexity of the self-attention operation at $\mathcal O(n)$.'
+    - 'It reduces the complexity of the self-attention operation from $\mathcal O(n^2)$ to $\mathcal O(n)$.'
+    - 'It keeps the complexity of the self-attention operation at $\mathcal O(n^2)$.'
+    - 'It increases the complexity of the self-attention operation from $\mathcal O(n)$ to $\mathcal O(n^2)$.'
+  answer: [2]
+  explanation: |
+    Official solution: the mask has no effect on the complexity, which stays $\mathcal O(n^2)$ (09a p. 24: "Computation complexity: $O(T\times T)$"
+    with or without masking). The $n\times n$ score matrix $QK^\top$ is still computed and masked entries are only set to $-\infty$; even
+    skipping them saves only about half of the $n^2$ entries — a constant factor. Self-attention was never $\mathcal O(n)$, so the
+    "keeps at / increases from $\mathcal O(n)$" options are wrong too.
+  trap: "Masking ≠ cheaper: still O(n²)."
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2025-solutions.pdf, page: 9, label: "Final 2025 Q16"}
+    - {kind: lecture, pdf: lectures/09/lecture09a.pdf, page: 24, label: "09a p. 24"}
+  added: 2026-11-28
+
+- id: exam-2024-q2
+  type: mcq
+  origin: exam_official
+  lecture: "09a"
+  themes: [transformers]
+  priority: core
+  front: |
+    Recall that the output of self-attention is given by the following formula:
+    $$Z = \mathrm{softmax}\Big(\frac{XW_QW_K^\top X^\top}{\sqrt{d_k}}\Big)XW_V,$$
+    where $X \in \mathbb R^{n\times d}$, $W_Q \in \mathbb R^{d\times d_k}$, $W_K \in \mathbb R^{d\times d_k}$, $W_V \in \mathbb R^{d\times d}$ are the data, query, key, and value
+    matrices, respectively. Here, $d$ is the dimensionality of the tokens, $d_k$ is the hidden dimensionality, $n$ is the sequence length.
+    The softmax is applied row-wise. Additionally, the dimensions satisfy $d_k < d < n$. Consider the following linear self-attention modification:
+    $$Z = \big(XW_QW_K^\top X^\top\big)XW_V.$$
+    Which of the following statements is **FALSE**?
+  choices:
+    - 'The linear self-attention modification can be used to reduce the complexity of the self-attention mechanism to be *linear* in the sequence length.'
+    - 'Replacing the product $W_QW_K^\top$ with a single matrix $W_{QK} \in \mathbb R^{d\times d}$ does not change the class of functions that can be expressed by both formulations of self-attention.'
+    - 'The original self-attention mechanism is used in the Transformer model has a *quadratic* complexity in the sequence length.'
+    - 'Both the original self-attention and the linear self-attention modification can be used with *causal masking*.'
+    - 'The linear self-attention modification does not include normalization and thus does not benefit from a probabilistic interpretation.'
+  answer: [1]
+  explanation: |
+    Official solution: $W_QW_K^\top$ is a $d\times d$ matrix of **rank at most $d_k$**; a free $W_{QK} \in \mathbb R^{d\times d}$ can have rank $d > d_k$,
+    so the class of functions changes (it grows) — this statement is the false one. The others are true: the original attention is quadratic
+    in $n$ (09a p. 25); without the softmax the product can be re-associated as $X\big(W_QW_K^\top (X^\top X)W_V\big)$, where $X^\top X$ is only
+    $d\times d$, giving a cost linear in $n$; without softmax the weights are no longer non-negative rows summing to 1 (p. 22), so no probability
+    interpretation; and causal masking can be applied to both (for the linear one, by keeping only the terms $j \le i$).
+  trap: "W_Q W_Kᵀ is d×d but has rank ≤ d_k."
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2024-solutions.pdf, page: 3, label: "Final 2024 Q2"}
+    - {kind: lecture, pdf: lectures/09/lecture09a.pdf, page: 25, label: "09a p. 25"}
+  added: 2026-11-28
+
+- id: exam-2024-q17
+  type: mcq
+  origin: exam_official
+  lecture: "09a"
+  themes: [transformers]
+  priority: core
+  front: |
+    Let $N \in \mathbb N$. Which of the following sequence-to-sequence functions $f : \{0,1\}^N \to \{0,1\}^N$ **cannot** be arbitrarily well
+    approximated by a decoder-only transformer without causal masking and without positional embeddings? In the choices below,
+    $f_i(x_1, \dots, x_N)$ refers to the $i$th coordinate of $f(x_1, \dots, x_N)$.
+  choices:
+    - '$f(x) = \mathbf 0,\ \forall x \in \{0,1\}^N$, where $\mathbf 0 \in \{0,1\}^N$ is the zero vector.'
+    - '$f : \{0,1\}^N \to \{0,1\}^N$ such that $f_i(x) = x_1 \oplus \dots \oplus x_{i-1} \oplus x_{i+1} \oplus \dots \oplus x_N$, where $\oplus$ is the addition modulo 2 operation.'
+    - '$f(x) = v,\ \forall x \in \{0,1\}^N$, where $v \in \{0,1\}^N$ is the vector of alternating 0''s and 1''s: $v = (0, 1, 0, 1, \dots)$.'
+    - '$f : \{0,1\}^N \to \{0,1\}^N$ such that $f_i(x) = 1 - x_i$.'
+  answer: [2]
+  explanation: |
+    Without positional embeddings (and without a mask), every layer — self-attention (09a p. 36) and the per-token MLP (p. 39–40) — is
+    permutation **equivariant**, so the whole transformer $T$ satisfies $T(Rx) = R\,T(x)$. Official argument: if $T(0, 1, \dots) = (0, 1, \dots)$,
+    then $T(1, 0, \dots) = (1, 0, \dots) \neq v$, so the constant alternating output $v$ is impossible (another view: for the input
+    $x = \mathbf 0$, all tokens are identical, so all outputs must be identical). The other three are equivariant: the constant $\mathbf 0$
+    (same value at every position), $1 - x_i$ (the same per-token map), and the XOR of all the other tokens (a symmetric function of the
+    others, unchanged by reordering them).
+  trap: "No positional information ⇒ position-dependent outputs are impossible."
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2024-solutions.pdf, page: 9, label: "Final 2024 Q17"}
+    - {kind: lecture, pdf: lectures/09/lecture09a.pdf, page: 36, label: "09a p. 36"}
+    - {kind: lecture, pdf: lectures/09/lecture09a.pdf, page: 37, label: "09a p. 37"}
+  added: 2026-11-28
+  notes: "The official solution says 'permutation-invariant' where it means permutation-equivariant (its own example T(1,0,…) = (1,0,…) is equivariance); answer unaffected."
+
+- id: exam-2023-q9
+  type: mcq
+  origin: exam_official
+  lecture: "09a"
+  themes: [transformers]
+  priority: core
+  shuffle: false
+  front: |
+    Consider an alternative attention mechanism where the attention weights $p_{i,j}$ forming $P$ and the outputs $Z$ are given by:
+    $$p_{i,j} = \frac{\mathrm{ReLU}(q_ik_j^\top)}{\sum_{t=1}^{T_{in}}\mathrm{ReLU}(q_ik_t^\top)}, \qquad Z = PV$$
+    Here all vectors are row vectors like in the transformer lecture. Ignore cases where the denominator for $p_{i,j}$ is zero (assume that
+    never happens). Which of the following statements best captures the difference compared to standard attention with
+    $P = \mathrm{softmax}\big(\frac{QK^\top}{\sqrt{D_k}}\big)$?
+  choices:
+    - 'The alternative mechanism has a different big-$\mathcal O$ computational complexity'
+    - 'The alternative mechanism does not compute proper, i.e. based on a valid probability distribution, weighted averages of the value tokens'
+    - 'The alternative mechanism has $P$ that is invariant to a rescaling $Q \mapsto \alpha Q$ for constant $\alpha \in \mathbb R_+$'
+    - 'The alternative mechanism is non-linear unlike standard attention'
+    - 'The alternative mechanism explicitly accounts for the order of the inputs and therefore shouldn''t require positional embeddings unlike standard attention'
+    - 'None of the other statements are correct'
+  answer: [2]
+  explanation: |
+    Official solution: this is "scale-invariant attention": for $\alpha > 0$, $\mathrm{ReLU}(\alpha q_ik_j^\top) = \alpha\,\mathrm{ReLU}(q_ik_j^\top)$ and the $\alpha$
+    cancels between numerator and denominator (same for $K \mapsto \alpha K$). The softmax is not invariant: scaling $Q$ changes the
+    temperature and makes $P$ more or less peaked (that is the role of $\sqrt{D_k}$, 09a p. 26). Distractors: both compute all $T\times T$
+    scores ($\mathcal O(T^2)$, p. 23); ReLU weights are $\ge 0$ and each row sums to 1, so they are valid distributions (p. 22); both are
+    non-linear; neither uses positions — both are permutation equivariant (p. 36).
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2023-solutions.pdf, page: 6, label: "Final 2023 Q9"}
+    - {kind: lecture, pdf: lectures/09/lecture09a.pdf, page: 23, label: "09a p. 23"}
+  added: 2026-11-28
+
+- id: exam-2023-q12
+  type: mcq
+  origin: exam_official
+  lecture: "09a"
+  themes: [transformers]
+  priority: core
+  front: "*(Transformers)* Considering a sequence of $n$ tokens, the computational complexity of the masked attention mechanism in BERT language models is: (select the smallest correct complexity)"
+  choices:
+    - '$\mathcal O(n^3)$'
+    - '$\mathcal O(n\log n)$'
+    - '$\mathcal O(n)$'
+    - '$\mathcal O(n^{1/2})$'
+    - '$\mathcal O(n^2)$'
+  answer: [4]
+  explanation: |
+    Official solution: masked attention is quadratic in $n$ because it computes the attention between **all pairs** of tokens (the $n\times n$
+    matrix $QK^\top$, 09a p. 23–25). Masking does not change this (p. 24). $\mathcal O(n^3)$ is correct but not the smallest; $\mathcal O(n\log n)$,
+    $\mathcal O(n)$ and $\mathcal O(n^{1/2})$ are too small (an $n^{1/2}$ cost could not even read all $n$ tokens). The BERT context
+    (masked language modelling) comes later in the course but is not needed here.
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2023-solutions.pdf, page: 7, label: "Final 2023 Q12"}
+    - {kind: lecture, pdf: lectures/09/lecture09a.pdf, page: 25, label: "09a p. 25"}
+  added: 2026-11-28
+
+- id: exam-2023-q27
+  type: tf
+  origin: exam_official
+  lecture: "09a"
+  themes: [transformers]
+  priority: core
+  front: "*(Transformer)* The computational complexity of a forward pass through a standard, single-headed, encoder-only transformer of depth $L$, embedding dimension $D$, sequence length $S$ and using a batch size of $N$ is: $\\mathcal O(NLSD^2)$"
+  answer: false
+  explanation: |
+    Official solution: the complexity is $\mathcal O(NLSD^2 + NLS^2D)$. Per layer and per sequence: the projections $XW_Q, XW_K, XW_V$ and the
+    MLP $\varphi(XW_1)W_2$ (09a p. 25, p. 39) cost $\mathcal O(SD^2)$ — linear in $S$; but the score matrix $QK^\top$ ($S\times S$) and the product
+    $PV$ cost $\mathcal O(S^2D)$ — the **quadratic** attention term (p. 25) that the statement forgets. Multiply by $L$ layers and $N$ sequences.
+  trap: "Attention adds an S²·D term."
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2023-solutions.pdf, page: 10, label: "Final 2023 Q27"}
+    - {kind: lecture, pdf: lectures/09/lecture09a.pdf, page: 25, label: "09a p. 25"}
+  added: 2026-11-28

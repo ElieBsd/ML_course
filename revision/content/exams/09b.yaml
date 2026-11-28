@@ -1,0 +1,538 @@
+# Official past-exam questions whose primary lecture is 09b (Adversarial ML: adversarial risk, FGSM/PGD, black-box attacks, adversarial
+# training, linear models) — stems and choices verbatim. Shared stems (2019 Q8–Q11, 2020 Q13–Q14, 2021 Q12–Q13) are repeated in each
+# card so that every card stands alone. Answers read from the ticked boxes of the solutions PDFs (all 2019+).
+# Written 2026-11-28 (week-9 content session).
+
+- id: exam-2025-q17
+  type: mcq
+  origin: exam_official
+  lecture: "09b"
+  themes: [adversarial]
+  priority: core
+  front: |
+    *(Adversarial Risk)* Consider the definition of adversarial risk:
+    $$R_\varepsilon(f) = \mathbb E_{(x,y)\sim\mathcal D}\Big[\max_{\hat x,\ \|\hat x - x\| \le \varepsilon}\mathbb 1_{f(\hat x)\neq y}\Big],$$
+    which changes from the standard risk $R(f) = \mathbb E_{(x,y)\sim\mathcal D}\big[\mathbb 1_{f(x)\neq y}\big]$ by considering the worst-case perturbation
+    within an $\varepsilon$-ball.
+    Which of the following statements is TRUE?
+  choices:
+    - 'If $R(f) = 0$ (zero standard risk), then $R_\varepsilon(f) = 0$ necessarily.'
+    - '$R_\varepsilon(f) \ge R(f)$ always holds for any $\varepsilon > 0$.'
+    - 'Adversarial risk is independent of the choice of norm used to measure $\|\hat x - X\|$.'
+    - 'The adversarial risk is independent of the data distribution $\mathcal D$.'
+  answer: [1]
+  explanation: |
+    Official solution: the clean input is in the ball ($\hat x = x$ is feasible, zero perturbation), so the inner max is at least the clean
+    0-1 loss for every $(x, y)$; taking expectations gives $R_\varepsilon(f) \ge R(f)$ (09b p. 4–5). Distractors: perfect clean accuracy does not
+    imply robustness — points close to the boundary can be pushed across (the Tsipras model even has $R \to 0$ with $R_\varepsilon \approx 1$, p. 31);
+    different norms give different ball shapes and hence different risks (p. 15–16); $\mathcal D$ is what the expectation is taken over.
+  trap: "R(f) = 0 does not imply R_ε(f) = 0."
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2025-solutions.pdf, page: 9, label: "Final 2025 Q17"}
+    - {kind: lecture, pdf: lectures/09/lecture09b.pdf, page: 5, label: "09b p. 5"}
+  added: 2026-11-28
+
+- id: exam-2024-q1
+  type: mcq
+  origin: exam_official
+  lecture: "09b"
+  themes: [adversarial]
+  priority: core
+  front: |
+    Recall that given a model $f : \mathcal X \to \{-1, 1\}$, an adversarial example can be found by solving the following *maximization* problem:
+    $$\max_{\hat x:\ \|\hat x - x\|_p \le \varepsilon}\mathbb 1_{f(\hat x)\neq y},$$
+    where $(x, y)$ is the original example, $\mathbb 1_{f(\hat x)\neq y}$ is the zero-one loss and $\|\cdot\|_p$ is the $\ell_p$ norm. Often, the zero-one
+    loss is replaced by a surrogate loss function.
+    Which of the following statements is **FALSE**?
+  choices:
+    - 'The zero-one loss is usually replaced by a surrogate loss function $\ell(yg(\hat x))$ where $g$ is the output of the model before classification, i.e., $f(x) = \mathrm{sign}(g(x))$.'
+    - 'The maximization problem can be approximated by running projected gradient descent algorithm on a surrogate loss.'
+    - 'The Fast gradient sign method (FGSM) approximates the maximization problem by linearizing a surrogate loss for $\ell_2$ perturbations.'
+    - 'There exist closed-form solutions to relaxations of the maximization problem with surrogate losses when the model and loss are simple.'
+    - 'The zero-one loss is not differentiable; hence, the original maximization problem is generally hard to optimize.'
+  answer: [2]
+  explanation: |
+    Official solution: FGSM linearizes the loss for **$\ell_\infty$** perturbations, not $\ell_2$: the maximizer of $\nabla\tilde\ell^\top\delta$ over the
+    $\ell_\infty$ ball is $\varepsilon\,\mathrm{sign}(\nabla\tilde\ell)$ (09b p. 13); the $\ell_2$ one-step attack is the *normalized gradient*
+    $\varepsilon\nabla\tilde\ell/\|\nabla\tilde\ell\|_2$. The other statements are true: surrogate $\ell(yg(\hat x))$ with the pre-sign output $g$ (p. 10);
+    PGD = iterated steps + projection on the ball (p. 14); closed forms exist e.g. for linear models (lab 9: $\ell(yw^\top x - \varepsilon\|w\|_*)$);
+    the 0-1 loss is discontinuous / has zero gradient (p. 9).
+  trap: "FGSM = ℓ∞ (sign), not ℓ2."
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2024-solutions.pdf, page: 2, label: "Final 2024 Q1"}
+    - {kind: lecture, pdf: lectures/09/lecture09b.pdf, page: 13, label: "09b p. 13"}
+  added: 2026-11-28
+
+- id: exam-2024-q27
+  type: tf
+  origin: exam_official
+  lecture: "09b"
+  themes: [adversarial]
+  priority: core
+  front: "*(Adversarial robustness)* Adversarial training with the Fast Gradient Sign Method roughly has twice the computational cost of training the model without adversarial training."
+  answer: true
+  explanation: |
+    Official solution: computing the FGSM example needs one extra forward and backward pass (the gradient $\nabla_x$ w.r.t. the input,
+    09b p. 13, p. 17), then the usual forward/backward pass on $\hat x$ for the parameter update (p. 24) ⇒ about 2× the cost. In general the
+    cost grows with the number of attack steps (p. 26): PGD with $K$ steps costs roughly $(K + 1)\times$.
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2024-solutions.pdf, page: 14, label: "Final 2024 Q27"}
+    - {kind: lecture, pdf: lectures/09/lecture09b.pdf, page: 26, label: "09b p. 26"}
+  added: 2026-11-28
+
+- id: exam-2023-q28
+  type: tf
+  origin: exam_official
+  lecture: "09b"
+  themes: [adversarial]
+  priority: core
+  front: "*(Adversarial Training)* Adversarial training typically results in a decreased (standard) accuracy on a test set drawn from the same distribution as the training and validation sets."
+  answer: true
+  explanation: |
+    Official solution: robustness often comes at the cost of standard accuracy, because non-robust features are useful and generalize to
+    the test set. Slides: robustness–accuracy trade-off, larger $\varepsilon_{train}$ ⇒ lower standard accuracy on CIFAR-10 (09b p. 26); Tsipras toy model:
+    the robust-only classifier has risk ≈ 0.16 while using the non-robust features drives the standard risk to 0 (p. 28–31, recap p. 32).
+  trap: "Robust ≠ more accurate on clean data."
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2023-solutions.pdf, page: 10, label: "Final 2023 Q28"}
+    - {kind: lecture, pdf: lectures/09/lecture09b.pdf, page: 26, label: "09b p. 26"}
+  added: 2026-11-28
+
+- id: exam-2022-q18
+  type: mcq
+  origin: exam_official
+  lecture: "09b"
+  themes: [adversarial, loss-functions]
+  priority: core
+  front: |
+    Let $x, w, \delta \in \mathbb R^d$, $y \in \{-1, 1\}$, and $\varepsilon \in \mathbb R_{>0}$ be an arbitrary positive value. Which of the following
+    is NOT true in general:
+  choices:
+    - '$$\arg\max_{\|\delta\|_2\le\varepsilon}\log_2\big(1 + \exp(-yw^\top(x + \delta))\big) = \arg\max_{\|\delta\|_2\le\varepsilon}\mathbb 1_{yw^\top(x + \delta)\le 0}$$'
+    - '$$\arg\max_{\|\delta\|_2\le\varepsilon}\log_2\big(1 + \exp(-yw^\top(x + \delta))\big) = \arg\max_{\|\delta\|_2\le\varepsilon} 1 - \tanh(yw^\top(x + \delta))$$ where $\tanh(z) = \frac{e^z - e^{-z}}{e^z + e^{-z}}$'
+    - '$$\arg\max_{\|\delta\|_2\le\varepsilon}\log_2\big(1 + \exp(-yw^\top(x + \delta))\big) = \arg\max_{\|\delta\|_2\le\varepsilon}\exp(-yw^\top(x + \delta))$$'
+    - '$$\arg\max_{\|\delta\|_2\le\varepsilon}\log_2\big(1 + \exp(-yw^\top(x + \delta))\big) = \arg\min_{\|\delta\|_2\le\varepsilon} yw^\top(x + \delta)$$'
+  answer: [0]
+  explanation: |
+    Official solution: the logistic loss, $1 - \tanh$ and $\exp(-\cdot)$ are all **strictly decreasing in the margin** $yw^\top(x + \delta)$, so maximizing
+    any of them = minimizing the margin: same maximizer ($\delta^\star = -\varepsilon y\,w/\|w\|_2$). The 0-1 indicator is only non-increasing (flat):
+    every $\delta$ with margin $\le 0$ is a maximizer (and if no $\delta$ in the ball crosses the boundary, every $\delta$ is), so its argmax is a
+    whole set — the equality fails in general ("=" should be "∈"). This is exactly why attacks replace the 0-1 loss by a smooth,
+    decreasing margin-based loss (09b p. 9–10).
+  trap: "The 0-1 loss is flat: its argmax is a set, not the unique worst-case δ."
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2022-solutions.pdf, page: 9, label: "Final 2022 Q18"}
+    - {kind: lecture, pdf: lectures/09/lecture09b.pdf, page: 10, label: "09b p. 10"}
+  added: 2026-11-28
+
+- id: exam-2022-q19
+  type: mcq
+  origin: exam_official
+  lecture: "09b"
+  themes: [adversarial]
+  priority: core
+  front: "Which statement about *black-box* adversarial attacks is true:"
+  choices:
+    - 'They require access to the gradients of the model being attacked.'
+    - 'They cannot be implemented via gradient-free (e.g., grid search or random search) optimization methods.'
+    - 'They are highly specific and cannot be transferred from a model which is similar to the one being attacked.'
+    - 'They can be implemented using gradient approximation via a finite difference formula.'
+  answer: [3]
+  explanation: |
+    Official solution: score-based black-box attacks estimate the gradient by finite differences,
+    $\nabla_x g(x) \approx \sum_{i=1}^d \frac{g(x + \alpha e_i) - g(x)}{\alpha}e_i$ (09b p. 18). Black-box = **no** gradient access (white-box needs it, p. 17);
+    gradient-free methods such as random search also work; adversarial examples **transfer** between similar models — that is the
+    transfer attack with a surrogate $\hat f$ (p. 19).
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2022-solutions.pdf, page: 10, label: "Final 2022 Q19"}
+    - {kind: lecture, pdf: lectures/09/lecture09b.pdf, page: 18, label: "09b p. 18"}
+  added: 2026-11-28
+
+- id: exam-2022-q33
+  type: tf
+  origin: exam_official
+  lecture: "09b"
+  also_lectures: ["06a"]
+  themes: [adversarial, svm]
+  priority: core
+  front: "*(Adversarial Robustness)* The primal formulation of the soft-margin SVM is NOT equivalent to $\\ell_2$ adversarial training for a linear model trained with the hinge loss ($\\ell(z) = \\max\\{0, 1 - z\\}$)."
+  answer: true
+  explanation: |
+    Official solution: for a linear model the inner max has a closed form, so $\ell_2$ adversarial training with the hinge loss is
+    $$\min_{w}\frac1n\sum_{i=1}^n\max\big\{0,\ 1 - y_iw^\top x_i + \varepsilon\|w\|_2\big\},$$
+    whereas the soft-margin SVM (06a p. 18) is
+    $$\min_{w}\frac1n\sum_{i=1}^n\max\big\{0,\ 1 - y_iw^\top x_i\big\} + \varepsilon\|w\|_2^2.$$
+    Similar (both penalize $\|w\|$) but not equivalent: in adversarial training the norm sits **inside** the hinge and is **not squared**
+    (lab 9, problem 1). The statement says "NOT equivalent", so it is True.
+  trap: "The statement is negated: 'NOT equivalent' is True."
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2022-solutions.pdf, page: 13, label: "Final 2022 Q33"}
+    - {kind: lab, pdf: labs/ex09/exercise09.pdf, page: 1, label: "Lab 9, Problem 1"}
+    - {kind: lecture, pdf: lectures/06/lecture06a.pdf, page: 18, label: "06a p. 18"}
+  added: 2026-11-28
+
+- id: exam-2021-q12
+  type: mcq
+  origin: exam_official
+  lecture: "09b"
+  themes: [adversarial, linear-regression]
+  priority: core
+  shuffle: false
+  front: |
+    *(Adversarial Examples)* Consider a linear model $\hat y = x^\top w$ with the squared loss under an $\ell_\infty$-bounded adversarial perturbation.
+    For a single point $(x, y)$, it corresponds to the following objective:
+    $$\max_{\tilde x:\ \|x - \tilde x\|_\infty \le \varepsilon}\big(y - \tilde x^\top w\big)^2, \qquad \text{(OP)}$$
+    where $\|x - \tilde x\|_\infty \le \varepsilon$ denotes the $\ell_\infty$-norm, i.e. $|x_i - \tilde x_i| \le \varepsilon$ for every $i$.
+
+    Assume that $w = (3, -2)^\top$, $x = (-1, 2)^\top$, $y = 2$. What is the maximum value of the optimization problem in Eq. (OP)?
+  choices:
+    - '$(9 + 5\varepsilon)^2$'
+    - '$(3 + 10\varepsilon)^2$'
+    - '$(10 - \varepsilon)^2$'
+    - 'Other'
+    - '$(5 + 9\varepsilon)^2$'
+  answer: [0]
+  explanation: |
+    Official solution: write $\tilde x = x + \delta$ with $\|\delta\|_\infty \le \varepsilon$. The residual is $y - x^\top w - \delta^\top w = 2 - (-3 - 4) - (3\delta_1 - 2\delta_2) = 9 - 3\delta_1 + 2\delta_2$.
+    The residual is positive, so make it as large as possible, coordinate by coordinate at the boundary $|\delta_i| = \varepsilon$:
+    $\delta^\star = (-\varepsilon, \varepsilon)$, value $(9 + 3\varepsilon + 2\varepsilon)^2 = (9 + 5\varepsilon)^2 = (9 + \varepsilon\|w\|_1)^2$ — the $\ell_1$ norm of $w$
+    is the dual of $\ell_\infty$ (09b p. 12–13, lab 9). The other options mix up the residual $9$ and $\|w\|_1 = 5$ or the signs.
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2021-solutions.pdf, page: 7, label: "Final 2021 Q12"}
+    - {kind: lecture, pdf: lectures/09/lecture09b.pdf, page: 13, label: "09b p. 13"}
+  added: 2026-11-28
+
+- id: exam-2021-q13
+  type: mcq
+  origin: exam_official
+  lecture: "09b"
+  themes: [adversarial, linear-regression]
+  priority: core
+  shuffle: false
+  front: |
+    *(Adversarial Examples)* Consider a linear model $\hat y = x^\top w$ with the squared loss under an $\ell_\infty$-bounded adversarial perturbation.
+    For a single point $(x, y)$, it corresponds to the following objective:
+    $$\max_{\tilde x:\ \|x - \tilde x\|_\infty \le \varepsilon}\big(y - \tilde x^\top w\big)^2, \qquad \text{(OP)}$$
+    where $\|x - \tilde x\|_\infty \le \varepsilon$ denotes the $\ell_\infty$-norm, i.e. $|x_i - \tilde x_i| \le \varepsilon$ for every $i$.
+
+    Assume that $w = (3, -2)^\top$, $x = (-1, 2)^\top$, $y = 2$. What is the optimal $\tilde x^\star$ that maximizes the objective in Eq. (OP)?
+  choices:
+    - '$(-1 + \varepsilon, 2)^\top$'
+    - '$(-1 - \varepsilon, 2 - \varepsilon)^\top$'
+    - '$(-1 - \varepsilon, 2)^\top$'
+    - '$(-1 + \varepsilon, 2 + \varepsilon)^\top$'
+    - 'Other'
+  answer: [4]
+  explanation: |
+    Official solution: the residual is $9 - 3\delta_1 + 2\delta_2$ (positive), maximized by $\delta^\star = (-\varepsilon, +\varepsilon)$, i.e. each coordinate moves by $\varepsilon$
+    against the sign of $w_i$ (here the residual decreases with $\tilde x^\top w$): $\tilde x^\star = x + \delta^\star = (-1 - \varepsilon, 2 + \varepsilon)^\top$, which is not
+    listed ⇒ "Other". Every coordinate moves to the boundary of the $\ell_\infty$ box (09b p. 13: the $\ell_\infty$ maximizer is a corner);
+    the options that leave a coordinate unchanged or use the wrong signs are not optimal.
+  trap: "ℓ∞ optimum = a corner: every coordinate moves by ±ε."
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2021-solutions.pdf, page: 7, label: "Final 2021 Q13"}
+    - {kind: lecture, pdf: lectures/09/lecture09b.pdf, page: 13, label: "09b p. 13"}
+  added: 2026-11-28
+
+- id: exam-2021-q30
+  type: tf
+  origin: exam_official
+  lecture: "09b"
+  themes: [adversarial, loss-functions]
+  priority: core
+  front: |
+    *(Adversarial robustness)* Let $\|v\|_\infty := \max_i |v_i|$ denote the $\ell_\infty$-norm. Assume a binary classification problem with $y \in \{-1, 1\}$.
+    Then the adversarial zero-one loss
+    $$\max_{\delta:\|\delta\|_\infty\le\varepsilon}\mathbb 1_{yf(x + \delta)\le 0}$$
+    ($\mathbb 1_C$ is equal to 1 if the condition $C$ is true and to 0 if $C$ is false) is always upper bounded by the adversarial hinge loss
+    $$\max_{\delta:\|\delta\|_\infty\le\varepsilon}\max\{0, 1 - yf(x + \delta)\}.$$
+  answer: true
+  explanation: |
+    The hinge loss upper-bounds the 0-1 loss pointwise: if $yf \le 0$ then $1 - yf \ge 1$; otherwise the 0-1 loss is $0 \le$ hinge. For every
+    $\delta$, $\mathbb 1_{yf(x+\delta)\le0} \le \max\{0, 1 - yf(x+\delta)\}$, and taking the max over the same set $\{\|\delta\|_\infty \le \varepsilon\}$ on both sides
+    preserves the inequality. Surrogates used for attacks and adversarial training (09b p. 10, p. 23) are upper bounds of this kind.
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2021-solutions.pdf, page: 15, label: "Final 2021 Q30"}
+    - {kind: lecture, pdf: lectures/09/lecture09b.pdf, page: 10, label: "09b p. 10"}
+  added: 2026-11-28
+  notes: "The official solution says 'the exponential loss upper bounds the zero-one loss' although the question is about the hinge loss (copy-paste slip); the answer True holds for the hinge loss too."
+
+- id: exam-2020-q13
+  type: mcq
+  origin: exam_official
+  lecture: "09b"
+  also_lectures: ["06a"]
+  themes: [adversarial, svm]
+  priority: core
+  shuffle: false
+  front: |
+    *(Minimum-Norm Adversarial Examples)* Consider a binary classification problem with a linear classifier $f(x)$ given by
+    $$f(x) = \begin{cases} 1, & w^\top x \ge 0,\\ -1, & w^\top x < 0,\end{cases}$$
+    where $x \in \mathbb R^3$. Suppose that the weights of the linear model are equal to $w = (4, 0, -3)$.
+    We would like to find a *minimum-norm* adversarial example. Specifically, we are interested in solving the following optimization
+    problem, for a given $x$:
+    $$\min_{\delta\in\mathbb R^3}\|\delta\|_2 \quad \text{subject to} \quad w^\top(x + \delta) = 0 \qquad \text{(OP)}$$
+    This leads to the point $x + \delta$ that lies exactly at the decision boundary and the perturbation $\delta$ is the smallest in terms
+    of the $\ell_2$-norm.
+
+    What is the minimum value of the optimization problem Eq. (OP) for the point $x = (-1, 3, 2)$?
+  choices:
+    - '$2$'
+    - '$3$'
+    - '$1$'
+    - 'Other'
+    - '$1.5$'
+    - '$0$'
+    - '$\sqrt 2$'
+    - '$4$'
+  answer: [0]
+  explanation: |
+    Official solution: the minimum is the $\ell_2$ distance from $x$ to the hyperplane $\{w^\top x = 0\}$:
+    $$\frac{|w^\top x|}{\|w\|_2} = \frac{|4\cdot(-1) + 0\cdot 3 + (-3)\cdot 2|}{\sqrt{4^2 + 0^2 + 3^2}} = \frac{10}{5} = 2$$
+    (06a p. 4 with $\|w\| = 1$; in general divide by $\|w\|$). Equivalently the optimal $\delta^\star$ is colinear with $w$ — the $\ell_2$ attack
+    direction of 09b p. 13. Typical slips: forgetting to divide by $\|w\|_2$ ($10$, "Other") or by its square ($0.4$).
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2020-solutions.pdf, page: 8, label: "Final 2020 Q13"}
+    - {kind: lecture, pdf: lectures/06/lecture06a.pdf, page: 4, label: "06a p. 4"}
+    - {kind: lecture, pdf: lectures/09/lecture09b.pdf, page: 13, label: "09b p. 13"}
+  added: 2026-11-28
+  notes: "Shared stem of 2020 Q13–Q14; 'For the next two questions, we would like to find' shortened to 'We would like to find' so the card stands alone."
+
+- id: exam-2020-q14
+  type: mcq
+  origin: exam_official
+  lecture: "09b"
+  also_lectures: ["06a"]
+  themes: [adversarial, svm]
+  priority: core
+  shuffle: false
+  front: |
+    *(Minimum-Norm Adversarial Examples)* Consider a binary classification problem with a linear classifier $f(x)$ given by
+    $$f(x) = \begin{cases} 1, & w^\top x \ge 0,\\ -1, & w^\top x < 0,\end{cases}$$
+    where $x \in \mathbb R^3$. Suppose that the weights of the linear model are equal to $w = (4, 0, -3)$.
+    We would like to find a *minimum-norm* adversarial example. Specifically, we are interested in solving the following optimization
+    problem, for a given $x$:
+    $$\min_{\delta\in\mathbb R^3}\|\delta\|_2 \quad \text{subject to} \quad w^\top(x + \delta) = 0 \qquad \text{(OP)}$$
+    This leads to the point $x + \delta$ that lies exactly at the decision boundary and the perturbation $\delta$ is the smallest in terms
+    of the $\ell_2$-norm.
+
+    What is the optimum $\delta^\star$ that minimizes the objective in Eq. (OP) for the point $x = (-1, 3, 2)$?
+  choices:
+    - '$(1, -1, 0)$'
+    - '$(0, -1, 1)$'
+    - '$(-2, 0, 0)$'
+    - '$(1.2, 0, 1.6)$'
+    - 'Other'
+    - '$(0, 2, 0)$'
+    - '$(-1.2, 0, 1.6)$'
+  answer: [4]
+  explanation: |
+    Official solution: $\delta^\star$ is colinear with $w$: $\delta^\star = \alpha w$ with $w^\top\delta^\star = -w^\top x = 10$, so $\alpha\|w\|_2^2 = 10$, $\alpha = 10/25 = 0.4$ and
+    $\delta^\star = 0.4\cdot(4, 0, -3) = (1.6, 0, -1.2)$ — not listed ⇒ "Other". Check: $\|\delta^\star\|_2 = 2$ (= the previous question's distance).
+    $(1.2, 0, 1.6)$ and $(-1.2, 0, 1.6)$ have norm 2 but are orthogonal to $w$ (they do not move $x$ toward the boundary at all); the other
+    options do not reach the boundary ($w^\top\delta \neq 10$) or are longer than necessary. The direction $\pm w/\|w\|_2$ is the $\ell_2$ attack direction
+    for a linear model (09b p. 13).
+  trap: "Minimum-ℓ2 perturbation to a hyperplane is along w."
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2020-solutions.pdf, page: 9, label: "Final 2020 Q14"}
+    - {kind: lecture, pdf: lectures/06/lecture06a.pdf, page: 4, label: "06a p. 4"}
+    - {kind: lecture, pdf: lectures/09/lecture09b.pdf, page: 13, label: "09b p. 13"}
+  added: 2026-11-28
+  notes: "Shared stem of 2020 Q13–Q14; 'For the next two questions, we would like to find' shortened to 'We would like to find' so the card stands alone."
+
+- id: exam-2020-q15
+  type: mcq
+  origin: exam_official
+  lecture: "09b"
+  themes: [adversarial]
+  priority: core
+  front: |
+    Let $R_p(f, \varepsilon)$ be the $\ell_p$ adversarial risk of a classifier $f : \mathbb R^d \to \{\pm 1\}$, i.e.,
+    $$R_p(f, \varepsilon) = \mathbb E_{(x,y)\sim\mathcal D}\Big[\max_{\tilde x:\ \|x - \tilde x\|_p \le \varepsilon}\mathbb 1_{\{f(\tilde x)\neq y\}}\Big],$$
+    for $p = 1, 2, \infty$. Which of the following relationships between the adversarial risks is true?
+  choices:
+    - '$R_2(f, \varepsilon) \le R_1(f, 2\varepsilon)$'
+    - '$R_\infty(f, \varepsilon) \le R_2(f, \sqrt d\,\varepsilon)$'
+    - '$R_\infty(f, \varepsilon) \le R_1(f, \varepsilon)$'
+    - '$R_\infty(f, \varepsilon) \le R_2(f, \varepsilon/d)$'
+  answer: [1]
+  explanation: |
+    A larger perturbation set ⇒ a larger inner max ⇒ a larger risk. Official solution: $\max_{\|x\|_\infty\le\varepsilon}\|x\|_2 = \sqrt d\,\varepsilon$ (the corner
+    $(\pm\varepsilon, \dots, \pm\varepsilon)$), so the $\ell_\infty$ ball of radius $\varepsilon$ is inside the $\ell_2$ ball of radius $\sqrt d\,\varepsilon$ and
+    $R_\infty(f, \varepsilon) \le R_2(f, \sqrt d\,\varepsilon)$. Distractors: the $\ell_1$ ball of radius $\varepsilon$ is the *smallest* of the three (diamond inside circle
+    inside square, 09b p. 15), so $R_1(f, \varepsilon) \le R_\infty(f, \varepsilon)$, not the reverse; $\ell_2$ ball of radius $\varepsilon/d$ is far too small to contain
+    the box; $\ell_2(\varepsilon) \subseteq \ell_1(2\varepsilon)$ fails for $d > 4$ (one needs radius $\sqrt d\,\varepsilon$).
+  trap: "Bigger ball ⇒ bigger adversarial risk; the ℓ∞ box needs an ℓ2 radius √d·ε."
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2020-solutions.pdf, page: 10, label: "Final 2020 Q15"}
+    - {kind: lecture, pdf: lectures/09/lecture09b.pdf, page: 15, label: "09b p. 15"}
+  added: 2026-11-28
+
+- id: exam-2020-q30
+  type: tf
+  origin: exam_official
+  lecture: "09b"
+  also_lectures: ["05b"]
+  themes: [adversarial, logistic-regression]
+  priority: core
+  front: "*(Adversarial perturbations for linear models)* Suppose you are given a linear classifier with the logistic loss. Is it true that generating the optimal adversarial perturbations by maximizing the loss under the $\\ell_2$-norm constraint on the perturbation is an NP-hard optimization problem?"
+  answer: false
+  explanation: |
+    Official solution: there is a simple closed form (lab 9, problem 1). The logistic loss is decreasing in the margin, so maximizing it
+    = minimizing $yw^\top(x + \delta)$ over $\|\delta\|_2 \le \varepsilon$; by Cauchy–Schwarz $\delta^\star = -\varepsilon y\,w/\|w\|_2$ and the loss becomes
+    $\ell(yw^\top x - \varepsilon\|w\|_2)$. This is exactly the one-step $\ell_2$ attack of 09b p. 13 ($\nabla_x g = w$), which is exact for a linear model.
+    Hardness only appears for neural networks (non-concave inner max).
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2020-solutions.pdf, page: 14, label: "Final 2020 Q30"}
+    - {kind: lab, pdf: labs/ex09/exercise09.pdf, page: 1, label: "Lab 9, Problem 1"}
+    - {kind: lecture, pdf: lectures/09/lecture09b.pdf, page: 13, label: "09b p. 13"}
+  added: 2026-11-28
+
+- id: exam-2019-q8
+  type: mcq
+  origin: exam_official
+  lecture: "09b"
+  themes: [adversarial]
+  priority: core
+  front: |
+    *(Finding Adversarial Examples)* Consider a binary classification problem with classifier $f(x)$ given by
+    $$f(x) = \begin{cases} 1, & g(x) \ge 0,\\ -1, & g(x) < 0,\end{cases}$$
+    and $x \in \mathbb R^6$. Consider a specific pair $(x, y = 1)$ and assume that $g(x) = 8$. In particular this means that this point is
+    classified correctly by $f$. Assume further that we have computed the gradient of $g$ at $x$ to be $\nabla_x g(x) = (+1, -2, +3, -4, +5, -6)$.
+    You are allowed to make one step in order to (hopefully) find an adversarial example. Assume $\epsilon = 1$.
+
+    Which offset $\delta$ with $\|\delta\|_1 \le 1$ yields the smallest value for $g(x + \delta)$, assuming that $g$ is (locally) linear?
+  choices:
+    - '$(0, 0, 0, 0, 0, 1)$'
+    - '$(+1, -1, +1, -1, +1, -1)$'
+    - '$(+1, -2, +3, -4, +5, -6)$'
+    - '$(+1, +1, +1, +1, +1, +1)$'
+    - '$(-1, +2, -3, +4, -5, +6)$'
+    - '$-(0, 0, 0, 0, 0, 1)$'
+    - '$(-1, +1, -1, +1, -1, +1)$'
+    - '$(-1, -1, -1, -1, -1, -1)$'
+  answer: [0]
+  explanation: |
+    Official solution: to first order $g(x + \delta) = g(x) + \delta^\top\nabla_x g(x)$, so minimize $\delta^\top\nabla_x g$ over $\|\delta\|_1 \le 1$: put the whole budget
+    on the coordinate of **largest $|\partial_i g|$** (here $-6$, the last one) with the sign that makes the product negative ⇒ $\delta = (0, 0, 0, 0, 0, +1)$,
+    $\delta^\top\nabla g = -6$. $-(0, \dots, 0, 1)$ has the wrong sign; the dense sign vectors are the $\ell_\infty$ answer and have $\ell_1$ norm 6
+    (infeasible), as do $\pm\nabla g$ ($\ell_1$ norm 21). With $y = 1$ we move along $-\nabla g$ (09b p. 11).
+  trap: "ℓ1 budget → one coordinate (largest |gradient|); ℓ∞ budget → all coordinates (sign)."
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2019-solutions.pdf, page: 6, label: "Final 2019 Q8"}
+    - {kind: lecture, pdf: lectures/09/lecture09b.pdf, page: 12, label: "09b p. 12"}
+  added: 2026-11-28
+  notes: "Shared stem of 2019 Q8–Q11 ('In the following four questions, assume ε = 1' shortened to 'Assume ε = 1')."
+
+- id: exam-2019-q9
+  type: mcq
+  origin: exam_official
+  lecture: "09b"
+  themes: [adversarial]
+  priority: core
+  front: |
+    *(Finding Adversarial Examples)* Consider a binary classification problem with classifier $f(x)$ given by
+    $$f(x) = \begin{cases} 1, & g(x) \ge 0,\\ -1, & g(x) < 0,\end{cases}$$
+    and $x \in \mathbb R^6$. Consider a specific pair $(x, y = 1)$ and assume that $g(x) = 8$. In particular this means that this point is
+    classified correctly by $f$. Assume further that we have computed the gradient of $g$ at $x$ to be $\nabla_x g(x) = (+1, -2, +3, -4, +5, -6)$.
+    You are allowed to make one step in order to (hopefully) find an adversarial example. Assume $\epsilon = 1$.
+
+    *(The $\ell_1$-optimal choice is the offset $\delta$ with $\|\delta\|_1 \le 1$ that yields the smallest value for $g(x + \delta)$.)*
+    What is the value of $g(x + \delta)$ for this $\ell_1$-optimal choice assuming that $g$ is (locally) linear?
+  choices:
+    - '$+13$'
+    - '$-4$'
+    - '$-5$'
+    - '$-7$'
+    - '$2$'
+    - '$4$'
+    - '$-13$'
+    - '$-2$'
+    - '$+7$'
+    - '$0$'
+  answer: [4]
+  explanation: |
+    Official solution: the $\ell_1$-optimal offset is $\delta = (0, 0, 0, 0, 0, +1)$ (all the budget on the largest $|\partial_i g| = 6$), so
+    $g(x + \delta) = 8 + \delta^\top\nabla g = 8 - 6 = 2 > 0$ — still classified correctly: a one-step $\ell_1$ attack of size 1 is **not enough** here.
+    In general the decrease is $\varepsilon\|\nabla g\|_\infty$ (dual norm of $\ell_1$). $-13$ is the $\ell_\infty$ result ($8 - \|\nabla g\|_1 = 8 - 21$); the other
+    values come from another coordinate (e.g. $8 - 1 = 7$ with the smallest one) or the wrong sign ($8 + 5 = 13$).
+  trap: "ℓ1 step decreases g by ε·max|∂ᵢg|, ℓ∞ step by ε·Σ|∂ᵢg|."
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2019-solutions.pdf, page: 6, label: "Final 2019 Q9"}
+    - {kind: lecture, pdf: lectures/09/lecture09b.pdf, page: 12, label: "09b p. 12"}
+  added: 2026-11-28
+  notes: "Shared stem of 2019 Q8–Q11; the parenthetical defining the ℓ1-optimal choice restates Q8 so the card stands alone."
+
+- id: exam-2019-q10
+  type: mcq
+  origin: exam_official
+  lecture: "09b"
+  themes: [adversarial]
+  priority: core
+  front: |
+    *(Finding Adversarial Examples)* Consider a binary classification problem with classifier $f(x)$ given by
+    $$f(x) = \begin{cases} 1, & g(x) \ge 0,\\ -1, & g(x) < 0,\end{cases}$$
+    and $x \in \mathbb R^6$. Consider a specific pair $(x, y = 1)$ and assume that $g(x) = 8$. In particular this means that this point is
+    classified correctly by $f$. Assume further that we have computed the gradient of $g$ at $x$ to be $\nabla_x g(x) = (+1, -2, +3, -4, +5, -6)$.
+    You are allowed to make one step in order to (hopefully) find an adversarial example. Assume $\epsilon = 1$.
+
+    Which offset $\delta$ with $\|\delta\|_\infty \le 1$ yields the smallest value for $g(x + \delta)$, assuming that $g$ is (locally) linear?
+  choices:
+    - '$(+1, -2, +3, -4, +5, -6)$'
+    - '$-(0, 0, 0, 0, 0, 1)$'
+    - '$(0, 0, 0, 0, 0, 1)$'
+    - '$(-1, -1, -1, -1, -1, -1)$'
+    - '$(+1, +1, +1, +1, +1, +1)$'
+    - '$(-1, +1, -1, +1, -1, +1)$'
+    - '$(+1, -1, +1, -1, +1, -1)$'
+    - '$(-1, +2, -3, +4, -5, +6)$'
+  answer: [5]
+  explanation: |
+    Official solution: minimize $\delta^\top\nabla_x g$ over the box $|\delta_i| \le 1$: move **every** coordinate by the full budget against the sign of the
+    gradient, $\delta = -\varepsilon\,\mathrm{sign}(\nabla_x g(x)) = (-1, +1, -1, +1, -1, +1)$ — exactly FGSM with $y = 1$ (09b p. 13: $\hat x = x - \varepsilon y\,\mathrm{sign}(\nabla_x g)$).
+    $(+1, -1, \dots)$ = $+\mathrm{sign}$ increases $g$; $\pm\nabla g$ itself is outside the box ($|{-6}| > 1$); $(0, \dots, 0, 1)$ is the $\ell_1$ answer, feasible
+    but not optimal for $\ell_\infty$; the constant vectors ignore the signs.
+  trap: "FGSM direction is −y·sign(∇g): with y = 1, against the gradient."
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2019-solutions.pdf, page: 7, label: "Final 2019 Q10"}
+    - {kind: lecture, pdf: lectures/09/lecture09b.pdf, page: 13, label: "09b p. 13"}
+  added: 2026-11-28
+  notes: "Shared stem of 2019 Q8–Q11 ('In the following four questions, assume ε = 1' shortened to 'Assume ε = 1')."
+
+- id: exam-2019-q11
+  type: mcq
+  origin: exam_official
+  lecture: "09b"
+  themes: [adversarial]
+  priority: core
+  front: |
+    *(Finding Adversarial Examples)* Consider a binary classification problem with classifier $f(x)$ given by
+    $$f(x) = \begin{cases} 1, & g(x) \ge 0,\\ -1, & g(x) < 0,\end{cases}$$
+    and $x \in \mathbb R^6$. Consider a specific pair $(x, y = 1)$ and assume that $g(x) = 8$. In particular this means that this point is
+    classified correctly by $f$. Assume further that we have computed the gradient of $g$ at $x$ to be $\nabla_x g(x) = (+1, -2, +3, -4, +5, -6)$.
+    You are allowed to make one step in order to (hopefully) find an adversarial example. Assume $\epsilon = 1$.
+
+    *(The $\ell_\infty$-optimal choice is the offset $\delta$ with $\|\delta\|_\infty \le 1$ that yields the smallest value for $g(x + \delta)$.)*
+    What is the value of $g(x + \delta)$ for this $\ell_\infty$-optimal choice assuming that $g$ is (locally) linear?
+  choices:
+    - '$-5$'
+    - '$-2$'
+    - '$-7$'
+    - '$+7$'
+    - '$4$'
+    - '$0$'
+    - '$+13$'
+    - '$2$'
+    - '$-4$'
+    - '$-13$'
+  answer: [9]
+  explanation: |
+    Official solution: with $\delta = -\mathrm{sign}(\nabla_x g) = (-1, +1, -1, +1, -1, +1)$, $\delta^\top\nabla g = -(1 + 2 + 3 + 4 + 5 + 6) = -21$, so
+    $g(x + \delta) = 8 - 21 = -13 < 0$: the point is now misclassified. The decrease is $\varepsilon\|\nabla g\|_1$ — the $\ell_1$ norm is the dual of $\ell_\infty$
+    (09b p. 12–13). $2$ is the $\ell_1$ answer ($8 - 6$); $+13$ and $-4$, $-5$… come from summing only some coordinates or adding instead of subtracting.
+  trap: "ℓ∞ step decreases g by ε·‖∇g‖₁."
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2019-solutions.pdf, page: 7, label: "Final 2019 Q11"}
+    - {kind: lecture, pdf: lectures/09/lecture09b.pdf, page: 13, label: "09b p. 13"}
+  added: 2026-11-28
+  notes: "Shared stem of 2019 Q8–Q11; the parenthetical defining the ℓ∞-optimal choice restates Q10 so the card stands alone."

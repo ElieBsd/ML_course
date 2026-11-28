@@ -28,13 +28,13 @@ areas:
   svm: 06a
   knn: 06b (k-NN intro questions already filed under 05a stay there)
   kernels: 07a (week 7)
-  neural-nets: 07b (week 7 — structure, activations, universal approximation, ReLU/PWL) + week 8 (backprop, init, regularization)
-  cnn: week 9
-  transformers: week 10
-  adversarial: week 10
-  fairness: week 11
-  kmeans: week 11
-  gmm-em: weeks 11–12
+  neural-nets: 07b (week 7 — structure, activations, universal approximation, ReLU/PWL) + 08a/08b (backprop, init, normalization, regularization)
+  cnn: 08b
+  transformers: 09a (BERT / masked-LM questions need the LLM lectures, weeks 12–13)
+  adversarial: 09b
+  fairness: 10a
+  kmeans: 10b (K-means as matrix factorization is on 10b p. 21; PCA questions wait for 11b)
+  gmm-em: 10b (GMM model, parameter count) + 11a (EM — responsibilities, monotonicity, convergence)
   matrix-factorization: week 12 (incl. PCA / SVD)
   text-representation: week 13
   llm: weeks 13–14
@@ -130,14 +130,16 @@ questions:
   type: mcq
   topic: receptive field of a 1-D CNN
   areas: [cnn]
-  status: pending
+  lectures: [08b, 09a]
+  status: added
   page: 6
 - exam: final-2025
   q: '12'
   type: mcq
   topic: what is not a regularization technique (Adam)
   areas: [regularization, neural-nets]
-  status: pending
+  lectures: [03d, 08b]
+  status: added
   page: 6
 - exam: final-2025
   q: '13'
@@ -152,42 +154,48 @@ questions:
   type: mcq
   topic: self-attention formula
   areas: [transformers]
-  status: pending
+  lectures: [09a]
+  status: added
   page: 8
 - exam: final-2025
   q: '15'
   type: mcq
   topic: causal mask in decoder-only models
   areas: [transformers]
-  status: pending
+  lectures: [09a]
+  status: added
   page: 8
 - exam: final-2025
   q: '16'
   type: mcq
   topic: causal mask and attention complexity
   areas: [transformers]
-  status: pending
+  lectures: [09a]
+  status: added
   page: 9
 - exam: final-2025
   q: '17'
   type: mcq
   topic: adversarial risk
   areas: [adversarial]
-  status: pending
+  lectures: [09b]
+  status: added
   page: 9
 - exam: final-2025
   q: '18'
   type: mcq
   topic: fairness criteria for a credit model
   areas: [fairness]
-  status: pending
+  lectures: [10a]
+  status: added
   page: 9
 - exam: final-2025
   q: '19'
   type: mcq
   topic: K-means problem statements
   areas: [kmeans]
-  status: pending
+  lectures: [10b]
+  status: added
   page: 10
 - exam: final-2025
   q: '20'
@@ -261,7 +269,8 @@ questions:
   type: tf
   topic: incompatibility of fairness criteria
   areas: [fairness]
-  status: pending
+  lectures: [10a]
+  status: added
   page: 15
 - exam: final-2025
   q: '30'
@@ -430,14 +439,16 @@ questions:
   type: mcq
   topic: adversarial example maximization
   areas: [adversarial]
-  status: pending
+  lectures: [09b]
+  status: added
   page: 2
 - exam: final-2024
   q: '2'
   type: mcq
   topic: self-attention variant
   areas: [transformers]
-  status: pending
+  lectures: [09a]
+  status: added
   page: 3
 - exam: final-2024
   q: '3'
@@ -468,14 +479,16 @@ questions:
   type: mcq
   topic: CNN parameter count / design
   areas: [cnn]
-  status: pending
+  lectures: [08b]
+  status: added
   page: 4
 - exam: final-2024
   q: '7'
   type: mcq
   topic: batch normalization statements
   areas: [neural-nets]
-  status: pending
+  lectures: [08a, 08b]
+  status: added
   page: 5
 - exam: final-2024
   q: '8'
@@ -498,14 +511,16 @@ questions:
   type: mcq
   topic: K-means objective statements
   areas: [kmeans]
-  status: pending
+  lectures: [10b]
+  status: added
   page: 6
 - exam: final-2024
   q: '11'
   type: mcq
   topic: K-means++ initialization
   areas: [kmeans]
-  status: pending
+  lectures: [10b]
+  status: added
   page: 6
 - exam: final-2024
   q: '12'
@@ -547,7 +562,8 @@ questions:
   type: mcq
   topic: functions a decoder-only transformer can approximate
   areas: [transformers]
-  status: pending
+  lectures: [09a]
+  status: added
   page: 9
 - exam: final-2024
   q: '18'
@@ -624,7 +640,8 @@ questions:
   type: tf
   topic: FGSM adversarial training cost
   areas: [adversarial]
-  status: pending
+  lectures: [09b]
+  status: added
   page: 14
 - exam: final-2024
   q: '28'
@@ -690,14 +707,16 @@ questions:
   type: tf
   topic: independence criterion and FPR/FNR
   areas: [fairness]
-  status: pending
+  lectures: [10a]
+  status: added
   page: 15
 - exam: final-2024
   q: '37'
   type: tf
   topic: batch normalization speeds up a batch?
   areas: [neural-nets]
-  status: pending
+  lectures: [08a]
+  status: added
   page: 16
 - exam: final-2024
   q: '38'
@@ -819,14 +838,16 @@ questions:
   type: mcq
   topic: weighted K-means
   areas: [kmeans]
-  status: pending
+  lectures: [10b]
+  status: added
   page: 4
 - exam: final-2023
   q: '8'
   type: mcq
   topic: which clustering method for each dataset
   areas: [kmeans, gmm-em]
-  status: pending
+  lectures: [10b]
+  status: added
   figure: true
   page: 5
 - exam: final-2023
@@ -834,7 +855,8 @@ questions:
   type: mcq
   topic: ReLU attention variant
   areas: [transformers]
-  status: pending
+  lectures: [09a]
+  status: added
   page: 6
 - exam: final-2023
   q: '10'
@@ -857,7 +879,8 @@ questions:
   type: mcq
   topic: attention complexity in sequence length
   areas: [transformers]
-  status: pending
+  lectures: [09a]
+  status: added
   page: 7
 - exam: final-2023
   q: '13'
@@ -896,7 +919,8 @@ questions:
   type: tf
   topic: GD vs SGD for deep networks
   areas: [optimization, neural-nets]
-  status: pending
+  lectures: [02a, 08a]
+  status: added
   page: 8
 - exam: final-2023
   q: '18'
@@ -966,21 +990,25 @@ questions:
   type: tf
   topic: average pooling and receptive field
   areas: [cnn]
-  status: pending
+  lectures: [08b]
+  status: excluded
+  note: "Removed from the 2023 exam by the official solution (ambiguous corner case of average pooling / receptive field); not counted."
   page: 10
 - exam: final-2023
   q: '27'
   type: tf
   topic: transformer forward-pass complexity
   areas: [transformers]
-  status: pending
+  lectures: [09a]
+  status: added
   page: 10
 - exam: final-2023
   q: '28'
   type: tf
   topic: adversarial training lowers standard accuracy
   areas: [adversarial]
-  status: pending
+  lectures: [09b]
+  status: added
   page: 10
 - exam: final-2023
   q: '29'
@@ -1173,7 +1201,8 @@ questions:
   type: mcq
   topic: GMM parameter count
   areas: [gmm-em]
-  status: pending
+  lectures: [10b]
+  status: added
   page: 6
 - exam: final-2022
   q: '13'
@@ -1195,7 +1224,8 @@ questions:
   type: mcq
   topic: linear layer complexity
   areas: [neural-nets]
-  status: pending
+  lectures: [08a]
+  status: added
   page: 8
 - exam: final-2022
   q: '16'
@@ -1210,21 +1240,24 @@ questions:
   type: mcq
   topic: 2-D convolution parameters
   areas: [cnn]
-  status: pending
+  lectures: [08b]
+  status: added
   page: 9
 - exam: final-2022
   q: '18'
   type: mcq
   topic: linear model adversarial objective
   areas: [adversarial]
-  status: pending
+  lectures: [09b]
+  status: added
   page: 9
 - exam: final-2022
   q: '19'
   type: mcq
   topic: black-box adversarial attacks
   areas: [adversarial]
-  status: pending
+  lectures: [09b]
+  status: added
   page: 10
 - exam: final-2022
   q: '20'
@@ -1315,21 +1348,24 @@ questions:
   type: tf
   topic: deep vs wide fully connected networks
   areas: [neural-nets]
-  status: pending
+  lectures: [08a]
+  status: added
   page: 13
 - exam: final-2022
   q: '32'
   type: tf
   topic: receptive field of a convolution
   areas: [cnn]
-  status: pending
+  lectures: [08b]
+  status: added
   page: 13
 - exam: final-2022
   q: '33'
   type: tf
   topic: soft-margin SVM vs l2 adversarial training
   areas: [adversarial, svm]
-  status: pending
+  lectures: [06a, 09b]
+  status: added
   page: 13
 - exam: final-2022
   q: '34'
@@ -1563,28 +1599,32 @@ questions:
   type: mcq
   topic: zero initialization and SGD
   areas: [neural-nets]
-  status: pending
+  lectures: [08a]
+  status: added
   page: 6
 - exam: final-2021
   q: '11'
   type: mcq
   topic: techniques that improve generalization in deep learning
   areas: [neural-nets]
-  status: pending
+  lectures: [08b]
+  status: added
   page: 7
 - exam: final-2021
   q: '12'
   type: mcq
   topic: optimal value of an adversarial problem
   areas: [adversarial]
-  status: pending
+  lectures: [09b]
+  status: added
   page: 7
 - exam: final-2021
   q: '13'
   type: mcq
   topic: optimal adversarial input
   areas: [adversarial]
-  status: pending
+  lectures: [09b]
+  status: added
   page: 7
 - exam: final-2021
   q: '14'
@@ -1607,7 +1647,8 @@ questions:
   type: mcq
   topic: subgradients of the parametric ReLU
   areas: [optimization, neural-nets]
-  status: pending
+  lectures: [02a, 08a]
+  status: added
   page: 9
 - exam: final-2021
   q: '17'
@@ -1644,14 +1685,16 @@ questions:
   type: mcq
   topic: K-means objective vs K
   areas: [kmeans]
-  status: pending
+  lectures: [10b]
+  status: added
   page: 11
 - exam: final-2021
   q: '22'
   type: mcq
   topic: clustering two rings
   areas: [kernels, kmeans]
-  status: pending
+  lectures: [07a, 10b]
+  status: added
   figure: true
   page: 12
 - exam: final-2021
@@ -1666,7 +1709,8 @@ questions:
   type: tf
   topic: weight sharing in CNNs
   areas: [cnn]
-  status: pending
+  lectures: [08b]
+  status: added
   page: 14
 - exam: final-2021
   q: '25'
@@ -1712,7 +1756,8 @@ questions:
   type: tf
   topic: l-infinity adversarial robustness
   areas: [adversarial]
-  status: pending
+  lectures: [09b]
+  status: added
   page: 15
 - exam: final-2021
   q: '31'
@@ -1927,7 +1972,8 @@ questions:
   type: mcq
   topic: CNN vs MLP approximation
   areas: [cnn]
-  status: pending
+  lectures: [08b]
+  status: added
   page: 6
 - exam: final-2020
   q: '11'
@@ -1942,28 +1988,32 @@ questions:
   type: mcq
   topic: backpropagation weight updates
   areas: [neural-nets]
-  status: pending
+  lectures: [08a]
+  status: added
   page: 7
 - exam: final-2020
   q: '13'
   type: mcq
   topic: value of an adversarial problem
   areas: [adversarial]
-  status: pending
+  lectures: [06a, 09b]
+  status: added
   page: 8
 - exam: final-2020
   q: '14'
   type: mcq
   topic: optimal adversarial perturbation
   areas: [adversarial]
-  status: pending
+  lectures: [06a, 09b]
+  status: added
   page: 9
 - exam: final-2020
   q: '15'
   type: mcq
   topic: lp adversarial risks
   areas: [adversarial]
-  status: pending
+  lectures: [09b]
+  status: added
   page: 10
 - exam: final-2020
   q: '16'
@@ -2029,7 +2079,8 @@ questions:
   type: tf
   topic: weight initialization
   areas: [neural-nets]
-  status: pending
+  lectures: [08a]
+  status: added
   page: 13
 - exam: final-2020
   q: '25'
@@ -2076,7 +2127,8 @@ questions:
   type: tf
   topic: adversarial perturbation of a linear classifier
   areas: [adversarial, logistic-regression]
-  status: pending
+  lectures: [05b, 09b]
+  status: added
   page: 14
 - exam: final-2020
   q: '31'
@@ -2243,35 +2295,40 @@ questions:
   type: mcq
   topic: 'K-means as matrix factorization: constraints'
   areas: [kmeans, matrix-factorization]
-  status: pending
+  lectures: [10b]
+  status: added
   page: 5
 - exam: final-2019
   q: '8'
   type: mcq
   topic: l1-optimal perturbation of a linear function
   areas: [adversarial]
-  status: pending
+  lectures: [09b]
+  status: added
   page: 6
 - exam: final-2019
   q: '9'
   type: mcq
   topic: value after the l1-optimal perturbation
   areas: [adversarial]
-  status: pending
+  lectures: [09b]
+  status: added
   page: 6
 - exam: final-2019
   q: '10'
   type: mcq
   topic: l-infinity-optimal perturbation
   areas: [adversarial]
-  status: pending
+  lectures: [09b]
+  status: added
   page: 7
 - exam: final-2019
   q: '11'
   type: mcq
   topic: value after the l-infinity-optimal perturbation
   areas: [adversarial]
-  status: pending
+  lectures: [09b]
+  status: added
   page: 7
 - exam: final-2019
   q: '12'
@@ -2293,7 +2350,8 @@ questions:
   type: tf
   topic: backpropagation and global optimum
   areas: [neural-nets]
-  status: pending
+  lectures: [08a]
+  status: added
   page: 8
 - exam: final-2019
   q: '15'
@@ -2471,7 +2529,8 @@ questions:
   type: mcq
   topic: backpropagation in a small network
   areas: [neural-nets]
-  status: pending
+  lectures: [08a]
+  status: added
   figure: true
   page: 8
 - exam: final-2018
@@ -2479,7 +2538,8 @@ questions:
   type: mcq
   topic: backpropagation without edge w3
   areas: [neural-nets]
-  status: pending
+  lectures: [08a]
+  status: added
   figure: true
   page: 9
 - exam: final-2018
@@ -2487,7 +2547,8 @@ questions:
   type: mcq
   topic: backpropagation without edge w4
   areas: [neural-nets]
-  status: pending
+  lectures: [08a]
+  status: added
   figure: true
   page: 9
 - exam: final-2018
@@ -2651,14 +2712,16 @@ questions:
   type: mcq
   topic: CNN complexity
   areas: [cnn]
-  status: pending
+  lectures: [08a, 08b]
+  status: added
   page: 6
 - exam: final-2017
   q: '10'
   type: mcq
   topic: ReLU network initialization
   areas: [neural-nets]
-  status: pending
+  lectures: [08a]
+  status: added
   page: 6
 - exam: final-2017
   q: '11'
@@ -2740,7 +2803,8 @@ questions:
   type: mcq
   topic: K-means as matrix factorization
   areas: [kmeans, matrix-factorization]
-  status: pending
+  lectures: [10b]
+  status: added
   page: 11
 - exam: final-2017
   q: '21'
@@ -2878,7 +2942,8 @@ questions:
   type: mcq
   topic: K-means assertions
   areas: [kmeans]
-  status: pending
+  lectures: [10b]
+  status: added
   multi: true
   page: 4
 - exam: final-2016
@@ -2895,15 +2960,16 @@ questions:
   type: mcq
   topic: K-means as matrix factorization
   areas: [kmeans, matrix-factorization]
-  status: pending
-  multi: true
+  lectures: [10b]
+  status: added
   page: 4
 - exam: final-2016
   q: '14'
   type: mcq
   topic: GMM number of free parameters
   areas: [gmm-em]
-  status: pending
+  lectures: [10b]
+  status: added
   multi: true
   page: 5
 - exam: final-2016
@@ -2960,7 +3026,8 @@ questions:
   type: mcq
   topic: complexity of backpropagation
   areas: [neural-nets]
-  status: pending
+  lectures: [08a]
+  status: added
   multi: true
   page: 6
 - exam: final-2016
@@ -2968,7 +3035,8 @@ questions:
   type: mcq
   topic: identical weight initialization
   areas: [neural-nets]
-  status: pending
+  lectures: [08a]
+  status: added
   multi: true
   page: 6
 - exam: final-2016
@@ -2985,7 +3053,8 @@ questions:
   type: mcq
   topic: parameters per layer
   areas: [neural-nets]
-  status: pending
+  lectures: [08b]
+  status: added
   multi: true
   page: 7
 - exam: final-2016

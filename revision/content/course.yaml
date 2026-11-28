@@ -118,6 +118,49 @@ lectures:
     annotated_pdf: null    # Flammarion: no annotated deck
     sheet: docs/lectures/07-kernels-neural-networks.md
 
+  - id: "08a"
+    week: 8
+    title: "NN Training: SGD, Backpropagation, Initialization, Normalization"
+    date: 2026-11-03
+    pdf: lectures/08/lecture08a.pdf
+    annotated_pdf: null    # Flammarion: no annotated deck (2025 annotated decks in git history used as proxy)
+    sheet: docs/lectures/08-nn-training-cnn-regularization.md
+  - id: "08b"
+    week: 8
+    title: "CNNs, Residual Nets, Data Augmentation, Weight Decay, Dropout"
+    date: 2026-11-04
+    pdf: lectures/08/lecture08b.pdf
+    annotated_pdf: null    # Flammarion: no annotated deck
+    sheet: docs/lectures/08-nn-training-cnn-regularization.md
+  - id: "09a"
+    week: 9
+    title: "Transformers"
+    date: 2026-11-10
+    pdf: lectures/09/lecture09a.pdf
+    annotated_pdf: null    # Flammarion: no annotated deck
+    sheet: docs/lectures/09-transformers-adversarial.md
+  - id: "09b"
+    week: 9
+    title: "Adversarial Machine Learning"
+    date: 2026-11-11
+    pdf: lectures/09/lecture09b.pdf
+    annotated_pdf: null    # Flammarion: no annotated deck
+    sheet: docs/lectures/09-transformers-adversarial.md
+  - id: "10a"
+    week: 10
+    title: "Ethics and Fairness in ML"
+    date: 2026-11-17
+    pdf: lectures/10/lecture10a.pdf
+    annotated_pdf: null    # Flammarion: no annotated deck (deck updated upstream 2026-11-28)
+    sheet: docs/lectures/10-fairness-unsupervised-kmeans-gmm.md
+  - id: "10b"
+    week: 10
+    title: "Unsupervised Learning, K-Means, Gaussian Mixture Models"
+    date: 2026-11-18
+    pdf: lectures/10/lecture10b.pdf
+    annotated_pdf: null    # Flammarion: no annotated deck
+    sheet: docs/lectures/10-fairness-unsupervised-kmeans-gmm.md
+
 # Controlled theme vocabulary (SPEC §8.5). Extend when new lectures need it.
 themes:
   - {id: ml-basics, label: "ML basics"}
@@ -149,3 +192,10 @@ themes:
   - {id: curse-of-dimensionality, label: "Curse of dimensionality"}
   - {id: kernels, label: "Kernel methods"}
   - {id: neural-nets, label: "Neural networks"}
+  - {id: nn-training, label: "NN training (backprop, init, normalization)"}
+  - {id: cnn, label: "Convolutional networks"}
+  - {id: transformers, label: "Transformers & attention"}
+  - {id: adversarial, label: "Adversarial robustness"}
+  - {id: fairness, label: "Fairness"}
+  - {id: clustering, label: "Clustering & K-means"}
+  - {id: gmm, label: "Gaussian mixture models"}

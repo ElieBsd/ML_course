@@ -1,0 +1,299 @@
+# Lecture 08b — Convolutional nets, residual nets, data augmentation, weight decay, dropout ("08b p. N" = PDF page N, no printed numbers;
+# Flammarion, no annotated deck). Written 2026-11-28 (week-8 content session), exam-format tf/mcq only (SPEC §8.2).
+# Officials in exams/08b.yaml already cover: 1-D conv with M taps has M parameters (2016 Q24), sparse-conv backprop Θ(LKk) (2017 P9),
+# an MLP of width d can represent a same-padding CNN (2020 Q10), all of dropout / augmentation / L2 / optimizer tuning can help (2021 Q11),
+# weight sharing ⇒ more bias, not variance (2021 Q24), conv as a sparse matrix, 92.16 % zeros (2022 Q17), 1×1 conv does not enlarge the
+# receptive field (2022 Q32), CNN shapes, pooling has no parameters, first FC layer has the most (2024 Q6), self-attention ⇒ receptive
+# field T (2025 Q11), Adam is not a regularizer (2025 Q12). In exams/08a.yaml: augmentation vs rotations (2024 Q7), weight sharing leaves
+# other gradients unchanged (2018 P7). Sum of partial derivatives (2016 Q23) is in exams/01a.yaml. Weight-decay step (1 − 2γλ) for λ‖w‖²: cards/03d.yaml.
+# Student focus (SPEC §8.4 weeks 8–9) kept: conv as a sliding filter + multi-channel filters (p. 4–10), ResNet block (p. 23–24),
+# dropout train vs test (p. 34–35). Visualizations (p. 17–21) and the Zhang et al. tables (p. 38–39): message only.
+
+- id: style-08b-conv-output-size
+  type: mcq
+  origin: exam_style
+  lecture: "08b"
+  themes: [cnn]
+  priority: core
+  front: |
+    *(Convolution)* A $32\times32$ input goes through a convolution with a $5\times5$ filter, zero padding $P = 1$ on each side and stride $S = 2$.
+    What is the spatial size of the output?
+  choices: ['$15\times15$', '$14\times14$', '$16\times16$', '$30\times30$']
+  answer: [0]
+  explanation: |
+    Per dimension $W_{\text{out}} = \big\lfloor (W_{\text{in}} + 2P - K)/S \big\rfloor + 1 = \lfloor (32 + 2 - 5)/2 \rfloor + 1 = \lfloor 14.5\rfloor + 1 = 15$ (lab 8 P4):
+    the filter fits at $W_{\text{in}} + 2P - K + 1 = 30$ positions of the padded input (valid positions, 08b p. 7), and stride 2 keeps every second one,
+    starting at the edge. $14$ forgets the $+1$; $16$ rounds up; $30$ ignores the stride.
+  trap: "Floor((W + 2P − K)/S) + 1 — don't forget the +1, round down."
+  sources:
+    - {kind: lab, pdf: labs/ex08/exercise08.pdf, page: 2, label: "Lab 8, Problem 4"}
+    - {kind: lecture, pdf: lectures/08/lecture08b.pdf, page: 7, label: "08b p. 7"}
+  added: 2026-11-28
+
+- id: style-08b-conv-param-count
+  type: mcq
+  origin: exam_style
+  lecture: "08b"
+  themes: [cnn]
+  priority: core
+  front: |
+    *(Conv layer)* A convolutional layer maps a $64$-channel feature map of size $56\times56$ to $128$ output channels with $3\times3$ filters, one bias per filter.
+    How many learnable parameters does it have?
+  choices:
+    - '$(3\cdot3\cdot64 + 1)\cdot128 = 73\,856$'
+    - '$3\cdot3\cdot64\cdot128 = 73\,728$'
+    - '$(3\cdot3 + 1)\cdot128 = 1\,280$'
+    - "It also grows with the $56\\times56$ spatial size of the input"
+  answer: [0]
+  explanation: |
+    For a multi-channel input, each filter has **as many channels as the input** plus one bias (08b p. 8): $3\cdot3\cdot64 + 1 = 577$ parameters; one filter
+    per output channel (p. 9–10) gives $577\cdot128 = 73\,856$. $73\,728$ forgets the biases; $1\,280$ forgets that a filter spans all 64 input channels.
+    Thanks to weight sharing the same filter slides over every position (p. 5), so the count does **not** depend on the spatial size — unlike a fully
+    connected layer on the flattened input (p. 3).
+  trap: "Filter depth = number of input channels; #filters = number of output channels; no dependence on H×W."
+  sources:
+    - {kind: lecture, pdf: lectures/08/lecture08b.pdf, page: 8, label: "08b p. 8"}
+    - {kind: lecture, pdf: lectures/08/lecture08b.pdf, page: 10, label: "08b p. 10"}
+  added: 2026-11-28
+
+- id: style-08b-receptive-field-stack
+  type: mcq
+  origin: exam_style
+  lecture: "08b"
+  themes: [cnn]
+  priority: core
+  front: |
+    *(Receptive field)* Two stacked convolutions: first $3\times3$ with stride 2, then $3\times3$ with stride 1 (both with padding 1).
+    What is the receptive field (in the input) of one output pixel of the second layer?
+  choices: ['$7\times7$', '$5\times5$', '$9\times9$', '$6\times6$']
+  answer: [0]
+  explanation: |
+    Lab 8 P4: $r = 1 + \sum_j (K^{(j)} - 1)\prod_{i<j}S^{(i)} = 1 + (3-1)\cdot1 + (3-1)\cdot2 = 7$. Backwards: one output pixel sees 3 positions of layer 1; these are
+    2 apart in the input (stride 2), and each sees 3 input positions ⇒ $2\cdot(3-1) + 3 = 7$. Padding plays no role (it only adds zeros at the border).
+    $5\times5$ ignores the stride (two stride-1 $3\times3$ convs); $9\times9$ multiplies the kernel sizes; $6\times6$ adds them. The receptive field grows with
+    depth (08b p. 15), faster with strides/pooling.
+  trap: "Receptive fields add (K − 1) per layer, scaled by the product of earlier strides; padding is irrelevant."
+  sources:
+    - {kind: lab, pdf: labs/ex08/exercise08.pdf, page: 2, label: "Lab 8, Problem 4"}
+    - {kind: lecture, pdf: lectures/08/lecture08b.pdf, page: 15, label: "08b p. 15"}
+  added: 2026-11-28
+
+- id: style-08b-shared-weight-gradient
+  type: mcq
+  origin: exam_style
+  lecture: "08b"
+  themes: [cnn, nn-training]
+  priority: core
+  front: |
+    *(Weight sharing)* A filter weight $w$ is used on three edges. Running backprop as if the three edges had independent weights gives the partial
+    derivatives $0.5$, $-1$ and $2$. What is $\partial\mathcal L/\partial w$?
+  choices: ["$1.5$", "$0.5$", "$-1$", "$2$"]
+  answer: [0]
+  explanation: |
+    08b p. 16: run backprop as if the weights were not shared, then **sum** the gradients of all edges sharing the weight: $0.5 - 1 + 2 = 1.5$.
+    Reason (chain rule): if $g(x, y) = f(x, y, x)$, then $\partial g/\partial x = \partial f/\partial x + \partial f/\partial z$. $0.5$ is the average,
+    $-1$ the product, $2$ the largest contribution — none of them is the derivative of the loss along the shared parameter.
+  trap: "Shared weight ⇒ sum (not average) of the edge gradients."
+  sources:
+    - {kind: lecture, pdf: lectures/08/lecture08b.pdf, page: 16, label: "08b p. 16"}
+  added: 2026-11-28
+
+- id: style-08b-translation-equivariance
+  type: tf
+  origin: exam_style
+  lecture: "08b"
+  themes: [cnn]
+  priority: core
+  front: "*(Convolution)* A convolutional layer with stride 1 is translation **invariant**: shifting the input image leaves its output feature map unchanged."
+  answer: false
+  explanation: |
+    08b p. 6: convolution is translation **equivariant** — a shifted input results in a shifted output (same filter at every position, weight sharing).
+    The feature map moves with the object; it is not unchanged. Invariance must be obtained otherwise, e.g. by training on shifted copies
+    (data augmentation "encourages models to be invariant to $\tau$", p. 27).
+  trap: "Conv = equivariant (output shifts), not invariant."
+  sources:
+    - {kind: lecture, pdf: lectures/08/lecture08b.pdf, page: 6, label: "08b p. 6"}
+  added: 2026-11-28
+
+- id: style-08b-resnet-degradation
+  type: tf
+  origin: exam_style
+  lecture: "08b"
+  themes: [cnn, nn-training]
+  priority: core
+  front: "*(ResNet)* A 56-layer plain CNN does worse than a 20-layer plain CNN only because it overfits: its training error is lower, only its test error is higher."
+  answer: false
+  explanation: |
+    08b p. 23: adding layers "should lead to the same or lower training loss as they can learn the identity function", but the ResNet paper shows that
+    deeper plain CNNs are **harder to train**: the deeper network also has a higher **training** error. It is an optimization problem (vanishing gradients,
+    08a p. 19), not overfitting. Fix: skip connections $Y = R(X) + X$, which make hundreds of layers trainable (p. 24).
+  trap: "Deeper plain nets: higher training error too ⇒ optimization issue, not overfitting."
+  sources:
+    - {kind: lecture, pdf: lectures/08/lecture08b.pdf, page: 23, label: "08b p. 23"}
+  added: 2026-11-28
+
+- id: style-08b-resnet-why
+  type: mcq
+  origin: exam_style
+  lecture: "08b"
+  themes: [cnn, nn-training]
+  priority: core
+  front: "*(Residual block)* Why does the skip connection $Y = R(X) + X$ make very deep networks trainable?"
+  choices:
+    - "The block represents the identity by simply driving the residual branch to $R(X) = 0$, and the $+X$ path carries signal and gradients through the depth"
+    - "It reduces the number of parameters of each block"
+    - "It makes the training loss convex in the weights"
+    - "It acts as a regularizer by randomly dropping the residual branch"
+  answer: [0]
+  explanation: |
+    08b p. 23–24: a deeper network should be able to match a shallower one by learning the identity in the extra layers, but plain layers struggle to.
+    With a residual block the identity is the default ($R = 0$), and the additive skip gives a direct path, so the backward signal is not just a long
+    product of factors (08a p. 19). Skip connections do not reduce the parameter count (the branch keeps its own Conv–Norm–ReLU layers), do not make the
+    problem convex, and are deterministic (randomly dropping nodes is dropout).
+  sources:
+    - {kind: lecture, pdf: lectures/08/lecture08b.pdf, page: 24, label: "08b p. 24"}
+  added: 2026-11-28
+
+- id: style-08b-augmentation-label
+  type: mcq
+  origin: exam_style
+  lecture: "08b"
+  themes: [regularization, cnn]
+  priority: core
+  front: "*(Data augmentation)* You train a handwritten-digit classifier (MNIST). Which augmentation is **not** appropriate?"
+  choices:
+    - "Random rotations by up to 180°"
+    - "Random shifts by 1–2 pixels"
+    - "Adding a small amount of noise"
+    - "Small random crops followed by resizing"
+  answer: [0]
+  explanation: |
+    An augmentation $\tau$ must **preserve the label**: $y_x = y_{\tau(x)}$ (08b p. 27), and it is task- and dataset-specific. A rotation by 180° turns a 6
+    into a 9 ("dangers of excessive augmentation"), so it creates wrongly labelled examples. Small shifts, small noise, crops and resizing (p. 27–28)
+    keep the digit's identity; they add data and encourage invariance, which acts as regularization.
+  trap: "Augmentation must be label-preserving: 6 ↔ 9 under rotation."
+  sources:
+    - {kind: lecture, pdf: lectures/08/lecture08b.pdf, page: 27, label: "08b p. 27"}
+  added: 2026-11-28
+
+- id: style-08b-augmentation-gain
+  type: tf
+  origin: exam_style
+  lecture: "08b"
+  themes: [regularization]
+  priority: core
+  front: "*(Regularization in practice)* According to the lecture, data augmentation usually improves generalization more than weight decay or dropout."
+  answer: true
+  explanation: |
+    08b p. 40 (recap): data augmentation usually results in a significant improvement in generalization; weight decay and dropout can further enhance it,
+    "though typically to a lesser extent". In the CIFAR-10 table (p. 38, Inception), random crops add about 3 test points, weight decay well under 1;
+    all models reach about 100 % training accuracy anyway, and the architecture matters most.
+  sources:
+    - {kind: lecture, pdf: lectures/08/lecture08b.pdf, page: 40, label: "08b p. 40"}
+    - {kind: lecture, pdf: lectures/08/lecture08b.pdf, page: 38, label: "08b p. 38"}
+  added: 2026-11-28
+
+- id: style-08b-wd-bias
+  type: tf
+  origin: exam_style
+  lecture: "08b"
+  themes: [regularization]
+  priority: core
+  front: "*(Weight decay)* Standard weight decay for neural networks penalizes $\\tfrac\\lambda2\\|\\cdot\\|^2$ of all parameters, weights and biases alike."
+  answer: false
+  explanation: |
+    08b p. 31: "it is standard practice to regularize weights without regularizing bias terms": $\min\ \mathcal L + \tfrac\lambda2\sum_l\|W^{(l)}\|_F^2$.
+    The GD step on the weights becomes $w_{t+1} = (1 - \eta\lambda)w_t - \eta\nabla\mathcal L$ (the weights "decay" by a factor $1 - \eta\lambda$);
+    biases only shift the activations and are left free.
+  sources:
+    - {kind: lecture, pdf: lectures/08/lecture08b.pdf, page: 31, label: "08b p. 31"}
+  added: 2026-11-28
+
+- id: style-08b-wd-batchnorm
+  type: tf
+  origin: exam_style
+  lecture: "08b"
+  also_lectures: ["08a"]
+  themes: [regularization, nn-training]
+  priority: core
+  front: "*(Weight decay + BatchNorm)* If a layer's output goes directly into BatchNorm, weight decay on that layer's weights does not directly regularize the function computed by the network (it only changes the training dynamics)."
+  answer: true
+  explanation: |
+    08b p. 31: $\mathrm{BN}(WX) = \mathrm{BN}(\alpha WX)$ for $\alpha > 0$ ($\varepsilon \approx 0$, scale invariance of 08a p. 27). Shrinking $W$ does not change the
+    network's output, so weight decay has no direct regularization effect; it still changes the training dynamics (the slide cites work on the
+    resulting "spherical motion" of normalized networks).
+  sources:
+    - {kind: lecture, pdf: lectures/08/lecture08b.pdf, page: 31, label: "08b p. 31"}
+  added: 2026-11-28
+
+- id: style-08b-dropout-test-scaling
+  type: mcq
+  origin: exam_style
+  lecture: "08b"
+  themes: [regularization]
+  priority: core
+  front: |
+    *(Dropout)* During training, each node of a layer is **retained** with probability $p = 0.8$ (no rescaling during training).
+    What do you do at test time?
+  choices:
+    - "Keep all nodes and multiply their outgoing weights by $0.8$"
+    - "Keep all nodes and multiply their outgoing weights by $1/0.8 = 1.25$"
+    - "Keep all nodes and multiply their outgoing weights by $0.2$"
+    - "Keep dropping nodes at random with the same probability, so that test conditions match training"
+  answer: [0]
+  explanation: |
+    08b p. 35: at test time use all nodes and scale each by $p^{(l)}$, so that the actual output matches the **expected** output during training (a node
+    contributes $w\cdot x$ with probability $p$, i.e. $p\,w\,x$ on average). $1/p$ is the **inverted** dropout factor, applied during training (then nothing
+    at test time) — not both. $0.2$ is the drop probability, not the retain probability. Random dropping at test time would make predictions noisy.
+  trap: "Retain prob. p: ×p at test time, or ×1/p during training (inverted dropout) — never both."
+  sources:
+    - {kind: lecture, pdf: lectures/08/lecture08b.pdf, page: 35, label: "08b p. 35"}
+  added: 2026-11-28
+
+- id: style-08b-inverted-dropout
+  type: tf
+  origin: exam_style
+  lecture: "08b"
+  themes: [regularization]
+  priority: core
+  front: "*(Dropout)* In practice (\"inverted dropout\"), the rescaling by $1/p$ is done during training, and the network is used at test time with all nodes and no rescaling."
+  answer: true
+  explanation: |
+    08b p. 35 remark: the weight rescaling can be implemented during training by scaling by $1/p^{(l)}$, "and no changes are needed in test time — this
+    is how it is implemented in practice". It gives the same expected activations as the original recipe (train without scaling, multiply by $p^{(l)}$ at
+    test time) while keeping the test-time network untouched.
+  sources:
+    - {kind: lecture, pdf: lectures/08/lecture08b.pdf, page: 35, label: "08b p. 35"}
+  added: 2026-11-28
+
+- id: style-08b-dropout-normalization
+  type: tf
+  origin: exam_style
+  lecture: "08b"
+  also_lectures: ["08a"]
+  themes: [regularization, nn-training]
+  priority: core
+  front: "*(Dropout)* Dropout often works poorly together with normalization layers, because dropout preserves the expected activation but not its variance."
+  answer: true
+  explanation: |
+    08b p. 35 (note in red): "variance is generally not preserved and as a result Dropout often works poorly with normalization". The rescaling by $p$
+    (or $1/p$) only matches the **mean** between training and test; the variance seen by a following BatchNorm differs between the two modes, so its
+    statistics estimated during training (08a p. 27) no longer fit at test time.
+  sources:
+    - {kind: lecture, pdf: lectures/08/lecture08b.pdf, page: 35, label: "08b p. 35"}
+  added: 2026-11-28
+
+- id: style-08b-dropout-convergence
+  type: tf
+  origin: exam_style
+  lecture: "08b"
+  themes: [regularization, sgd]
+  priority: core
+  front: "*(Dropout)* Besides lowering the test error, dropout reduces the number of SGD iterations needed to converge."
+  answer: false
+  explanation: |
+    08b p. 36 (MNIST, fully connected nets): dropout gives a lower test error, but "typically requires **more** iterations to converge due to increased
+    stochastic noise" — each step trains a random subnetwork (p. 34). The speed-up claim belongs to BatchNorm (faster convergence, larger learning rates, 08a p. 28).
+  sources:
+    - {kind: lecture, pdf: lectures/08/lecture08b.pdf, page: 36, label: "08b p. 36"}
+  added: 2026-11-28

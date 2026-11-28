@@ -89,6 +89,15 @@ Extend this file whenever a lecture introduces new notation. Conventions follow 
 | k-NN, nbh_{S,k}(x) | k nearest training points to x; predict majority vote (classif.) / average (regression). Non-parametric, no training. |
 | Curse of dimensionality | in high d, neighbourhoods are not local (box capturing 1 % of U[0,1]¹⁰ has side 0.63); N must grow exponentially in d. |
 | 1-NN bound | 𝔼[L(f_S)] ≤ 2L(f*) + 4c√d N^{−1/(d+1)} for c-Lipschitz η(x) = ℙ(Y = 1 \| x). |
+| Transformer notation (lecture 09a) | T = sequence length (#tokens), D = token dimension, X ∈ ℝᵀˣᴰ (**rows = tokens, row vectors**); Q = XW_Q, K = XW_K ∈ ℝ^{T×D_K}, V = XW_V ∈ ℝ^{T×D_V}; P = softmax(QKᵀ/√D_K) ∈ [0,1]^{T×T} (row-wise, rows sum to 1); Z = PV. H heads, Z = [Z₁…Z_H]W_O, W_O ∈ ℝ^{HD_V×D}. W_emb (token/patch embedding), W_pos ∈ ℝ^{T×D} (positional embedding). Causal mask M: Mᵢⱼ = −∞ for j > i. Cost O(T²). |
+| SA / MLP / LN (transformer block) | self-attention mixes between tokens; MLP(X) = φ(XW₁)W₂ per token; pre-LayerNorm + skip connections around both. |
+| Encoder / decoder | encoder: whole sequence at once, fixed-size output (tagging, classification); decoder: autoregressive xₜ₊₁ ∼ softmax(f(x₁…xₜ)) (GPT); encoder–decoder: translation. ViT = Vision Transformer (16×16 patches). |
+| Adversarial risk R_ε(f) (lecture 09b) | 𝔼_𝒟[max_{‖x̂−X‖≤ε} 1_{f(x̂)≠Y}] ≥ R(f) = ℙ[f(X) ≠ Y]. g = pre-sign score (f = sign g), ℓ̃(x) = ℓ(y g(x)), δ = x̂ − x, B_p(ε) = ℓp ball. |
+| FGSM / PGD | one-step ℓ∞ attack x̂ = x + ε sign(∇ₓℓ̃(x)) / iterated steps + projection Π onto the ε-ball (ℓ∞: clip each coordinate; ℓ₂: rescale). |
+| Adversarial training | min_θ (1/N) Σₙ max_{‖x̂ₙ−xₙ‖≤ε} ℓ(yₙg_θ(x̂ₙ)); inner max by PGD, gradient step on θ at x̂ₙ⋆. White-box (gradients known) vs black-box (score-/decision-based queries, transfer attacks, model stealing). |
+| Fairness notation (lecture 10a) | A = sensitive attribute, R = r(X) score, D = 1{R > t} decision (⚠ D also = input dimension elsewhere). **Independence** D ⊥ A (equal acceptance rates); **separation** D ⊥ A \| Y (equal TPR/FPR); **sufficiency** Y ⊥ A \| R (calibration by group, ℙ(Y = 1 \| R = r) = r). Mutually exclusive except degenerate cases; no fairness through unawareness. |
+| K-means (lecture 10b) | zₙₖ ∈ {0,1}, Σₖ zₙₖ = 1 (one-hot assignment), centroids μₖ, K clusters (⚠ K = width in 08a); ℒ(z, μ) = Σₙ Σₖ zₙₖ‖xₙ − μₖ‖² (WCSS); alternate assignment / mean update; monotone, finite, local optimum only. Matrix form ‖Xᵀ − MZᵀ‖²_F. K-means++: next centre sampled ∝ D(xₙ)². |
+| GMM | latent Z, ℙ(Z = k) = πₖ (mixing weights), p(x) = Σₖ πₖ 𝒩(x \| μₖ, Σₖ) (⚠ Σₖ = covariance). K-means = hard-assignment, identity-covariance limit. EM in 11a. |
 | O(·) | big-O complexity. Matrix–vector O(ND); matrix–matrix (N×D)(D×K) O(NDK). |
 
 ## General ML terms (from the syllabus; details added as lectures happen)

@@ -174,7 +174,7 @@ Each file is a YAML list of cards. Fields:
 | `priority` | ✔ | `core` (exam-essential — must know) or `detail`. Enables an "essentials only" filter. |
 | `front` | ✔ | Markdown + LaTeX. `cloze`: text with `{{c1::answer}}` / `{{c1::answer::hint}}`; each distinct `cN` = one review item. |
 | `back` | basic | Answer (short). |
-| `choices` | mcq | List of markdown strings (2–12; past exams have up to 11 — Final 2017 P5, 2018 P3 — keep them all, verbatim and in exam order). Keys 1–9 / A–F select (choices 10–12, letters J–L, by click). |
+| `choices` | mcq | List of markdown strings (2–13; past exams have up to 13 — Final 2022 Q12; 11 in 2017 P5, 2018 P3 — keep them all, verbatim and in exam order). Keys 1–9 / A–F select (choices 10–13, letters J–M, by click). |
 | `answer` | tf/mcq | tf: `true`/`false`. mcq: list of 0-based indices into `choices` (≥ 1). |
 | `multi` | | mcq "select all that apply" (all-or-nothing grading). Default false. |
 | `shuffle` | | mcq: shuffle choices at display (default true; set false for "All of the above"-type choices). |
@@ -456,6 +456,19 @@ Questions already identified during sessions (non-exhaustive — the index in st
 - **ReLU ↔ PWL (exam):** (x − b̃)₊ kinks at x = b̃ (sign of the bias!), weight = slope; **output weight = change of slope** at the kink (2025 Q27: 3(x − 2)₊ − 4(x − 5)₊; trap −1(x − 5)₊ = new slope instead of change). Induction proof p. 44–45 skimmed.
 - Slide numbering: 07b has no printed numbers, slide N = PDF page N — the tutor once used the Jaggi "+1" rule by mistake; always use the PDF page for Flammarion decks.
 
+**Weeks 8–9 (08a/08b caught up 2026-11-07/08, 09a/09b 2026-11-17; the catch-up sessions recorded no detail here — only the slides he dug into, from `docs/schedule.md`):**
+- 08a: backprop on the toy chain-rule example (p. 8), vanishing-gradient factors (p. 19), He init (p. 21–22), BatchNorm γ/β (p. 26).
+- 08b: convolution as a sliding filter + multi-channel filters (p. 4–10), ResNet block (p. 23–24), dropout train vs test (p. 34–35).
+- 09a: attention (p. 22–26), permutation equivariance (p. 36), the transformer MLP block (p. 39). 09b: p. 28–32 seen via summary only.
+
+**Week 10 (10a + 10b caught up 2026-11-28; slides he asked about):**
+- 10a p. 4–5 (Amazon same-day delivery): fairness through unawareness fails — purchases ↔ wealth ↔ race are **proxies** (redundant encoding) → 2025 Q18.
+- 10a p. 7–8: practical vs **moral** irrelevance (the attribute may be statistically predictive yet forbidden ⇒ fairness can cost accuracy); domain- and group-specific discrimination. Framing only, not exam.
+- **10a p. 23 (key):** the three criteria differ by **what is conditioned on**: independence A ⊥ R (nothing → equal acceptance rate, ignores Y), separation A ⊥ R | Y (truth → equal FPR **and** FNR, candidate's view), sufficiency A ⊥ Y | R (score → calibration by group, decision-maker's view). Worked example that helped: base rates 60 % vs 30 %, TPR 90 % / FPR 10 % in both groups ⇒ separation ✓, acceptance 58 % vs 34 % (independence ✗), precision 93 % vs 79 % (sufficiency ✗) — the slide-32 incompatibility. Traps: 2024 Q36, 2025 Q29.
+- 10b p. 29: K-means boundaries = **perpendicular bisectors** between centres (Voronoi cells, linear); elongation alone is not the problem — failure when the bisectors don't separate the true clusters (elongated cluster cut in two; big vs small cluster: the boundary should move toward the small one). GMM with full Σₖ fixes it (2023 Q8; rings + feature x² + y², 2021 Q22).
+- 10b p. 32: the message matters, not the log computation: K-means = max-likelihood of a GMM with Σₖ = I, equal weights, hard zₙₖ ∈ {0, 1} (slide drops a ½); each hidden assumption ↔ one limitation of slides 27–31.
+- 10b p. 34: GMM as a two-step generative story (Z ∼ Cat(π), then x | Z = k ∼ 𝒩(μₖ, Σₖ)); Σₖ = shape/size, Mahalanobis term reduces to ‖x − μₖ‖² for Σ = I; slide writes d/2 for D/2. Parameter count: (K − 1) + KD + K·D(D + 1)/2 full, **KD + 2K − 1** isotropic (2022 Q12; options with N are traps).
+
 ### 8.5 Starter theme vocabulary
 `ml-basics`, `linear-regression`, `loss-functions`, `convexity`, `optimization`, `gradient-descent`, `sgd`, `subgradients`, `constrained-optimization`, `least-squares`, `overfitting`, `polynomial-features`, `mle`, `probability`, `regularization`, `ridge`, `lasso`, `generalization`, `model-selection`, `cross-validation`, `bias-variance`. Extend as lectures progress (classification, logistic-regression, svm, knn, kernels, neural-nets, …).
 
@@ -605,6 +618,7 @@ Estimated sessions: **S1** = M0–M2, **S2** = M3, **S3** = M4, **S4** = M5, **S
 - [x] Week 5 (05a, 05b) + 25 official questions — 2026-10-09 (S7)
 - [x] Week 6 (06a SVM, 06b k-NN) + 34 official questions — 2026-10-20
 - [x] Week 7 (07a kernels, 07b NN structure / representation power) + 19 official questions — 2026-10-30
+- [x] Weeks 8–10 (08a/08b NN training & CNNs, 09a/09b transformers & adversarial, 10a/10b fairness & K-means/GMM) + 68 official questions — 2026-11-28
 
 ### M8 — Later / optional
 - [ ] Mock exam mode · [ ] exam-date mode · [ ] FSRS parameter optimization from the review log (`fsrs[optimizer]`, run on the Mac, store parameters in settings) once ≥ ~1000 reviews · [ ] open-question cards (self-graded, French answers allowed) if the student asks.
@@ -663,3 +677,17 @@ Estimated sessions: **S1** = M0–M2, **S2** = M3, **S3** = M4, **S4** = M5, **S
   (official answer "in average but not pointwise" contradicts 07b p. 40–43). Flagged in notes: 2025 Q26 official |xᵀy| argument is not a
   counterexample (replaced by a 4-point one); 2017 P11 "problem is convex" remark. Figure cropped for 2022 Q14. Checks: `content check` 304 cards,
   `check-math` 0 errors (1476 texts), Sheet `?check=1` at 375 px clean for 07a and 07b after splitting the polynomial-kernel expansion into display math.
+- 2026-11-28 — **Weeks 8–10 content (08a, 08b, 09a, 09b, 10a, 10b), local session; three lecture-pair subagents in parallel, coordinator review.**
+  No open report on the VPS. Own cards: 08a 12 (tf 2 T / 3 F), 08b 15 (4 T / 4 F), 09a 13 (3 T / 3 F), 09b 12 (3 T / 3 F; Tsipras toy model `detail`),
+  10a 13 (2 T / 3 F), 10b 17 (3 T / 3 F) = 82, each file headed by the "officials already cover" list; §8.4 weeks 8–10 points covered (backprop toy
+  example, vanishing factors, He init, BN γ/β, multi-channel conv, ResNet, dropout train/test; attention shapes, √D_K, equivariance, MLP per token;
+  proxies, criteria by what is conditioned on + the 60 %/30 % worked example; bisector boundaries, K-means = GMM limit, GMM story and counts).
+  **68 official questions** added (08a 16, 08b 10, 09a 8, 09b 18, 10a 3, 10b 13). Index: areas cnn → 08b, transformers → 09a, adversarial → 09b,
+  fairness → 10a, kmeans → 10b, gmm-em → 10b (model) / 11a (EM); `lectures` filled for the 69 unlockable questions; 2023 Q26 `excluded` (removed
+  from the 2023 exam by the official solution); 2016 Q13 not `multi`; 2020 Q13–14 → [06a, 09b]. Still pending: EM (11a), PCA/MF (11b), BERT/masked-LM
+  and word-order questions (LLM / text lectures), 2017 P19 (MF). Notes in cards: 2017 P9 prints one option twice (duplicate dropped), 2021 Q16
+  "strictly concave" wording, 2017 P10 output-bias remark, 2024 Q17 / 2021 Q30 solution wording slips, 10a p. 29 log loss printed without its minus.
+  App change: `MAX_CHOICES` 12 → 13 and letters A–M (Final 2022 Q12 has 13 options, kept verbatim). New themes nn-training, cnn, transformers,
+  adversarial, fairness, clustering, gmm. Figures: 2018 P7 (shared by P7–P9), 2023 Q8, 2021 Q22. Checks: `content check` 454 cards / 454 items,
+  `check-math` 0 errors (2333 texts), 127 pytest + vitest green, Sheet `?check=1` at 375 px clean for the six lectures after putting 2021 Q10's
+  nested MLP formula on two lines (`aligned`).

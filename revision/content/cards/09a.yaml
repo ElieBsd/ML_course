@@ -1,0 +1,291 @@
+# Lecture 09a — Transformers ("09a p. N" = PDF page N, no printed numbers; Flammarion, no annotated deck).
+# Written 2026-11-28 (week-9 content session), exam-format tf/mcq only (SPEC §8.2).
+# Officials in exams/09a.yaml already cover: permutation equivariance Z' = RZ, not invariance (2025 Q14); causal mask −∞ for j > i (2025 Q15);
+# masking keeps O(n²) (2025 Q16, 2023 Q12); linear attention without softmax — rank of W_Q W_Kᵀ ≤ d_k, linear cost, no probabilistic
+# interpretation (2024 Q2); no positional embeddings ⇒ cannot output a position-dependent constant (2024 Q17); ReLU attention is scale
+# invariant, softmax is not (2023 Q9); forward cost O(NLSD² + NLS²D) (2023 Q27).
+# 2025 Q11 (receptive field of conv ∘ attention ∘ conv = whole sequence) is filed with week 8 (08b + 09a) → no own receptive-field card.
+# BERT / masked-LM questions (2025 Q30, 2024 Q28, 2024 Q35, 2021 Q19) wait for the LLM / text-representation lectures.
+# Student focus (SPEC §8.4 "Weeks 8–9"): attention p. 22–26 (shapes, row-wise softmax, 1/√D_K), equivariance p. 36, MLP block p. 39.
+
+- id: style-09a-attention-shapes
+  type: mcq
+  origin: exam_style
+  lecture: "09a"
+  themes: [transformers]
+  priority: core
+  front: |
+    *(Self-attention shapes)* $X \in \mathbb R^{T\times D}$ (one row per token), $W_Q, W_K \in \mathbb R^{D\times D_K}$, $W_V \in \mathbb R^{D\times D_V}$, and
+    $$Z = PV, \qquad P = \mathrm{softmax}\Big(\frac{QK^\top}{\sqrt{D_K}}\Big).$$
+    What are the shapes of $P$ and $Z$?
+  choices:
+    - '$P \in \mathbb R^{T\times T}$, $Z \in \mathbb R^{T\times D_V}$'
+    - '$P \in \mathbb R^{D_K\times D_K}$, $Z \in \mathbb R^{T\times D_V}$'
+    - '$P \in \mathbb R^{T\times T}$, $Z \in \mathbb R^{T\times D}$'
+    - '$P \in \mathbb R^{T\times D_K}$, $Z \in \mathbb R^{T\times D_K}$'
+  answer: [0]
+  explanation: |
+    $Q = XW_Q$ and $K = XW_K$ are $T\times D_K$ (one query / key per token), so $QK^\top$ is $T\times T$: entry $(i, j)$ = how much output token $i$
+    attends to input token $j$ (09a p. 23). $V = XW_V$ is $T\times D_V$, hence $Z = PV$ is $T\times D_V$ — one output per token (p. 22, p. 25).
+    $D_K\times D_K$ would be $Q^\top K$ (wrong product); $Z$ has $D$ columns only after the multi-head output map $W_O$ (p. 33); $D_K$ never
+    appears in $Z$, it is summed out in $QK^\top$.
+  trap: "P is T×T (token × token): the source of the O(T²) cost."
+  sources:
+    - {kind: lecture, pdf: lectures/09/lecture09a.pdf, page: 25, label: "09a p. 25"}
+    - {kind: lecture, pdf: lectures/09/lecture09a.pdf, page: 22, label: "09a p. 22"}
+  added: 2026-11-28
+
+- id: style-09a-rows-convex-combination
+  type: tf
+  origin: exam_style
+  lecture: "09a"
+  themes: [transformers]
+  priority: core
+  front: |
+    *(Self-attention)* With $P = \mathrm{softmax}(QK^\top/\sqrt{D_K})$, the softmax applied row-wise, every output token $z_i$ is a weighted average
+    of the value vectors $v_1, \dots, v_T$ with non-negative weights summing to 1.
+  answer: true
+  explanation: |
+    $z_i = \sum_j p_{i,j}v_j$ (09a p. 22) and the softmax of row $i$ gives $p_{i,j} \in [0, 1]$ with $\sum_j p_{i,j} = 1$: each **row** of $P$ is a probability
+    distribution over the input tokens (p. 22–23), so $z_i$ is a convex combination of the values. The **columns** of $P$ need not sum to 1:
+    one input token can receive a lot of attention from many outputs, another almost none.
+  trap: "Rows of P sum to 1, not columns."
+  sources:
+    - {kind: lecture, pdf: lectures/09/lecture09a.pdf, page: 22, label: "09a p. 22"}
+    - {kind: lecture, pdf: lectures/09/lecture09a.pdf, page: 23, label: "09a p. 23"}
+  added: 2026-11-28
+
+- id: style-09a-sqrt-dk-scaling
+  type: mcq
+  origin: exam_style
+  lecture: "09a"
+  themes: [transformers, nn-training]
+  priority: core
+  front: "*(Self-attention)* Why are the scores divided by $\\sqrt{D_K}$ in $P = \\mathrm{softmax}(QK^\\top/\\sqrt{D_K})$?"
+  choices:
+    - 'Without it the softmax is very peaked at random initialization, which causes vanishing gradients and slow training; the scaling keeps $P$ close to uniform at initialization.'
+    - 'Without it the rows of $P$ would not sum to 1.'
+    - 'It reduces the cost of attention from $\mathcal O(T^2)$ to $\mathcal O(T D_K)$.'
+    - 'It makes the attention weights depend on the order of the tokens.'
+  answer: [0]
+  explanation: |
+    09a p. 26: the raw scores $q_ik_j^\top$ are sums of $D_K$ products, so their spread grows with $D_K$ (variance $\propto D_K$ for random
+    vectors); a softmax of large scores is almost one-hot, its gradient is almost 0, and the model takes long to leave this initial peak.
+    Dividing by $\sqrt{D_K}$ ("temperature", p. 23) keeps the weights near uniform at init ⇒ faster convergence. The softmax always
+    normalizes rows, whatever the scaling; the cost stays $\mathcal O(T^2)$ (the $T\times T$ matrix is still computed); a scalar factor carries no
+    position information (attention stays permutation equivariant, p. 36).
+  trap: "√D_K is about gradients at init, not normalization or cost."
+  sources:
+    - {kind: lecture, pdf: lectures/09/lecture09a.pdf, page: 26, label: "09a p. 26"}
+  added: 2026-11-28
+
+- id: style-09a-softmax-example
+  type: mcq
+  origin: exam_style
+  lecture: "09a"
+  themes: [transformers]
+  priority: core
+  front: |
+    *(Self-attention by hand)* Two tokens, $D_K = 3$. The scores of the first query are $q_1k_1^\top = 102$ and $q_1k_2^\top = 99$.
+    What is the attention weight $p_{1,1}$ (rounded)?
+  choices:
+    - '$0.85$'
+    - '$0.95$'
+    - '$0.51$'
+    - '$0.15$'
+  answer: [0]
+  explanation: |
+    09a p. 29–30: divide by $\sqrt 3$: $58.9$ and $57.2$, then softmax: $p_{1,1} = \frac{1}{1 + e^{-(102 - 99)/\sqrt 3}} = \frac{1}{1 + e^{-1.73}} \approx 0.85$
+    (only the difference of the scores matters). $0.95 = 1/(1 + e^{-3})$ forgets the $\sqrt{D_K}$ scaling (more peaked, see p. 26);
+    $0.51 = 102/201$ normalizes the raw scores without the exponential; $0.15$ is $p_{1,2}$. Then $z_1 = 0.85\,v_1 + 0.15\,v_2$ (p. 31).
+  trap: "Softmax depends only on score differences, after dividing by √D_K."
+  sources:
+    - {kind: lecture, pdf: lectures/09/lecture09a.pdf, page: 30, label: "09a p. 30"}
+  added: 2026-11-28
+
+- id: style-09a-next-token-prediction
+  type: mcq
+  origin: exam_style
+  lecture: "09a"
+  themes: [transformers, classification]
+  priority: core
+  front: |
+    *(LLM training)* A transformer language model is trained by next-word prediction on sequences of $T$ tokens, with a vocabulary of $N_{vocab}$ tokens.
+    How is the prediction at position $i$ made during training?
+  choices:
+    - 'Multiclass logistic regression with $N_{vocab}$ classes on the contextualized representation of token $i$, predicting token $i + 1$ (causal masking: it only sees tokens $1, \dots, i$).'
+    - 'Multiclass logistic regression with $T$ classes, predicting the position of the next token.'
+    - 'Regression with the squared loss of the embedding vector of token $i + 1$.'
+    - 'Only the representation of the last token $T$ is used, once per sequence, to predict token $T + 1$.'
+  answer: [0]
+  explanation: |
+    09a p. 6: training = **tag every element** with the word that comes next, via logistic regression on its contextualized representation;
+    the number of classes is the number of words in the vocabulary. The mask (p. 24) prevents "cheating": position $i$ sees only words $1, \dots, i$.
+    Positions are not the classes; the target is a token id (a class), not an embedding vector to regress. Using only the last token is
+    **inference** (p. 7: predict, append, repeat), not training, which uses all $T$ positions of a sequence at once.
+  trap: "#classes = vocabulary size; training uses every position, inference the last one."
+  sources:
+    - {kind: lecture, pdf: lectures/09/lecture09a.pdf, page: 6, label: "09a p. 6"}
+    - {kind: lecture, pdf: lectures/09/lecture09a.pdf, page: 7, label: "09a p. 7"}
+  added: 2026-11-28
+
+- id: style-09a-sa-mlp-roles
+  type: tf
+  origin: exam_style
+  lecture: "09a"
+  themes: [transformers]
+  priority: core
+  front: "*(Transformer block)* In a transformer block, the MLP sub-block mixes information between the tokens, while self-attention processes each token independently."
+  answer: false
+  explanation: |
+    It is the opposite (09a p. 15, recap p. 50): **self-attention mixes information between tokens** ($z_i = \sum_j p_{i,j}v_j$ combines all tokens),
+    the **MLP mixes information within each token**: $\mathrm{MLP}(X) = \varphi(XW_1)W_2$ applies the same map to each row $x_t$ separately
+    (p. 39–40). Block structure: $X \leftarrow X + \mathrm{SA}(\mathrm{LN}(X))$, then $X \leftarrow X + \mathrm{MLP}(\mathrm{LN}(X))$.
+  trap: "SA = between tokens, MLP = within each token."
+  sources:
+    - {kind: lecture, pdf: lectures/09/lecture09a.pdf, page: 15, label: "09a p. 15"}
+    - {kind: lecture, pdf: lectures/09/lecture09a.pdf, page: 40, label: "09a p. 40"}
+  added: 2026-11-28
+
+- id: style-09a-mlp-equivariant
+  type: tf
+  origin: exam_style
+  lecture: "09a"
+  themes: [transformers]
+  priority: core
+  front: |
+    *(Positional information)* Without positional encodings, self-attention is permutation equivariant, but the MLP sub-block $\varphi(XW_1)W_2$ is not;
+    so a full transformer block can still tell the order of the tokens.
+  answer: false
+  explanation: |
+    The MLP applies the **same** $W_1, W_2$ to every token independently (09a p. 39–40), so permuting the rows of $X$ just permutes the rows of
+    $\varphi(XW_1)W_2$: it is equivariant too (as are the per-token LayerNorm and the skip connections). Hence the whole transformer satisfies
+    $f(RX) = Rf(X)$ (attention: p. 36) and has **no** notion of position — which is why a positional encoding must be added to the input (p. 37).
+  trap: "Per-token layers are equivariant: only positional encodings inject order."
+  sources:
+    - {kind: lecture, pdf: lectures/09/lecture09a.pdf, page: 40, label: "09a p. 40"}
+    - {kind: lecture, pdf: lectures/09/lecture09a.pdf, page: 36, label: "09a p. 36"}
+  added: 2026-11-28
+
+- id: style-09a-positional-embedding
+  type: tf
+  origin: exam_style
+  lecture: "09a"
+  themes: [transformers]
+  priority: core
+  front: |
+    *(Positional information)* Adding a learned positional embedding $[e_1; \dots; e_T]W_{pos}$, with $W_{pos} \in \mathbb R^{T\times D}$, to the token embeddings
+    $X = [e_{i_1}; \dots; e_{i_T}]W_{emb}$ allows a transformer to give different outputs for "She prefers cats to dogs" and "She prefers dogs to cats".
+  answer: true
+  explanation: |
+    Both sentences contain the same tokens; without positions the transformer is permutation equivariant (09a p. 36), so it treats them as the
+    same multiset of tokens. The positional embedding adds row $t$ of $W_{pos}$ to the token at position $t$ (p. 37), so "cats" at position 3 and
+    at position 5 now have different input vectors and the outputs can differ. $W_{pos}$ is learned by backprop like $W_{emb}$; many hand-crafted
+    encodings also exist.
+  sources:
+    - {kind: lecture, pdf: lectures/09/lecture09a.pdf, page: 37, label: "09a p. 37"}
+  added: 2026-11-28
+
+- id: style-09a-sa-params-vs-length
+  type: tf
+  origin: exam_style
+  lecture: "09a"
+  themes: [transformers]
+  priority: core
+  front: "*(Self-attention)* The number of parameters of a self-attention head ($W_Q$, $W_K$, $W_V$) does not depend on the sequence length $T$, even though its computational cost is $\\mathcal O(T^2)$."
+  answer: true
+  explanation: |
+    $W_Q, W_K \in \mathbb R^{D\times D_K}$ and $W_V \in \mathbb R^{D\times D_V}$ (09a p. 25): sizes set by the embedding dimensions only, shared by all tokens. $T$ enters
+    only the activations: $Q, K, V$ are $T\times D_K$ / $T\times D_V$ and $P$ is $T\times T$ ⇒ quadratic **compute and memory**, not parameters.
+    (The learned positional embedding $W_{pos} \in \mathbb R^{T\times D}$ of p. 37 is what ties a model to a maximal length.)
+  trap: "Quadratic cost ≠ quadratic number of parameters."
+  sources:
+    - {kind: lecture, pdf: lectures/09/lecture09a.pdf, page: 25, label: "09a p. 25"}
+  added: 2026-11-28
+
+- id: style-09a-multihead-wo-shape
+  type: mcq
+  origin: exam_style
+  lecture: "09a"
+  themes: [transformers]
+  priority: core
+  front: |
+    *(Multi-head attention)* $H$ heads run in parallel on $X \in \mathbb R^{T\times D}$; head $h$ outputs $Z_h \in \mathbb R^{T\times D_V}$, and the layer output is
+    $Z = [Z_1, \dots, Z_H]W_O \in \mathbb R^{T\times D}$ (row-vector convention). What is the shape of $W_O$?
+  choices:
+    - '$HD_V\times D$'
+    - '$D_V\times D$'
+    - '$D\times HD_V$'
+    - '$HD\times D$'
+  answer: [0]
+  explanation: |
+    Concatenating the heads side by side gives a $T\times HD_V$ matrix; to map it back to $T\times D$ (so the next block gets $D$-dimensional
+    tokens, p. 13) one needs $W_O \in \mathbb R^{HD_V\times D}$ (09a p. 33), learned by backprop. $D_V\times D$ forgets the concatenation of the $H$
+    heads; $D\times HD_V$ is the column-vector (transposed) convention, but in this lecture vectors are rows and matrices act on the right
+    (p. 17); $HD$ confuses $D_V$ with $D$.
+  sources:
+    - {kind: lecture, pdf: lectures/09/lecture09a.pdf, page: 33, label: "09a p. 33"}
+  added: 2026-11-28
+
+- id: style-09a-encoder-decoder
+  type: mcq
+  origin: exam_style
+  lecture: "09a"
+  themes: [transformers]
+  priority: core
+  front: "*(Transformer variants)* Which statement is correct?"
+  choices:
+    - 'Decoders (e.g. ChatGPT) generate autoregressively: sample $x_{t+1} \sim \mathrm{softmax}(f(x_1, \dots, x_t))$, append it to the input, repeat — so outputs can have arbitrary length.'
+    - 'Encoders generate their output token by token, so their output length is arbitrary.'
+    - 'ChatGPT is an encoder–decoder model, whereas machine translation typically uses a decoder-only model.'
+    - 'At inference, a decoder produces the whole answer in a single forward pass on the prompt.'
+  answer: [0]
+  explanation: |
+    09a p. 48: **encoders** (tagging, sequence classification) process all inputs simultaneously and produce a **fixed-size** output;
+    **decoders** sample the next token, append it and repeat (one forward pass per generated token, p. 7) ⇒ arbitrary length;
+    **encoder–decoder** models (translation) encode the whole source sentence, then decode token by token. ChatGPT is decoder-only and
+    translation typically encoder–decoder (recap p. 50) — the third option swaps them.
+  sources:
+    - {kind: lecture, pdf: lectures/09/lecture09a.pdf, page: 48, label: "09a p. 48"}
+    - {kind: lecture, pdf: lectures/09/lecture09a.pdf, page: 50, label: "09a p. 50"}
+  added: 2026-11-28
+
+- id: style-09a-vit-patches
+  type: mcq
+  origin: exam_style
+  lecture: "09a"
+  themes: [transformers]
+  priority: core
+  front: |
+    *(Vision Transformer)* A $224\times224$ RGB image is split into non-overlapping $16\times16$ patches, each flattened and multiplied by
+    $W_{emb} \in \mathbb R^{d_{patch}\times D}$. How many tokens $T$ does the image give, and what is $d_{patch}$?
+  choices:
+    - '$T = 196$, $d_{patch} = 768$'
+    - '$T = 196$, $d_{patch} = 256$'
+    - '$T = 14$, $d_{patch} = 768$'
+    - '$T = 50\,176$, $d_{patch} = 3$'
+  answer: [0]
+  explanation: |
+    $224/16 = 14$ patches per side ⇒ $T = 14^2 = 196$ tokens; a flattened patch has $16\cdot16\cdot3 = 768$ entries (height × width × colour channels,
+    09a p. 19), so $W_{emb} \in \mathbb R^{768\times D}$, shared by all patches and learned. $256$ forgets the 3 colour channels; $14$ counts the patches of
+    one row only; one token per pixel ($224^2 = 50\,176$) is what patching avoids — with $\mathcal O(T^2)$ attention it would be far too costly.
+  sources:
+    - {kind: lecture, pdf: lectures/09/lecture09a.pdf, page: 19, label: "09a p. 19"}
+  added: 2026-11-28
+
+- id: style-09a-vit-data
+  type: tf
+  origin: exam_style
+  lecture: "09a"
+  themes: [transformers, cnn]
+  priority: core
+  front: "*(Vision Transformer)* Since self-attention is more general than convolution, ViTs typically need less training data than CNNs to reach the same accuracy."
+  answer: false
+  explanation: |
+    09a p. 44: self-attention is indeed more general than convolution (it can express it) and the receptive field is the whole image after one
+    layer — but this means a **weaker inductive bias** (no built-in locality / weight sharing over neighbourhoods), so ViTs **need more data**
+    than CNNs; they become competitive only after large-scale pretraining.
+  trap: "More general model ⇒ weaker inductive bias ⇒ more data, not less."
+  sources:
+    - {kind: lecture, pdf: lectures/09/lecture09a.pdf, page: 44, label: "09a p. 44"}
+  added: 2026-11-28

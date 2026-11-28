@@ -1,0 +1,272 @@
+# Official past-exam questions whose primary lecture is 08b (CNNs, residual nets, data augmentation, weight decay, dropout) — stems and
+# choices verbatim. Answers read from the ticked boxes (2019+) or from the solution text (2016–2017). Written 2026-11-28 (week-8 content session).
+# 2023 Q26 (average pooling and receptive field) is not added: the official solution says it was removed from the exam (ambiguous corner case).
+# 2025 Q11 needs self-attention (09a).
+
+- id: exam-2016-q24
+  type: mcq
+  origin: exam_official
+  lecture: "08b"
+  themes: [cnn]
+  priority: core
+  front: |
+    Consider a neural net with $K$ nodes per hidden layer. In a standard such net we have $K^2$ parameters/weights (ignoring the bias terms) per layer.
+    Consider a convolutional net where the data is laid out in a one-dimensional fashion and the filter/kernel has $M$ non-zero terms. Ignoring the bias
+    terms, how many parameters are there per layer?
+
+    *(More than one answer can be correct.)*
+  choices: ['$K^2$', '$M^2$', '$KM$', '$K$', '$M$', '$1$']
+  answer: [4]
+  multi: true
+  shuffle: false
+  explanation: |
+    Official solution: (e) $M$, since with weight sharing there are only $M$ parameters: the same filter of $M$ taps is applied at every position
+    (08b p. 5–6). $KM$ is the number of **edges** (each of the $K$ outputs connected to $M$ inputs: the sparse connectivity, which sets the compute cost),
+    not the number of free parameters; $K^2$ is the fully connected count.
+  trap: "Parameters (shared filter: M) ≠ connections (K·M)."
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2016-solutions.pdf, page: 7, label: "Final 2016 Q24"}
+    - {kind: lecture, pdf: lectures/08/lecture08b.pdf, page: 5, label: "08b p. 5"}
+  added: 2026-11-28
+
+- id: exam-2017-q9
+  type: mcq
+  origin: exam_official
+  lecture: "08b"
+  also_lectures: ["08a"]
+  themes: [cnn, nn-training]
+  priority: core
+  front: |
+    Assume that we have a convolutional neural net with $L$ layers, $K$ nodes per layer, and where each node is connected to $k$ nodes in a previous layer.
+    We ignore in the sequel the question of how we deal with the points at the boundary and assume that $k \lll K$ (much, much, much smaller).
+    How does the complexity of the back-propagation algorithm scale in these parameters?
+  choices: ['$\Theta(Lk^K)$', '$\Theta(LK^k)$', '$\Theta(LKk)$', '$\Theta(L^kK)$']
+  answer: [2]
+  explanation: |
+    Official solution: for both the forward and the backward pass we send a "message" along each edge from one layer to the next. There are $Kk$ edges
+    per layer and $L$ layers, so the complexity scales like $KkL$ (using the FFT does not help since $k \lll K$). This is the sparse analogue of the
+    fully connected $\Theta(K^2L)$ (08a p. 18): each node has $k$ instead of $K$ incoming edges (sparse connectivity, 08b p. 4, 11). The exponential
+    options have no basis.
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2017-solutions.pdf, page: 6, label: "Final 2017 P9"}
+    - {kind: lecture, pdf: lectures/08/lecture08a.pdf, page: 18, label: "08a p. 18"}
+  notes: "The exam prints Θ(Lk^K) twice (first two options identical); the duplicate was dropped because content check rejects duplicate choices. Otherwise verbatim, exam order."
+  added: 2026-11-28
+
+- id: exam-2020-q10
+  type: mcq
+  origin: exam_official
+  lecture: "08b"
+  themes: [cnn, neural-nets]
+  priority: core
+  shuffle: false
+  front: |
+    Let $f_{\mathrm{MLP}} : \mathbb R^d \to \mathbb R$ be an $L$-hidden layer multi-layer perceptron (MLP) such that
+    $$f_{\mathrm{MLP}}(\mathbf x) = \mathbf w^\top\sigma\big(\mathbf W_L\sigma(\mathbf W_{L-1}\dots\sigma(\mathbf W_1\mathbf x))\big),$$
+    with $\mathbf w \in \mathbb R^M$, $\mathbf W_1 \in \mathbb R^{M\times d}$ and $\mathbf W_\ell \in \mathbb R^{M\times M}$ for $\ell = 2, \dots, L$, and $\sigma$ is an
+    entry-wise activation function. Also, let $f_{\mathrm{CNN}} : \mathbb R^d \to \mathbb R$ be an $L'$-hidden layer convolutional neural network (CNN) such that
+    $$f_{\mathrm{CNN}}(\mathbf x) = \mathbf w^\top\sigma\big(\mathbf w_{L'} \star \sigma(\mathbf w_{L'-1} \star \dots\sigma(\mathbf w_1 \star \mathbf x))\big),$$
+    with $\mathbf w \in \mathbb R^d$, $\mathbf w_\ell \in \mathbb R^K$ for $\ell = 1, \dots, L'$ and $\star$ denoting the one-dimensional convolution operator with
+    zero-padding, i.e., output of the convolution has the same dimensionality as the input.
+
+    For each CNN neural network of the above form, there exists an MLP of the form $f_{\mathrm{MLP}}$ that can approximate $f_{\mathrm{CNN}}$ arbitrarily well, if
+  choices:
+    - "$L = L'$ and $M = d$."
+    - "$L > L'$ and $M > K$."
+    - "another necessary condition different from these three."
+    - "$\\sigma$ is a sigmoidal activation function."
+  answer: [0]
+  explanation: |
+    Official solution: a convolution $\mathbf w \star \mathbf x$ is a linear map from $\mathbb R^d$ to $\mathbb R^d$, so it equals $\mathbf W\mathbf x$ for a
+    $d\times d$ matrix (circulant-like, with shifted copies of $\mathbf w$ in its rows). An MLP with the same number of layers $L = L'$ and width $M = d$
+    therefore represents the CNN exactly (08b p. 11: every conv layer is an FC layer with a sparse, weight-shared matrix). $M > K$ is not enough when
+    $K < M < d$ (the layer must keep all $d$ positions), and the activation type plays no role.
+  trap: "Conv layer = special (sparse, shared) FC layer ⇒ an MLP of width d can copy a same-padding CNN."
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2020-solutions.pdf, page: 6, label: "Final 2020 Q10"}
+    - {kind: lecture, pdf: lectures/08/lecture08b.pdf, page: 11, label: "08b p. 11"}
+  added: 2026-11-28
+
+- id: exam-2021-q11
+  type: mcq
+  origin: exam_official
+  lecture: "08b"
+  themes: [regularization, neural-nets]
+  priority: core
+  shuffle: false
+  front: "Which of the following techniques do *not* improve the generalization performance in deep learning?"
+  choices:
+    - "None. All techniques here improve generalization."
+    - "Dropout"
+    - "Data augmentation"
+    - "Tuning the optimizer"
+    - "L2 regularization"
+  answer: [0]
+  explanation: |
+    Official solution: once correct hyperparameters are chosen, any of these strategies may be applied to improve generalization. Dropout (08b p. 32–36),
+    data augmentation (p. 26–29) and L2 regularization = weight decay (p. 30–31) are regularizers; the choice and tuning of the optimizer (step size,
+    momentum, Adam, schedule) also changes which solution of the non-convex problem is found, hence the test error. Note the negation in the stem.
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2021-solutions.pdf, page: 7, label: "Final 2021 Q11"}
+    - {kind: lecture, pdf: lectures/08/lecture08b.pdf, page: 40, label: "08b p. 40"}
+  added: 2026-11-28
+
+- id: exam-2021-q24
+  type: tf
+  origin: exam_official
+  lecture: "08b"
+  also_lectures: ["04b"]
+  themes: [cnn, bias-variance]
+  priority: core
+  front: "*(Neural Networks)* Weight sharing allows CNNs to deal with image data without using too many parameters. However, weight sharing increases the variance of a model."
+  answer: false
+  explanation: |
+    Official solution: false, weight sharing increases the **bias**. Sharing a filter across positions (08b p. 5–6) constrains the model (fewer free
+    parameters, built-in translation equivariance): a more restricted model class has larger bias and smaller variance (04b p. 22). The first sentence
+    is true; the second is the trap.
+  trap: "Fewer free parameters (sharing) ⇒ more bias, less variance."
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2021-solutions.pdf, page: 14, label: "Final 2021 Q24"}
+    - {kind: lecture, pdf: lectures/08/lecture08b.pdf, page: 6, label: "08b p. 6"}
+  added: 2026-11-28
+
+- id: exam-2022-q17
+  type: mcq
+  origin: exam_official
+  lecture: "08b"
+  themes: [cnn]
+  priority: core
+  shuffle: false
+  front: |
+    Consider a 2D convolutional layer with a kernel size of $3\times3$, 10 input channels and 10 output channels. The input to the convolution is a tensor
+    $X \in \mathbb R^{N\times C\times H\times W}$ with batch size $N = 1$, number of channels $C = 10$, height $H = 10$ and width $W = 10$. We use a zero
+    padding of 1 on each side and obtain an output $Y$ of the same shape as $X$.
+
+    If we flatten the input and output into vectors $x, y \in \mathbb R^{CHW}$ respectively, we can compute $y = Ax$ for a matrix $A$ that depends on the
+    original convolutional weights. What is the sparsity $\zeta$ of the $A$, assuming the original convolutional weights contain no zeros? Note that the
+    sparsity of a matrix is defined as the fraction (or percentage) of its elements that are zeros.
+  choices:
+    - '$91.5\% < \zeta \le 93.0\%$'
+    - '$90.0\% < \zeta \le 91.5\%$'
+    - '$\zeta > 96.0\%$'
+    - '$94.5\% < \zeta \le 96.0\%$'
+    - '$93.0\% < \zeta \le 94.5\%$'
+    - '$\zeta \le 90.0\%$'
+  answer: [0]
+  explanation: |
+    Official solution: every output channel depends on every input channel, so channels add no sparsity; only the spatial locality does
+    (08b p. 11: the FC matrix of a conv is mostly zero). Out of the 100 input locations, the $8\times8 = 64$ interior output locations see $3\times3 = 9$,
+    the $4\cdot8 = 32$ border locations see $2\times3 = 6$ (the rest is padding), the 4 corners see $2\times2 = 4$. Average connectivity
+    $(64\cdot9 + 32\cdot6 + 4\cdot4)/(100\cdot100) = 784/10\,000 = 7.84\%$, so $\zeta = 92.16\%$. Using 9 for every location gives $91\%$ (wrong bin);
+    multiplying by the channel count would wrongly add sparsity.
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2022-solutions.pdf, page: 9, label: "Final 2022 Q17"}
+    - {kind: lecture, pdf: lectures/08/lecture08b.pdf, page: 11, label: "08b p. 11"}
+  added: 2026-11-28
+
+- id: exam-2022-q32
+  type: tf
+  origin: exam_official
+  lecture: "08b"
+  themes: [cnn]
+  priority: core
+  front: "*(CNN)* The output of a 2D convolutional layer with filter size $S\\times S$, where $S \\ge 1$, always has a larger receptive field than the input to the convolution."
+  answer: false
+  explanation: |
+    Official solution: false, a $1\times1$ convolution ($S = 1$) does not increase the receptive field: each output depends on a single spatial position
+    of its input (it only mixes channels). For $S \ge 2$ the receptive field does grow, which is why it increases with depth in usual CNNs (08b p. 15).
+  trap: "1×1 conv: same receptive field."
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2022-solutions.pdf, page: 13, label: "Final 2022 Q32"}
+    - {kind: lecture, pdf: lectures/08/lecture08b.pdf, page: 15, label: "08b p. 15"}
+  added: 2026-11-28
+
+- id: exam-2024-q6
+  type: mcq
+  origin: exam_official
+  lecture: "08b"
+  themes: [cnn]
+  priority: core
+  front: |
+    Imagine you are designing a convolutional neural network (CNN) for image classification with 10 classes in total. Each image is of size $(32, 32, 3)$,
+    and the layers are of the following configurations. We denote a convolutional layer by (kernel height, kernel width, number of filters).
+
+    - $(3, 3, 16)$ Convolutional layer with stride 1 and no padding
+    - Max-pooling layer with pooling size $(2, 2)$ and stride 2
+    - $(4, 4, 32)$ Convolutional layer with stride 1 and no padding
+    - Max-pooling layer with pooling size $(2, 2)$ and stride 2
+    - Flatten and connect to a fully connected layer with output dimension 128
+    - Fully connected layer with output dimension 10
+
+    Which of the following statements is true?
+  choices:
+    - "The max pooling layers have learnable parameters."
+    - "After the first convolutional layer, the output size is $(30, 30, 3)$."
+    - "After the second convolutional layer, the output size is $(12, 12, 32)$."
+    - "The second convolutional layer has the most learnable parameters among all the layers."
+  answer: [2]
+  explanation: |
+    Official solution: shapes $(30, 30, 16)$ after conv 1 (valid padding: $32 - 3 + 1$, channels = number of filters), $(15, 15, 16)$ after pooling,
+    $(12, 12, 32)$ after conv 2, $(6, 6, 32)$ after pooling. Pooling has no learnable parameters (08b p. 13). Parameter counts: conv 1
+    $(3\cdot3\cdot3 + 1)\cdot16 = 448$, conv 2 $(4\cdot4\cdot16 + 1)\cdot32 = 8224$, first FC $6\cdot6\cdot32\cdot128 + 128 = 147\,584$ — the most, not conv 2.
+    $(30, 30, 3)$ keeps the input channels instead of the 16 filters (08b p. 9–10).
+  trap: "Output channels = number of filters; pooling has no parameters; the first FC layer dominates."
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2024-solutions.pdf, page: 4, label: "Final 2024 Q6"}
+    - {kind: lecture, pdf: lectures/08/lecture08b.pdf, page: 10, label: "08b p. 10"}
+  added: 2026-11-28
+
+- id: exam-2025-q11
+  type: mcq
+  origin: exam_official
+  lecture: "08b"
+  also_lectures: ["09a"]
+  themes: [cnn, transformers]
+  priority: core
+  front: |
+    *(Receptive Field)* Consider a 1D sequence $X \in \mathbb R^{T\times1}$ of length $T$. Assume $T$ is even, and $T > 100$. What is the receptive field
+    of the output at position $Y[T/2]$?
+    Assume the 1D sequence is processed as follows: $Y = f\circ g\circ h(X)$ (first apply $h$, then $g$, then $f$).
+
+    - $h$ is a 1D convolution with kernel size 3, padding 1, and stride 1
+    - $g$ is a self-attention layer $\mathrm{attn}(X, X, X, 1)$
+    - $f$ is a 1D convolution with kernel size 5, padding 2, and stride 2
+
+    As a reminder, the self-attention operation is given by
+    $$\mathrm{attn}(Q, K, V, d) = \text{row-wise-softmax}\Big(\frac{QK^\top}{\sqrt d}\Big)V.$$
+  choices: ['$T/2$', '$T$', '$5$', '$7$', '$9$', '$3$']
+  answer: [1]
+  explanation: |
+    Official solution: the receptive field is $T$ at every position, since all positions interact with each other during self-attention (each output row
+    of attn is a softmax-weighted sum over **all** rows of $V$, 09a). Whatever the convolutions do before and after, one attention layer makes every
+    output depend on the whole input. $7 = 1 + (3-1) + (5-1)$ is the receptive field of the two convolutions alone (stacking rule, 08b p. 15 / lab 8);
+    $5$ or $3$ count a single convolution; $T/2$ would be a causal (masked) view.
+  trap: "One self-attention layer ⇒ receptive field = whole sequence."
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2025-solutions.pdf, page: 6, label: "Final 2025 Q11"}
+    - {kind: lecture, pdf: lectures/08/lecture08b.pdf, page: 15, label: "08b p. 15"}
+  added: 2026-11-28
+
+- id: exam-2025-q12
+  type: mcq
+  origin: exam_official
+  lecture: "08b"
+  also_lectures: ["03d"]
+  themes: [regularization, optimization]
+  priority: core
+  front: "*(Regularization)* Regularization usually refers to techniques used to reduce overfitting. Which of the following should *not* be considered a regularization method?"
+  choices:
+    - "Horizontal flip (images)"
+    - "Adam"
+    - "Weight decay"
+    - "Dropout"
+  answer: [1]
+  explanation: |
+    Official solution: Adam is an optimization algorithm, not a regularization method (it adapts per-parameter step sizes, 02a / lab 8). Horizontal flips are
+    data augmentation, which acts as regularization (08b p. 27); weight decay is $\ell_2$ regularization of the weights (p. 31); dropout trains random
+    subnetworks to prevent overfitting (p. 33–35).
+  trap: "Adam = optimizer, not regularizer."
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2025-solutions.pdf, page: 6, label: "Final 2025 Q12"}
+    - {kind: lecture, pdf: lectures/08/lecture08b.pdf, page: 31, label: "08b p. 31"}
+  added: 2026-11-28

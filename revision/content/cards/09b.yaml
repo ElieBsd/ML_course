@@ -1,0 +1,263 @@
+# Lecture 09b — Adversarial Machine Learning ("09b p. N" = PDF page N, no printed numbers; Flammarion, no annotated deck).
+# Written 2026-11-28 (week-9 content session), exam-format tf/mcq only (SPEC §8.2).
+# Officials in exams/09b.yaml already cover: R_ε ≥ R, R = 0 ⇏ R_ε = 0, R_ε depends on norm and 𝒟 (2025 Q17); FGSM = ℓ∞ linearization, PGD,
+# surrogate loss on g, closed forms for simple models (2024 Q1); FGSM adversarial training ≈ 2× cost (2024 Q27); adversarial training lowers
+# standard accuracy (2023 Q28); decreasing losses share the argmax, the 0-1 loss does not (2022 Q18); black-box: finite differences,
+# transferability, gradient-free (2022 Q19); ℓ2 adversarial hinge ≠ soft-margin SVM (2022 Q33); ℓ∞ adversarial squared loss of a linear
+# model by hand (2021 Q12–Q13); adversarial 0-1 ≤ adversarial hinge (2021 Q30); minimum-ℓ2 adversarial example = distance to the
+# hyperplane, δ ∥ w (2020 Q13–Q14); R∞(ε) ≤ R2(√d·ε) (2020 Q15); ℓ2-optimal perturbation of a linear logistic model has a closed form
+# (2020 Q30); one-step ℓ1 / ℓ∞ offsets and resulting g values (2019 Q8–Q11).
+# The Tsipras toy model (p. 27–31) was only seen via a summary (SPEC §8.4) → one `detail` card on its message.
+
+- id: style-09b-l2-one-step
+  type: mcq
+  origin: exam_style
+  lecture: "09b"
+  themes: [adversarial]
+  priority: core
+  front: |
+    *(One-step $\ell_2$ attack)* A point $(x, y = +1)$ is correctly classified by $f = \mathrm{sign}(g)$, with $\nabla_x g(x) = (3, -4)$ and $g$ locally linear.
+    Which perturbation $\delta$ with $\|\delta\|_2 \le \varepsilon = 1$ decreases $g$ the most?
+  choices:
+    - '$(-0.6,\ 0.8)$'
+    - '$(-1,\ 1)$'
+    - '$(0.6,\ -0.8)$'
+    - '$(-3,\ 4)$'
+    - '$(0,\ 1)$'
+  answer: [0]
+  explanation: |
+    09b p. 13: the $\ell_2$ one-step attack is the **normalized gradient**, $\delta^\star = -\varepsilon y\,\nabla_x g/\|\nabla_x g\|_2 = -(3, -4)/5 = (-0.6, 0.8)$;
+    $g$ decreases by $\varepsilon\|\nabla_x g\|_2 = 5$ (Cauchy–Schwarz). $(-1, 1)$ is the FGSM / $\ell_\infty$ step: its $\ell_2$ norm is $\sqrt2 > 1$ (infeasible);
+    $(0.6, -0.8)$ has the wrong sign (increases $g$ by 5); $(-3, 4)$ is the unnormalized gradient (norm 5, outside the ball); $(0, 1)$ is the
+    $\ell_1$-optimal step (largest coordinate only), feasible but decreases $g$ by only 4.
+  trap: "ℓ2 → normalized gradient; ℓ∞ → sign; ℓ1 → largest coordinate."
+  sources:
+    - {kind: lecture, pdf: lectures/09/lecture09b.pdf, page: 13, label: "09b p. 13"}
+  added: 2026-11-28
+
+- id: style-09b-attack-direction-sign
+  type: tf
+  origin: exam_style
+  lecture: "09b"
+  themes: [adversarial]
+  priority: core
+  front: "*(White-box attack)* For a correctly classified point with label $y = -1$ (so $g(x) < 0$), the attack should move $x$ along $-\\nabla_x g(x)$."
+  answer: false
+  explanation: |
+    09b p. 11: $\nabla_x\ell(yg(x)) = y\,\ell'(yg(x))\,\nabla_x g(x)$ with $\ell' \le 0$ (decreasing loss), so the loss increases along $-y\nabla_x g(x)$. With $y = -1$
+    this is $+\nabla_x g(x)$: the attacker wants to **increase** $g$ to push it above 0 (predict $+1$). Moving along $-\nabla_x g$ is right only for
+    $y = +1$; here it would make $g$ even more negative (more confidently correct).
+  trap: "Attack direction is −y∇ₓg: it flips with the label."
+  sources:
+    - {kind: lecture, pdf: lectures/09/lecture09b.pdf, page: 11, label: "09b p. 11"}
+  added: 2026-11-28
+
+- id: style-09b-input-gradient
+  type: tf
+  origin: exam_style
+  lecture: "09b"
+  themes: [adversarial, nn-training]
+  priority: core
+  front: "*(White-box attack)* The gradient used by FGSM / PGD to craft an adversarial example is computed by backpropagation with respect to the network parameters, exactly as in training."
+  answer: false
+  explanation: |
+    09b p. 17: the attack needs $\nabla_x g(x)$, the gradient **w.r.t. the input**, with the parameters kept fixed — still computed by backprop
+    (frameworks support it, lab 9). Attack = maximize the loss over $x$; training = minimize it over the parameters (p. 9–10: same tools, roles
+    swapped). The parameter gradient only comes in during adversarial training, evaluated at the adversarial point (p. 24).
+  trap: "Attack: ∇ w.r.t. x (weights fixed); training: ∇ w.r.t. θ."
+  sources:
+    - {kind: lecture, pdf: lectures/09/lecture09b.pdf, page: 17, label: "09b p. 17"}
+  added: 2026-11-28
+
+- id: style-09b-adversarial-training-step
+  type: mcq
+  origin: exam_style
+  lecture: "09b"
+  themes: [adversarial, optimization]
+  priority: core
+  front: |
+    *(Adversarial training)* At each iteration, PGD first gives $\hat x_n^\star \approx \arg\max_{\|\hat x_n - x_n\|\le\varepsilon}\ell(y_ng_\theta(\hat x_n))$ for each $n$.
+    Which gradient is then used for the update of $\theta$?
+  choices:
+    - '$\frac1N\sum_{n=1}^N\nabla_\theta\,\ell(y_ng_\theta(\hat x_n^\star))$'
+    - '$\frac1N\sum_{n=1}^N\nabla_\theta\,\ell(y_ng_\theta(x_n))$'
+    - '$\frac1N\sum_{n=1}^N\nabla_x\,\ell(y_ng_\theta(\hat x_n^\star))$'
+    - '$\frac1N\sum_{n=1}^N\nabla_\theta\,\mathbb 1_{f_\theta(\hat x_n^\star)\neq y_n}$'
+  answer: [0]
+  explanation: |
+    Adversarial training solves the min–max problem $\min_\theta\frac1N\sum_n\max_{\|\hat x_n - x_n\|\le\varepsilon}\ell(y_ng_\theta(\hat x_n))$ (09b p. 23): inner max by PGD,
+    then a gradient step on $\theta$ at the **adversarial points** — "note you are using $\hat x_n^\star$ and not $x_n$" (p. 24). The gradient at the clean $x_n$
+    is standard training; $\nabla_x$ is the attack's gradient (it does not update $\theta$); the 0-1 loss has zero gradient almost everywhere, which
+    is why a smooth surrogate $\ell$ is used.
+  trap: "Update θ at x̂ₙ⋆, not at xₙ."
+  sources:
+    - {kind: lecture, pdf: lectures/09/lecture09b.pdf, page: 24, label: "09b p. 24"}
+    - {kind: lecture, pdf: lectures/09/lecture09b.pdf, page: 23, label: "09b p. 23"}
+  added: 2026-11-28
+
+- id: style-09b-pgd-linf-projection
+  type: mcq
+  origin: exam_style
+  lecture: "09b"
+  themes: [adversarial, constrained-optimization]
+  priority: core
+  front: |
+    *(PGD, $\ell_\infty$)* With $\varepsilon = 0.1$, a gradient step gives $\delta = (0.3,\ -0.05,\ -0.2)$. What is its projection $\Pi_{B_\infty(\varepsilon)}(\delta)$ onto the $\ell_\infty$ ball?
+  choices:
+    - '$(0.1,\ -0.05,\ -0.1)$'
+    - '$(0.1,\ -0.1,\ -0.1)$'
+    - '$(0.082,\ -0.014,\ -0.055)$'
+    - '$(0.3,\ -0.05,\ -0.2)$'
+  answer: [0]
+  explanation: |
+    09b p. 14: the $\ell_\infty$ projection acts **coordinate-wise**: $\Pi(\delta)_i = \varepsilon\,\mathrm{sign}(\delta_i)$ if $|\delta_i| \ge \varepsilon$, else $\delta_i$ — i.e. clipping to $[-\varepsilon, \varepsilon]$.
+    $0.3 \to 0.1$, $-0.2 \to -0.1$, $-0.05$ stays. $(0.1, -0.1, -0.1)$ applies $\varepsilon\,\mathrm{sign}$ also to the inner coordinate (that is a sign step, not a
+    projection); $(0.082, -0.014, -0.055) = \varepsilon\delta/\|\delta\|_2$ is the $\ell_2$ projection (rescaling); leaving $\delta$ unchanged violates $\|\delta\|_\infty \le 0.1$.
+  trap: "ℓ∞ projection = clip each coordinate; ℓ2 projection = rescale the whole vector."
+  sources:
+    - {kind: lecture, pdf: lectures/09/lecture09b.pdf, page: 14, label: "09b p. 14"}
+  added: 2026-11-28
+
+- id: style-09b-finite-difference-queries
+  type: mcq
+  origin: exam_style
+  lecture: "09b"
+  themes: [adversarial]
+  priority: core
+  front: |
+    *(Score-based black-box attack)* The gradient at $x \in \mathbb R^d$ is estimated with the finite-difference formula
+    $$\nabla_x g(x) \approx \sum_{i=1}^d \frac{g(x + \alpha e_i) - g(x)}{\alpha}e_i.$$
+    How many queries of $g$ does one gradient estimate cost?
+  choices:
+    - '$d + 1$'
+    - '$2$'
+    - '$d^2$'
+    - '$1$'
+  answer: [0]
+  explanation: |
+    One query of $g(x)$ plus one query $g(x + \alpha e_i)$ per coordinate $i = 1, \dots, d$ ⇒ $d + 1$ (09b p. 18). For a $28\times28$ MNIST image that is
+    785 queries per gradient, times the number of attack steps — hence the 10k–100k queries of query-based attacks, which makes them easy to
+    restrict (p. 20). Two queries give a single directional derivative, not the full gradient; nothing here is quadratic in $d$.
+  sources:
+    - {kind: lecture, pdf: lectures/09/lecture09b.pdf, page: 18, label: "09b p. 18"}
+    - {kind: lecture, pdf: lectures/09/lecture09b.pdf, page: 20, label: "09b p. 20"}
+  added: 2026-11-28
+
+- id: style-09b-decision-based
+  type: tf
+  origin: exam_style
+  lecture: "09b"
+  themes: [adversarial]
+  priority: core
+  front: "*(Black-box attacks)* In a decision-based attack, where only the predicted labels $f(x) \\in \\{-1, 1\\}$ can be queried, the finite-difference gradient formula can be used unchanged with $f$ in place of $g$."
+  answer: false
+  explanation: |
+    09b p. 18: finite differences need the continuous **scores** $g(x) \in \mathbb R$ (score-based setting). With labels only, $f(x + \alpha e_i) - f(x) = 0$
+    almost everywhere (it is non-zero only if the small step crosses the boundary), so the estimate carries no information; "similar
+    techniques can be adapted" only when $x$ is near the decision boundary. Decision-based attacks are the most query-hungry (p. 20).
+  trap: "Finite differences need scores g(x), not labels f(x)."
+  sources:
+    - {kind: lecture, pdf: lectures/09/lecture09b.pdf, page: 18, label: "09b p. 18"}
+  added: 2026-11-28
+
+- id: style-09b-risk-order-equal-eps
+  type: mcq
+  origin: exam_style
+  lecture: "09b"
+  themes: [adversarial]
+  priority: core
+  front: "*(Adversarial risk)* Let $R_p(f, \\varepsilon)$ be the adversarial risk with perturbations $\\|\\hat x - x\\|_p \\le \\varepsilon$. For the **same** $\\varepsilon > 0$, which ordering always holds?"
+  choices:
+    - '$R_1(f, \varepsilon) \le R_2(f, \varepsilon) \le R_\infty(f, \varepsilon)$'
+    - '$R_\infty(f, \varepsilon) \le R_2(f, \varepsilon) \le R_1(f, \varepsilon)$'
+    - '$R_1(f, \varepsilon) = R_2(f, \varepsilon) = R_\infty(f, \varepsilon)$'
+    - 'No ordering holds in general.'
+  answer: [0]
+  explanation: |
+    $\|v\|_\infty \le \|v\|_2 \le \|v\|_1$, so $B_1(\varepsilon) \subseteq B_2(\varepsilon) \subseteq B_\infty(\varepsilon)$: diamond inside disc inside square (09b p. 15). A larger perturbation
+    set makes the inner max (and the risk) larger ⇒ $R_1 \le R_2 \le R_\infty$. The reverse order inverts the inclusions; equality fails because
+    the norm changes the perturbation set (2025 Q17). To compare across norms with different radii, use the same inclusion idea
+    ($B_\infty(\varepsilon) \subseteq B_2(\sqrt d\,\varepsilon)$, 2020 Q15).
+  trap: "Same ε: the ℓ∞ ball is the largest ⇒ R∞ is the largest."
+  sources:
+    - {kind: lecture, pdf: lectures/09/lecture09b.pdf, page: 15, label: "09b p. 15"}
+  added: 2026-11-28
+
+- id: style-09b-risk-monotone-eps
+  type: tf
+  origin: exam_style
+  lecture: "09b"
+  themes: [adversarial]
+  priority: core
+  front: "*(Adversarial risk)* For a fixed classifier $f$ and norm, $R_\\varepsilon(f)$ is non-decreasing in $\\varepsilon$, and $R_0(f) = R(f)$."
+  answer: true
+  explanation: |
+    $R_\varepsilon(f) = \mathbb E_{\mathcal D}\big[\max_{\|\hat x - X\|\le\varepsilon}\mathbb 1_{f(\hat x)\neq Y}\big]$ (09b p. 5). If $\varepsilon \le \varepsilon'$ the ball $B(\varepsilon)$ is inside $B(\varepsilon')$, so the max is over
+    a larger set and cannot decrease. With $\varepsilon = 0$ the only feasible point is $\hat x = X$, giving the standard risk $R(f)$ (p. 4).
+    Together: $R(f) = R_0(f) \le R_\varepsilon(f) \le R_{\varepsilon'}(f) \le 1$.
+  sources:
+    - {kind: lecture, pdf: lectures/09/lecture09b.pdf, page: 5, label: "09b p. 5"}
+  added: 2026-11-28
+
+- id: style-09b-linear-linf-closed-form
+  type: mcq
+  origin: exam_style
+  lecture: "09b"
+  themes: [adversarial, loss-functions]
+  priority: core
+  front: |
+    *(Linear model)* For $g(x) = w^\top x$ and a decreasing margin-based loss $\ell$ (hinge, logistic), what is
+    $$\max_{\|\delta\|_\infty\le\varepsilon}\ell\big(yw^\top(x + \delta)\big)\ ?$$
+  choices:
+    - '$\ell(yw^\top x - \varepsilon\|w\|_1)$'
+    - '$\ell(yw^\top x - \varepsilon\|w\|_2)$'
+    - '$\ell(yw^\top x - \varepsilon\|w\|_\infty)$'
+    - '$\ell(yw^\top x + \varepsilon\|w\|_1)$'
+  answer: [0]
+  explanation: |
+    $\ell$ decreasing ⇒ maximize the loss = minimize the margin: $\min_{\|\delta\|_\infty\le\varepsilon} yw^\top\delta = -\varepsilon\|w\|_1$, attained at $\delta^\star = -\varepsilon y\,\mathrm{sign}(w)$
+    (lab 9, problem 1). The $\ell_1$ norm is the **dual** of $\ell_\infty$ (the maximum of $u^\top\delta$ over the unit $\ell_\infty$ ball, 09b p. 12–13). $\|w\|_2$ is the answer
+    for an $\ell_2$ ball (self-dual); $\|w\|_\infty$ would be the $\ell_1$-ball answer; $+\varepsilon\|w\|_1$ is the *best* case (smallest loss), not the worst.
+  trap: "ℓ∞ attack on a linear model costs ε‖w‖₁ of margin (dual norm)."
+  sources:
+    - {kind: lab, pdf: labs/ex09/exercise09.pdf, page: 1, label: "Lab 9, Problem 1"}
+    - {kind: lecture, pdf: lectures/09/lecture09b.pdf, page: 13, label: "09b p. 13"}
+  added: 2026-11-28
+
+- id: style-09b-fgsm-exact-linear
+  type: tf
+  origin: exam_style
+  lecture: "09b"
+  themes: [adversarial]
+  priority: core
+  front: "*(FGSM)* For a linear model $g(x) = w^\\top x$ and a decreasing margin-based loss, the FGSM step $\\hat x = x - \\varepsilon y\\,\\mathrm{sign}(\\nabla_x g(x))$ is the exact maximizer of the loss over the $\\ell_\\infty$ ball, not only an approximation."
+  answer: true
+  explanation: |
+    FGSM comes from linearizing $\tilde\ell(x) = \ell(yg(x))$ and maximizing the linear term over the $\ell_\infty$ ball (09b p. 12–13). For a linear $g$, the
+    margin $yw^\top(x + \delta)$ is exactly linear in $\delta$ and $\ell$ is monotone, so the worst case is $\delta^\star = -\varepsilon y\,\mathrm{sign}(w)$ — the FGSM step,
+    since $\nabla_x g = w$ (lab 9, problem 1). For a neural network the linearization is only local, hence multi-step PGD (p. 14).
+  sources:
+    - {kind: lecture, pdf: lectures/09/lecture09b.pdf, page: 13, label: "09b p. 13"}
+    - {kind: lab, pdf: labs/ex09/exercise09.pdf, page: 1, label: "Lab 9, Problem 1"}
+  added: 2026-11-28
+
+- id: style-09b-tsipras-toy-model
+  type: tf
+  origin: exam_style
+  lecture: "09b"
+  themes: [adversarial]
+  priority: detail
+  front: |
+    *(Tsipras et al. toy model)* With one robust feature $x_1 = y + Z_1$ and $d - 1$ weakly correlated non-robust features, the classifier using all
+    features has standard risk $\to 0$ as $d \to \infty$, yet an $\ell_\infty$ adversary with $\varepsilon = 2\sqrt{\log d/(d - 1)} \to 0$ drives its adversarial risk to $\approx 1$.
+  answer: true
+  explanation: |
+    09b p. 27–31: each non-robust feature $x_i = y\sqrt{\log d/(d-1)} + Z_i$ is weak, but together they make the MLE classifier's standard risk vanish
+    (p. 30). A tiny $\ell_\infty$ shift of $2\sqrt{\log d/(d-1)}$ per coordinate **flips the sign** of every non-robust feature ($\hat x_i = -y\sqrt{\log d/(d-1)} + Z_i$)
+    while barely touching $x_1$ ⇒ $R_\varepsilon \approx 1$ (p. 31). Using only the robust feature gives $R = R_\varepsilon \approx 0.16$ (p. 28): robustness costs accuracy
+    because non-robust features are genuinely useful (recap p. 32, 2023 Q28).
+  sources:
+    - {kind: lecture, pdf: lectures/09/lecture09b.pdf, page: 31, label: "09b p. 31"}
+    - {kind: lecture, pdf: lectures/09/lecture09b.pdf, page: 30, label: "09b p. 30"}
+  added: 2026-11-28
+  notes: "Student saw p. 27–31 only via a summary (SPEC §8.4) → priority detail."
