@@ -55,7 +55,7 @@ Strang *Linear Algebra and Learning from Data*; Shalev-Shwartz & Ben-David *Unde
 ## Links
 - Course site: https://www.epfl.ch/labs/mlo/machine-learning-cs-433/
 - GitHub (materials, solutions): https://github.com/epfml/ML_course
-- Ed forum: https://edstem.org/eu/courses/3637/discussion
+- Ed forum: https://edstem.org/eu/courses/3637/discussion — agents read it directly through the `edstem` MCP (course id `3637`, read-only; added 2026-11-28), autonomously, whenever useful.
 - Lecture videos: https://mediaspace.epfl.ch/channel/CS-433+Machine+learning/55647
 - ML4Science: https://www.epfl.ch/labs/mlo/ml4science/
 - Previous year's site (2025, Prof. Robert West; useful for structure): https://epfml.github.io/cs433-2025/
