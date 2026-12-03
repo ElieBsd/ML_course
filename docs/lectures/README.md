@@ -27,12 +27,16 @@ Formulas in the PDFs are embedded images: the formulas below were reconstructed 
 | 09b | 2026-11-11 | [09-transformers-adversarial.md](09-transformers-adversarial.md) §B | `lectures/09/lecture09b.pdf` | 32 | ✅ sheet written 2026-11-16; identical to 2025 page for page, 2025 annotated proxy integrated |
 | 10a | 2026-11-17 | [10-fairness-unsupervised-kmeans-gmm.md](10-fairness-unsupervised-kmeans-gmm.md) §A | `lectures/10/lecture10a.pdf` | 37 | ✅ sheet written 2026-11-16 before the lecture (Flammarion); 2025 annotated proxy integrated; deck updated upstream (2 slides added p. 29–30, Platt scaling + group calibration), sheet updated 2026-11-28 |
 | 10b | 2026-11-18 | [10-fairness-unsupervised-kmeans-gmm.md](10-fairness-unsupervised-kmeans-gmm.md) §B | `lectures/10/lecture10b.pdf` | 37 | ✅ sheet written 2026-11-16; same content as 2025 (41 p., build-ups merged; page map in the sheet), 2025 annotated proxy integrated; **EM moved to 11a** |
+| 11a | 2026-11-24 | [11-em-matrix-factorization.md](11-em-matrix-factorization.md) §A | `lectures/11/lecture11a.pdf` | 36 | ✅ sheet written 2026-12-03 (Jaggi, no annotated yet); = 2025 deck (38 p., build-ups merged; page map in the sheet), 2025 annotated proxy integrated; student plans it for 2026-12-05/06 |
+| 11b | 2026-11-25 | [11-em-matrix-factorization.md](11-em-matrix-factorization.md) §B | `lectures/11/lecture11b.pdf` | 15 | ✅ sheet written 2026-12-03; = 2025 deck re-laid out (7 → 15 p.); **printed slide N = PDF page N+1** (sheet cites PDF pages); 2025 annotated proxy integrated |
+| 12a | 2026-12-01 | [12-text-llms.md](12-text-llms.md) §A | `lectures/12/lecture12a_text.pdf` | 13 | ✅ sheet written 2026-12-03 (Jaggi → annotated may come); same content as 2025 (re-laid out 11 → 13 p.), 2025 annotated proxy integrated |
+| 12b | 2026-12-02 | [12-text-llms.md](12-text-llms.md) §B | `lectures/12/lecture12b_llms.pdf` | 41 | ✅ sheet written 2026-12-03; = 2025 deck + p. 32 (RLVR), 2025 annotated proxy integrated; p. 36–38 optional |
 
-Slide numbering: lectures 01–03 (Jaggi) print "slide N" = PDF page N+1; **lectures 04+ slide N = PDF page N** (title = p. 1; 04b, 05a/b, 06a/b, 07a/b, 08a/b, 09a/b, 10a/b have no printed numbers).
+Slide numbering: lectures 01–03 (Jaggi) print "slide N" = PDF page N+1; **lectures 04+ slide N = PDF page N** (title = p. 1; 04b, 05a/b, 06a/b, 07a/b, 08a/b, 09a/b, 10a/b, 11a, 12a have no printed numbers; 12b prints N = PDF page N). ⚠ **11b prints N = PDF page N+1** (Jaggi rule).
 
 The break week (2026-10-20) is not counted in the semester weeks: `lectures/NN/` = week NN (week 7 = 2026-10-27).
 
-**Flammarion does not publish annotated slides** (04, 05, 07, 08, 09, 10): don't wait for them. Lecture 06 is taught by **Jaggi** (Flammarion's slides) → annotated PDFs may come. For 05 and 06, the 2025 annotated decks (same slides) are in git history — see the sheets.
+**Flammarion does not publish annotated slides** (04, 05, 07, 08, 09, 10, 11?): don't wait for them. **Lecture 12 is taught by Jaggi** → annotated 12a/12b may come (TODO — not yet as of 2026-12-03). Lecture 06 is taught by **Jaggi** (Flammarion's slides) → annotated PDFs may come. For 05 and 06, the 2025 annotated decks (same slides) are in git history — see the sheets.
 
 Annotated PDFs (`*_annotated.pdf`) arrive upstream ~1 day after the lecture; the handwriting is image-only → `pdftoppm -r 45 -png in.pdf out` then view the PNGs (tile them 2×4 to save tokens). Integrate the annotations into the sheet and mark it here.
 
