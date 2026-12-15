@@ -1,0 +1,306 @@
+# Official past-exam questions whose primary lecture is 11b (matrix factorization for recommender systems: objective, SGD, ALS) —
+# stems and choices verbatim. Answers read from the ticked boxes (2019+) or from the solution text (2016–2018).
+# Written 2026-12-15 (weeks 11–12 content session). PCA / SVD questions stay pending (area `pca`: not in the 2026 slides).
+# "11b p. N" = PDF page N (printed slide number = N − 1).
+
+- id: exam-2025-q21
+  type: mcq
+  origin: exam_official
+  lecture: "11b"
+  themes: [matrix-factorization]
+  priority: core
+  front: |
+    *(Matrix Factorization)* Consider a recommender system problem where we aim to approximate a rating matrix $X \in \mathbb R^{D\times N}$
+    (where $D$ is the number of items and $N$ is the number of users) using two low-rank factor matrices $W \in \mathbb R^{D\times K}$ and
+    $Z \in \mathbb R^{N\times K}$. The goal is to minimize the following regularized objective function over the set of observed entries $\Omega$:
+    $$\min_{W,Z} \mathcal L(W, Z) := \frac12\sum_{(d,n)\in\Omega}\big[x_{dn} - (WZ^\top)_{dn}\big]^2 + \frac{\lambda_w}{2}\|W\|_F^2 + \frac{\lambda_z}{2}\|Z\|_F^2$$
+    Which of the following statements accurately describes the Alternating Least-Squares (ALS) algorithm for solving this problem?
+  choices:
+    - 'The ALS algorithm updates both matrices $W$ and $Z$ simultaneously using the gradients $\nabla_W\mathcal L$ and $\nabla_Z\mathcal L$ to find the global minimum of the jointly convex objective.'
+    - 'The ALS algorithm exploits the fact that if we fix one matrix (e.g., $Z$), the optimization problem with respect to the other matrix (e.g., $W$) becomes a convex quadratic (Least Squares) problem with a closed-form solution.'
+    - 'The ALS algorithm is strictly limited to cases where the matrix $X$ is fully observed (i.e., there are no missing ratings), as the closed-form updates cannot be derived for sparse matrices.'
+    - 'The ALS algorithm is a specific type of Stochastic Gradient Descent (SGD) that updates the parameters based on the error of a single randomly selected rating $(d, n)$ at each step.'
+  answer: [1]
+  explanation: |
+    Official solution: ALS = coordinate descent (11b p. 13): minimize over $Z$ with $W$ fixed, then over $W$ with $Z$ fixed; each subproblem
+    is a ridge regression (convex, closed form, p. 14). Wrong options: the objective is **not jointly convex** (product $WZ^\top$) and ALS
+    does not update both at once; ALS also works with missing entries (each user / item solves its own ridge problem over its observed
+    ratings, p. 15); a single-rating update is SGD (p. 10–12), a different method.
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2025-solutions.pdf, page: 11, label: "Final 2025 Q21"}
+    - {kind: lecture, pdf: lectures/11/lecture11b.pdf, page: 13, label: "11b p. 13"}
+  added: 2026-12-15
+
+- id: exam-2024-q16
+  type: mcq
+  origin: exam_official
+  lecture: "11b"
+  themes: [matrix-factorization, regularization]
+  priority: core
+  front: |
+    In matrix factorization for recommender systems, the goal is to approximate a partially observed user-item rating matrix $X$ by
+    decomposing it as the product of two lower-dimensional matrices: $W$ (item features) and $Z$ (user features). The observed ratings
+    $x_{dn}$ represent the rating of the $n$th user for the $d$th item, with $\Omega$ as the set of indices for observed ratings. Which of
+    the following is true regarding the regularized matrix factorization objective, given by:
+    $$\min_{W,Z}\ \frac12\sum_{(d,n)\in\Omega}\big(x_{dn} - (WZ^\top)_{dn}\big)^2 + \frac{\lambda_W}{2}\|W\|_F^2 + \frac{\lambda_Z}{2}\|Z\|_F^2$$
+  choices:
+    - 'The optimization requires filling in all missing entries in $X$ before training.'
+    - 'The Frobenius norm regularization ensures the sparsity (the number of non-zero entries) of $W$ and $Z$.'
+    - 'The cost function is jointly convex in $W$ and $Z$.'
+    - 'Regularization terms $\frac{\lambda_W}{2}\|W\|_F^2$ and $\frac{\lambda_Z}{2}\|Z\|_F^2$ are used to prevent overfitting to the observed ratings.'
+  answer: [3]
+  explanation: |
+    Official solution: the regularizers penalize large entries and fight overfitting (11b p. 9). The loss is only a sum over $\Omega$ — no
+    imputation of missing entries (p. 5); squared Frobenius (ℓ₂) penalties shrink entries but do not set them to zero (sparsity needs ℓ₁,
+    lecture 03d); the cost is convex in $W$ for fixed $Z$ and vice versa, **not jointly** (p. 6), with or without regularization.
+  trap: "Frobenius regularization: against overfitting — not convexity, not sparsity."
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2024-solutions.pdf, page: 9, label: "Final 2024 Q16"}
+    - {kind: lecture, pdf: lectures/11/lecture11b.pdf, page: 9, label: "11b p. 9"}
+  added: 2026-12-15
+
+- id: exam-2022-q22
+  type: mcq
+  origin: exam_official
+  lecture: "11b"
+  themes: [matrix-factorization, sgd]
+  priority: core
+  front: |
+    Consider a movie recommendation system which minimizes the following objective
+    $$\frac12\sum_{(d,n)\in\Omega}\big[x_{dn} - (WZ^\top)_{dn}\big]^2 + \frac{\lambda_w}{2}\|W\|^2_{\text{Frob}} + \frac{\lambda_z}{2}\|Z\|^2_{\text{Frob}}$$
+    where $W \in \mathbb R^{D\times K}$ and $Z \in \mathbb R^{N\times K}$. Suppose movies are divided into genre A and genre B (i.e.,
+    $W_A \in \mathbb R^{D_A\times K}$, $W_B \in \mathbb R^{D_B\times K}$, $W = [W_A; W_B]$, with $D_A + D_B = D$) and users are divided into group 1
+    and group 2 (i.e., $Z_1 \in \mathbb R^{N_1\times K}$, $Z_2 \in \mathbb R^{N_2\times K}$, $Z = [Z_1; Z_2]$, with $N_1 + N_2 = N$). In addition, group 1
+    users only rate genre A movies while group 2 users only rate genre B movies. Then instead of training a large recommendation system
+    with $(W, Z)$, one may train two smaller recommendation systems with parameters $(W_A, Z_1)$ and $(W_B, Z_2)$ separately. If SGD is used
+    to solve the minimization problems and all conditions remain the same (e.g., hyperparameters, sampling order, initialization, etc),
+    then which of the following statements is true about the two training methods?
+  choices:
+    - 'Feature vectors obtained in both cases can be either same or different, depending on the sparsity of rating matrix.'
+    - 'Feature vectors obtained in both cases remain the same.'
+    - 'Feature vectors obtained in both cases are different.'
+    - 'Feature vectors obtained in both cases can be either same or different, depending on if ratings in two groups and genres are evenly distributed.'
+  answer: [1]
+  explanation: |
+    Official solution: the SGD trajectories of the corresponding parts are identical. An SGD step on rating $(d, n)$ only touches row $d$ of
+    $W$ and row $n$ of $Z$ (11b p. 12); a genre-A rating is always by a group-1 user, so it only touches $(W_A, Z_1)$, and the Frobenius
+    penalty also splits block by block. The big problem is the sum of two independent problems ⇒ same updates in the same order ⇒ same
+    feature vectors, whatever the sparsity or balance.
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2022-solutions.pdf, page: 11, label: "Final 2022 Q22"}
+    - {kind: lecture, pdf: lectures/11/lecture11b.pdf, page: 12, label: "11b p. 12"}
+  added: 2026-12-15
+
+- id: exam-2021-q18
+  type: mcq
+  origin: exam_official
+  lecture: "11b"
+  themes: [matrix-factorization]
+  priority: core
+  front: |
+    What *alternates* in Alternating Least Squares for Matrix Factorization for a movie recommender system?
+  choices:
+    - 'recommendation steps and optimization steps'
+    - 'updates based on different movie rating examples from the training set'
+    - 'expectation steps and maximization steps'
+    - 'updates to user embeddings and updates to movie embeddings'
+  answer: [3]
+  explanation: |
+    Ticked box: ALS alternates between minimizing over the user features $Z$ (movies fixed) and over the movie features $W$ (users fixed),
+    each a least-squares problem in closed form (11b p. 13–14). "Different rating examples" describes SGD; E/M steps are EM (lecture 11a) —
+    related in spirit (coordinate ascent) but not ALS.
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2021-solutions.pdf, page: 10, label: "Final 2021 Q18"}
+    - {kind: lecture, pdf: lectures/11/lecture11b.pdf, page: 13, label: "11b p. 13"}
+  added: 2026-12-15
+
+- id: exam-2021-q33
+  type: tf
+  origin: exam_official
+  lecture: "11b"
+  themes: [matrix-factorization, sgd]
+  priority: core
+  front: |
+    *(Matrix Factorization)* Consider the matrix factorization objective function $\frac12\sum_{(d,n)\in\Omega}\big[x_{dn} - (WZ^\top)_{dn}\big]^2$.
+    When minimizing this objective with SGD over the embedding matrices $W$ and $Z$, you should initialize $W$ and $Z$ with zeros.
+  answer: false
+  explanation: |
+    Official solution: False — $W = Z = 0$ is a stationary point. The SGD step (11b p. 12) is $w_d \leftarrow w_d + \gamma e z_n$,
+    $z_n \leftarrow z_n + \gamma e w_d$: with both rows at zero, both updates are zero, so the parameters never move. Initialize randomly
+    (small values).
+  trap: "Zero init = stationary point (each gradient is multiplied by the other factor)."
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2021-solutions.pdf, page: 16, label: "Final 2021 Q33"}
+    - {kind: lecture, pdf: lectures/11/lecture11b.pdf, page: 12, label: "11b p. 12"}
+  added: 2026-12-15
+
+- id: exam-2020-q17
+  type: mcq
+  origin: exam_official
+  lecture: "11b"
+  themes: [matrix-factorization]
+  priority: core
+  front: |
+    Consider a matrix factorization problem of the form $X = WZ^\top$ to obtain an item-user recommender system where $x_{ij}$ denotes the
+    rating given by $j^{th}$ user to the $i^{th}$ item. We use Root mean square error (RMSE) to gauge the quality of the factorization
+    obtained. Select the correct option.
+  choices:
+    - 'Given a new item and a few ratings from existing users, we need to retrain the already trained recommender system from scratch to generate robust ratings for the user-item pairs containing this item.'
+    - 'Regularization terms for $W$ and $Z$ in the form of their respective Frobenius norms are added to the RMSE so that the resulting objective function becomes convex.'
+    - 'For obtaining a robust factorization of a matrix $X$ with $D$ rows and $N$ elements where $N \ll D$, the latent dimension $K$ should lie somewhere between $D$ and $N$.'
+    - 'None of the other options are correct.'
+  answer: [3]
+  shuffle: false
+  explanation: |
+    Official solution: none is correct. A new item only needs its own row of $W$: a few SGD steps on its ratings suffice (each step touches
+    only that row and the users' rows, 11b p. 12), no retraining from scratch. Frobenius regularization is against overfitting, it does
+    **not** make the objective convex (p. 6, p. 9). $K$ is kept $\le \min\{N, D\}$ — and in practice $K \ll D, N$ (p. 5); a $K$ between
+    $N$ and $D$ exceeds $\min\{N, D\}$.
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2020-solutions.pdf, page: 10, label: "Final 2020 Q17"}
+    - {kind: lecture, pdf: lectures/11/lecture11b.pdf, page: 9, label: "11b p. 9"}
+  added: 2026-12-15
+
+- id: exam-2019-q24
+  type: tf
+  origin: exam_official
+  lecture: "11b"
+  themes: [matrix-factorization, sgd]
+  priority: core
+  front: |
+    *(SGD & Matrix Factorization)* For optimizing a matrix factorization problem in the recommender systems setting, as the number of
+    observed entries increases, the computational cost of full gradient steps increases, while the cost of an SGD step remains the same.
+  answer: true
+  explanation: |
+    Official solution: True. The objective is a sum of $|\Omega|$ terms, so a full gradient costs $\mathcal O(|\Omega|K)$; an SGD step uses one
+    sampled rating and updates one row of $W$ and one row of $Z$: $\mathcal O(K)$, independent of $|\Omega|$, $D$ and $N$ (11b p. 10–12).
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2019-solutions.pdf, page: 10, label: "Final 2019 Q24"}
+    - {kind: lecture, pdf: lectures/11/lecture11b.pdf, page: 12, label: "11b p. 12"}
+  added: 2026-12-15
+
+- id: exam-2019-q25
+  type: tf
+  origin: exam_official
+  lecture: "11b"
+  themes: [matrix-factorization]
+  priority: core
+  front: |
+    *(Alternating Least Squares & Matrix Factorization)* For optimizing a matrix factorization problem in the recommender systems
+    setting, as the number of observed entries increases but all $K, N, D$ are kept constant, the computational cost of the matrix
+    inversion in Alternating Least-Squares increases.
+  answer: false
+  explanation: |
+    Official solution: False — the matrix to invert is always $K \times K$ ($W^\top W + \lambda_z I_K$ or its per-user version, 11b p. 14–15),
+    so its inversion costs $\mathcal O(K^3)$ whatever $|\Omega|$. More observed entries make **forming** the system more expensive (sums over
+    the observed ratings), not the inversion.
+  trap: "ALS inverts only K × K matrices."
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2019-solutions.pdf, page: 10, label: "Final 2019 Q25"}
+    - {kind: lecture, pdf: lectures/11/lecture11b.pdf, page: 14, label: "11b p. 14"}
+  added: 2026-12-15
+
+- id: exam-2018-q15
+  type: mcq
+  origin: exam_official
+  lecture: "11b"
+  themes: [matrix-factorization, sgd]
+  priority: core
+  front: |
+    Consider optimizing a matrix factorization $WZ^\top$ in the matrix completion setting, for $W \in \mathbb R^{D\times K}$ and
+    $Z \in \mathbb R^{N\times K}$. We write $\Omega$ for the set of observed matrix entries. Which of the following statements are correct?
+  choices:
+    - 'Given any $\Omega$, for $K := \min\{N, D\}$, there is an exact solution to the problem.'
+    - 'In general, a step of SGD will change all entries of the $W$ and $Z$ matrices.'
+    - 'Adding a Frob-norm regularizer for $W$ and $Z$ to the matrix factorization objective function makes the objective convex.'
+    - 'A step of alternating least squares is more costly than an SGD step.'
+    - 'For complete observations $\Omega = [1 \dots D] \times [1 \dots N]$, the problem can be solved by the singular value decomposition.'
+    - 'The cost of an SGD step depends on the number of observed entries.'
+  answer: [0, 3, 4]
+  multi: true
+  explanation: |
+    Official solution: correct are "exact solution for $K = \min\{N, D\}$", "ALS step costlier than SGD step" and "SVD for complete
+    observations". With $K = \min\{N, D\}$ any matrix can be written $WZ^\top$ (e.g. $W = X$, $Z = I$), so the observed entries can be fit
+    exactly. An SGD step only changes row $d$ of $W$ and row $n$ of $Z$ (11b p. 12) and costs $\mathcal O(K)$, independent of $|\Omega|$. The
+    Frobenius regularizer does not make the problem jointly convex (p. 6, p. 9). An ALS sweep solves a ridge problem for every user and
+    item ($\mathcal O(DNK)$ just to form $W^\top X$, p. 14). The SVD statement (best rank-$K$ approximation of a full matrix) is not on the
+    2026 slides — accept it as a fact.
+  notes: "SVD / Eckart–Young is not covered by the 2026 slides (11b has no SVD part); the other five options are 11b material."
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2018-solutions.pdf, page: 16, label: "Final 2018 P15"}
+    - {kind: lecture, pdf: lectures/11/lecture11b.pdf, page: 12, label: "11b p. 12"}
+  added: 2026-12-15
+
+- id: exam-2017-q19
+  type: mcq
+  origin: exam_official
+  lecture: "11b"
+  also_lectures: ["02a", "08b"]
+  themes: [matrix-factorization, sgd, convexity]
+  priority: core
+  front: |
+    Which of the following statements is correct?
+  choices:
+    - 'When applying stochastic gradient descent on the objective function $f(w) := \sum_{n=1}^{30}\|w - x_n\|^2$ where $x_n$ are the datapoints, a stochastic gradient step is roughly $30\times$ faster than a full gradient step.'
+    - 'In practice, it could be good to let your model first overfit your task, and then apply drop-out or other regularization techniques.'
+    - 'When applying stochastic gradient descent on the objective function $f(w) := \sum_{n=1}^{30} n\cdot\|w\|^2$, a stochastic gradient (for the $n$-th summand) is given by $2n\cdot w$.'
+    - 'The function $f(u; v) := g(uv^\top)$ is convex over the set of pairs of vectors $(u; v) \in \mathbb R^2 \times \mathbb R^2$, when $g : \mathbb R^{2\times 2} \to \mathbb R$ is defined as $g(X) := X_{12} + X_{21}$.'
+  answer: [0, 1]
+  multi: true
+  explanation: |
+    Official solution: "SGD faster: yes; overfit then regularize: yes; stochastic gradient: no; matrix factorization: no". One summand costs
+    1/30 of the full gradient (02a). Overfitting first shows the model has enough capacity, then regularization (dropout, 08b) closes the
+    gap. The stochastic gradient must be an **unbiased** estimate of $\nabla f$ for a sum (not an average): $30 \cdot 2n w$, not $2nw$.
+    $g(uv^\top) = u_1v_2 + u_2v_1$ is bilinear, not convex (along $u = (t, 0)$, $v = (0, -t)$ it equals
+    $-t^2$, a concave parabola): the same non-convexity as the MF objective (11b p. 6).
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2017-solutions.pdf, page: 11, label: "Final 2017 P19"}
+    - {kind: lecture, pdf: lectures/11/lecture11b.pdf, page: 6, label: "11b p. 6"}
+  added: 2026-12-15
+
+- id: exam-2016-q16
+  type: mcq
+  origin: exam_official
+  lecture: "11b"
+  themes: [matrix-factorization, convexity]
+  priority: core
+  front: |
+    *(Matrix Factorizations)* The function $f(v) := g(vv^\top)$ is convex over the vectors $v \in \mathbb R^2$, when $g : \mathbb R^{2\times 2} \to \mathbb R$
+    is defined as
+  choices:
+    - 'if we define $g : \mathbb R^{2\times 2} \to \mathbb R$ as $g(X) := X_{11}$.'
+    - 'if we define $g : \mathbb R^{2\times 2} \to \mathbb R$ as $g(X) := X_{11} + X_{22}$.'
+  answer: [0, 1]
+  multi: true
+  shuffle: false
+  explanation: |
+    Official solution: both are correct. $(vv^\top)_{11} = v_1^2$ (convex) and $(vv^\top)_{11} + (vv^\top)_{22} = v_1^2 + v_2^2 = \|v\|^2$ (convex).
+    Contrast with Final 2017 P19: off-diagonal entries give $u_1v_2 + u_2v_1$, which is not convex — a product of two **different**
+    factors is the source of the MF non-convexity (11b p. 6), while $vv^\top$ with the same vector on both sides gives squares here.
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2016-solutions.pdf, page: 5, label: "Final 2016 Q16"}
+    - {kind: lecture, pdf: lectures/11/lecture11b.pdf, page: 6, label: "11b p. 6"}
+  added: 2026-12-15
+
+- id: exam-2016-q17
+  type: mcq
+  origin: exam_official
+  lecture: "11b"
+  themes: [matrix-factorization, sgd]
+  priority: core
+  front: |
+    *(Matrix Factorizations)* If we compare SGD vs ALS for optimizing a matrix factorization of a $D \times N$ matrix, for large $D, N$
+  choices:
+    - 'Per iteration, SGD has a similar computational cost as ALS'
+    - 'Per iteration, ALS has an increased computational cost over SGD'
+    - 'Per iteration, SGD cost is independent of $D, N$'
+  answer: [1, 2]
+  multi: true
+  explanation: |
+    Official solution: (b) and (c). An SGD iteration processes one rating: $\mathcal O(K)$, independent of $D$ and $N$ (11b p. 12); an ALS
+    iteration solves a $K \times K$ ridge system for every user and every item and touches all observed ratings (at least $\mathcal O(DNK)$
+    with a full matrix, p. 14) ⇒ much more expensive per iteration (but makes much more progress per iteration).
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2016-solutions.pdf, page: 5, label: "Final 2016 Q17"}
+    - {kind: lecture, pdf: lectures/11/lecture11b.pdf, page: 14, label: "11b p. 14"}
+  added: 2026-12-15

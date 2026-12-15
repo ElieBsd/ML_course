@@ -1,0 +1,96 @@
+# Official past-exam questions whose primary lecture is 12b (LLMs: next-token training, inference, scaling, post-training) — stems and
+# choices verbatim. Answers read from the ticked boxes of the rendered solution pages.
+# Written 2026-12-15 (weeks 11–12 content session). BERT / masked-LM questions (2025 Q30, 2024 Q28, Q35) wait for 13a.
+# 2025 Q48 (PPO, open) is out of scope as an official card; its points are covered by style-12b-ppo-* cards. "12b p. N" = PDF page N.
+
+- id: exam-2025-q22
+  type: mcq
+  origin: exam_official
+  lecture: "12b"
+  themes: [llm]
+  priority: core
+  front: |
+    *(3D Parallelism)* You are training an LLM on EPFL's RCP cluster with $N_{\text{total}} = 512$ GPUs. Your configuration uses $N_{\text{TP}} = 8$
+    (Tensor Parallelism) and $N_{\text{PP}} = 4$ (Pipeline Parallelism). If you accumulate $A = 32$ micro-batches and the per-device micro-batch
+    size is $B_{\text{micro}} = 2$. what is the Global Batch Size ($B_{\text{global}}$) for a single optimization step?
+  choices:
+    - '$B_{\text{global}} = 128$'
+    - '$B_{\text{global}} = 2048$'
+    - '$B_{\text{global}} = 32768$'
+    - '$B_{\text{global}} = 1024$'
+    - '$B_{\text{global}} = 512$'
+  answer: [3]
+  explanation: |
+    Official solution: $N_{\text{DP}} = N_{\text{total}}/(N_{\text{TP}} \times N_{\text{PP}}) = 512/32 = 16$ data-parallel replicas, and
+    $B_{\text{global}} = N_{\text{DP}} \times A \times B_{\text{micro}} = 16 \times 32 \times 2 = 1024$. Tensor and pipeline parallelism split **one model copy**
+    across 32 GPUs (matrices, resp. layers); they do not add samples. $32768 = 512 \cdot 32 \cdot 2$ treats every GPU as a data-parallel
+    replica; $2048$ and $128$ mix up the factors.
+  trap: "Only data parallelism multiplies the batch."
+  notes: "Distributed training is listed in the 12b outline (p. 3, p. 13) but has no slide in 2026 (nor 2025); the 2024 Jaggi deck had the 3-D parallelism slides (git history). Kept: asked in 2025 with the same deck."
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2025-solutions.pdf, page: 11, label: "Final 2025 Q22"}
+    - {kind: lecture, pdf: lectures/12/lecture12b_llms.pdf, page: 13, label: "12b p. 13"}
+  added: 2026-12-15
+
+- id: exam-2025-q39
+  type: tf
+  origin: exam_official
+  lecture: "12b"
+  themes: [llm]
+  priority: core
+  front: |
+    *(LLMs)* During the inference phase of In-Context Learning, the model's parameters $\theta$ are updated to minimize the loss.
+  answer: false
+  explanation: |
+    Official solution: False — in-context learning specifies a new task by putting examples in the prompt; the model only runs forward
+    passes, $\theta$ is frozen (12b p. 26: GPT-3, "language models are few-shot learners"). Updating $\theta$ on task data is fine-tuning
+    (GPT-1 needed it for each task, p. 23; SFT, p. 31).
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2025-solutions.pdf, page: 17, label: "Final 2025 Q39"}
+    - {kind: lecture, pdf: lectures/12/lecture12b_llms.pdf, page: 26, label: "12b p. 26"}
+  added: 2026-12-15
+
+- id: exam-2024-q26
+  type: tf
+  origin: exam_official
+  lecture: "12b"
+  themes: [llm, transformers]
+  priority: detail
+  front: |
+    *(Large Language Models)* Suppose we have a decoder-only transformer $T$ with a context window of size $N$. We want to use $T$ to compute
+    an infinite binary function $f : \{0, 1\}^\infty \to \{0, 1\}^\infty$, where we will use $f_i$ to refer to the $i^{\text{th}}$ coordinate of $f$. Now, for
+    every $x = (x_1, x_2, \dots) \in \{0, 1\}^\infty$, we have that $f_i(x) = 0$ for $i < N$ and $f_i(x) = g_i(x_{i-N+1}, \dots, x_i)$ for $i \ge N$, where
+    $g_i : \{0, 1\}^N \to \{0, 1\}$. For every sequence $x \in \{0, 1\}^\infty$, we will apply $T$ with a sliding context window. That is, $T(x) = y$
+    will mean that $y_i = T(x_{\max(1, i-N+1)}, \dots, x_i)$. Suppose it is known that each $g_i$ requires at least linear time, $\Omega(i)$, to be
+    computed. Then, $T$ cannot compute $f$.
+  answer: true
+  explanation: |
+    Official solution: True. Each output $y_i = T(\text{last } N \text{ tokens})$ is one forward pass on at most $N$ tokens — a **bounded**
+    amount of computation, the same for every $i$ (12b p. 11: autoregressive inference = one forward pass per token). A function whose
+    $i$-th coordinate needs $\Omega(i)$ time grows beyond any fixed budget, so a fixed transformer with a sliding window cannot compute
+    it for all $i$.
+  notes: "Computational-limits argument, not on the 12b slides; priority detail."
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2024-solutions.pdf, page: 14, label: "Final 2024 Q26"}
+    - {kind: lecture, pdf: lectures/12/lecture12b_llms.pdf, page: 11, label: "12b p. 11"}
+  added: 2026-12-15
+
+- id: exam-2023-q32
+  type: tf
+  origin: exam_official
+  lecture: "12b"
+  themes: [llm, transformers]
+  priority: core
+  front: |
+    *(Self-supervised learning)* When GPT models are trained on next token prediction with teacher-forcing, during training, each predicted
+    token is added to the input sequence and fed back as input to the model in an autoregressive manner.
+  answer: false
+  explanation: |
+    Official solution: feeding the predictions back is for **inference** only (12b p. 11). In training the model receives the whole original
+    sequence; the causal mask (09a) prevents each position from seeing the future, so all next-token losses $-\log p(x_t \mid x_{1:t-1})$
+    (p. 7) are computed in parallel from the ground-truth prefixes — this is teacher forcing.
+  trap: "Teacher forcing = true prefixes + causal mask; autoregressive loop = inference."
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2023-solutions.pdf, page: 12, label: "Final 2023 Q32"}
+    - {kind: lecture, pdf: lectures/12/lecture12b_llms.pdf, page: 7, label: "12b p. 7"}
+  added: 2026-12-15

@@ -1,0 +1,184 @@
+# Lecture 11b — Matrix Factorizations for recommender systems ("11b p. N" = PDF page N; printed slide number = N − 1; Jaggi, no
+# annotated deck as of 2026-12-15).
+# Written 2026-12-15 (weeks 11–12 content session), exam-format tf/mcq only (SPEC §8.2).
+# Officials in exams/11b.yaml already cover: ALS = alternating closed-form ridge problems, works with missing entries, not jointly
+# convex (2025 Q21, 2021 Q18), loss only on Ω / Frobenius ≠ sparsity / not jointly convex / against overfitting (2024 Q16), block-separable
+# SGD (2022 Q22), zero initialization is stationary (2021 Q33), new item by a few SGD steps / regularization ≠ convexity / K ≤ min(D, N)
+# (2020 Q17), SGD step cost independent of |Ω| (2019 Q24, 2016 Q17), ALS inverts K × K (2019 Q25), matrix-completion statements
+# (2018 P15), convexity of g(uvᵀ) vs g(vvᵀ) (2017 P19, 2016 Q16).
+# Own cards below: shapes and parameter count, SGD update rule and one step by hand, non-identifiability, ALS closed form, cost of an
+# ALS sweep, large K overfits, scalar non-convexity check. Netflix-prize details and factor plots (p. 7): no card.
+# PCA / SVD is not in the 2026 deck: no card.
+
+- id: style-11b-shapes
+  type: mcq
+  origin: exam_style
+  lecture: "11b"
+  themes: [matrix-factorization]
+  priority: core
+  front: |
+    *(Matrix factorization)* $D$ items, $N$ users, $X \approx WZ^\top$ with $K$ latent features. How many parameters does the model have?
+  choices:
+    - '$K(D + N)$'
+    - '$DN$'
+    - '$DNK$'
+    - '$K^2$'
+  answer: [0]
+  explanation: |
+    11b p. 3–5: $X \in \mathbb R^{D\times N}$ (rows = items, columns = users), $W \in \mathbb R^{D\times K}$ (one row $w_d$ per item),
+    $Z \in \mathbb R^{N\times K}$ (one row $z_n$ per user) ⇒ $DK + NK$ parameters, far fewer than the $DN$ entries when $K \ll D, N$ — that
+    compression is what makes predictions of the missing entries possible. $DN$ is the size of $X$ itself; $DNK$ is the cost of computing
+    $WZ^\top$ in full; $K^2$ is the size of the matrix ALS inverts.
+  sources:
+    - {kind: lecture, pdf: lectures/11/lecture11b.pdf, page: 5, label: "11b p. 5"}
+  added: 2026-12-15
+
+- id: style-11b-sgd-rule
+  type: mcq
+  origin: exam_style
+  lecture: "11b"
+  themes: [matrix-factorization, sgd]
+  priority: core
+  front: |
+    *(MF, SGD)* For the sampled rating $(d, n) \in \Omega$ of $\frac12\sum_{\Omega}[x_{dn} - (WZ^\top)_{dn}]^2$ (no regularization), let
+    $e = x_{dn} - w_d^\top z_n$ and step size $\gamma$. Which is the SGD update?
+  choices:
+    - '$w_d \leftarrow w_d + \gamma e z_n$ and $z_n \leftarrow z_n + \gamma e w_d$, both computed from the vectors before the step; all other rows unchanged.'
+    - '$w_d \leftarrow w_d - \gamma e z_n$ and $z_n \leftarrow z_n - \gamma e w_d$; all other rows unchanged.'
+    - '$w_d \leftarrow w_d + \gamma e w_d$ and $z_n \leftarrow z_n + \gamma e z_n$; all other rows unchanged.'
+    - '$W \leftarrow W + \gamma e Z^\top$: every row of $W$ and $Z$ is updated.'
+  answer: [0]
+  explanation: |
+    11b p. 11–12: $\partial f_{dn}/\partial w_d = -e\,z_n$ and $\partial f_{dn}/\partial z_n = -e\,w_d$ (chain rule, the residual's minus
+    sign), so a step against the gradient **adds** $\gamma e z_n$ and $\gamma e w_d$ — each factor moves along the **other** factor's vector.
+    Only row $d$ of $W$ and row $n$ of $Z$ have a non-zero gradient ⇒ cost $\mathcal O(K)$. The minus-sign version climbs the loss; the
+    third option uses the wrong vector.
+  trap: "Gradient of the residual brings a minus sign: the step adds γ e z_n."
+  sources:
+    - {kind: lecture, pdf: lectures/11/lecture11b.pdf, page: 12, label: "11b p. 12"}
+  added: 2026-12-15
+
+- id: style-11b-sgd-step-numeric
+  type: mcq
+  origin: exam_style
+  lecture: "11b"
+  themes: [matrix-factorization, sgd]
+  priority: core
+  front: |
+    *(MF, one SGD step by hand)* $x_{dn} = 5$, $w_d = (1, 0)$, $z_n = (2, 1)$, $\gamma = 0.1$, no regularization. What is $w_d$ after the
+    step?
+  choices:
+    - '$(1.6,\ 0.3)$'
+    - '$(0.4,\ -0.3)$'
+    - '$(1.3,\ 0)$'
+    - '$(1.2,\ 0.1)$'
+  answer: [0]
+  explanation: |
+    $e = x_{dn} - w_d^\top z_n = 5 - 2 = 3$; $w_d \leftarrow w_d + \gamma e z_n = (1, 0) + 0.3\,(2, 1) = (1.6, 0.3)$ (11b p. 12). $(0.4, -0.3)$ has
+    the sign flipped (moves away from the rating); $(1.3, 0)$ uses $w_d$ instead of $z_n$; $(1.2, 0.1)$ forgets the residual $e$. The same
+    step gives $z_n \leftarrow (2, 1) + 0.3\,(1, 0) = (2.3, 1)$, computed with the **old** $w_d$.
+  sources:
+    - {kind: lecture, pdf: lectures/11/lecture11b.pdf, page: 12, label: "11b p. 12"}
+  added: 2026-12-15
+
+- id: style-11b-not-identifiable
+  type: tf
+  origin: exam_style
+  lecture: "11b"
+  themes: [matrix-factorization]
+  priority: core
+  front: |
+    *(MF)* If $(W, Z)$ minimizes the unregularized objective $\frac12\sum_\Omega[x_{dn} - (WZ^\top)_{dn}]^2$, then so does $(cW, Z/c)$ for any
+    $c \ne 0$: the model is not identifiable.
+  answer: true
+  explanation: |
+    11b p. 6 ("Is the model identifiable? No"): $(cW)(Z/c)^\top = WZ^\top$, so the loss is unchanged; more generally $(WQ, ZQ^{-\top})$ for any
+    invertible $K\times K$ matrix $Q$ (rotations, scalings, permutations of the latent features). Only the product $WZ^\top$ is determined,
+    not the individual factors — another sign that the problem is not convex (a convex problem with several minimizers has a convex set
+    of them, here the minimizers form curved families). With Frobenius regularization the scaling is pinned down, but rotations remain.
+  sources:
+    - {kind: lecture, pdf: lectures/11/lecture11b.pdf, page: 6, label: "11b p. 6"}
+  added: 2026-12-15
+
+- id: style-11b-scalar-nonconvex
+  type: tf
+  origin: exam_style
+  lecture: "11b"
+  themes: [matrix-factorization, convexity]
+  priority: core
+  front: |
+    *(MF, $D = N = K = 1$)* The function $f(w, z) = (1 - wz)^2$ is convex on $\mathbb R^2$.
+  answer: false
+  explanation: |
+    $f(1, 1) = 0$ and $f(-1, -1) = 0$, but at the midpoint $f(0, 0) = 1 > 0$: the convexity inequality fails. This one-rating case already
+    shows why the MF objective is not jointly convex (11b p. 6), although it is convex in $w$ for fixed $z$ and in $z$ for fixed $w$ (each
+    is a quadratic) — which is what ALS exploits. The two minimizers $(1, 1)$ and $(-1, -1)$ are the sign symmetry $(cW, Z/c)$, $c = -1$.
+  trap: "Convex in each block ≠ jointly convex."
+  sources:
+    - {kind: lecture, pdf: lectures/11/lecture11b.pdf, page: 6, label: "11b p. 6"}
+  added: 2026-12-15
+
+- id: style-11b-als-closed-form
+  type: mcq
+  origin: exam_style
+  lecture: "11b"
+  themes: [matrix-factorization, ridge]
+  priority: core
+  front: |
+    *(ALS, fully observed $X \in \mathbb R^{D\times N}$)* For $\frac12\|X - WZ^\top\|_F^2 + \frac{\lambda_z}{2}\|Z\|_F^2$ with $W \in \mathbb R^{D\times K}$
+    fixed, what is the minimizing $Z^\top$?
+  choices:
+    - '$Z^\top = (W^\top W + \lambda_z I_K)^{-1}W^\top X$'
+    - '$Z^\top = (WW^\top + \lambda_z I_D)^{-1}WX$'
+    - '$Z^\top = (W^\top W)^{-1}W^\top X + \lambda_z I$'
+    - '$Z^\top = X^\top W(W^\top W + \lambda_z I_K)^{-1}$'
+  answer: [0]
+  explanation: |
+    11b p. 14: each column $x_{:n}$ (user $n$) is a ridge regression of the ratings on the item features $W$: $z_n = (W^\top W + \lambda_z I_K)^{-1}W^\top x_{:n}$;
+    stacking the columns gives $Z^\top = (W^\top W + \lambda_z I_K)^{-1}W^\top X$ ($K\times N$, inverse of a $K\times K$ matrix). The $D\times D$ version
+    has mismatched shapes; adding $\lambda_z I$ outside the inverse is not ridge; the last option is $Z$ (an $N\times K$ matrix), not $Z^\top$.
+    Symmetrically $W^\top = (Z^\top Z + \lambda_w I_K)^{-1}Z^\top X^\top$.
+  sources:
+    - {kind: lecture, pdf: lectures/11/lecture11b.pdf, page: 14, label: "11b p. 14"}
+  added: 2026-12-15
+
+- id: style-11b-als-sweep-cost
+  type: mcq
+  origin: exam_style
+  lecture: "11b"
+  themes: [matrix-factorization]
+  priority: core
+  front: |
+    *(ALS cost)* Fully observed $X \in \mathbb R^{D\times N}$, $K \ll D, N$. What dominates the cost of one ALS update $Z^\top = (W^\top W + \lambda_z I_K)^{-1}W^\top X$?
+  choices:
+    - 'Forming $W^\top X$: $\mathcal O(DNK)$.'
+    - 'Inverting the $K\times K$ matrix: $\mathcal O(K^3)$.'
+    - 'Inverting a $D\times D$ matrix: $\mathcal O(D^3)$.'
+    - '$\mathcal O(K)$, as for one SGD step.'
+  answer: [0]
+  explanation: |
+    11b p. 14 ("What is the computational complexity?"): $W^\top W$ costs $\mathcal O(DK^2)$, its inverse $\mathcal O(K^3)$, but $W^\top X$ costs
+    $\mathcal O(DNK)$ — by far the largest when $K \ll D, N$ (reduce it by exploiting sparsity: only observed entries, and by parallelizing
+    over users / items). The $\mathcal O(K^3)$ inversion is the trap of Final 2019 Q25: it is cheap and independent of the data size. No
+    $D\times D$ matrix is ever inverted. $\mathcal O(K)$ is the cost of one SGD step on one rating.
+  sources:
+    - {kind: lecture, pdf: lectures/11/lecture11b.pdf, page: 14, label: "11b p. 14"}
+  added: 2026-12-15
+
+- id: style-11b-large-k
+  type: tf
+  origin: exam_style
+  lecture: "11b"
+  themes: [matrix-factorization, overfitting]
+  priority: core
+  front: |
+    *(MF)* Increasing the number of latent features $K$ always improves the RMSE on held-out ratings, since the factorization can only
+    fit the observed ratings better.
+  answer: false
+  explanation: |
+    11b p. 8: "large $K$ facilitates overfitting" — as for K-means and GMMs. A larger $K$ lowers the **training** error on $\Omega$ (with
+    $K = \min\{D, N\}$ the observed entries can be fit exactly, Final 2018 P15), but the predictions of the missing entries get worse. $K$
+    (and $\lambda_w, \lambda_z$) are chosen on validation ratings.
+  sources:
+    - {kind: lecture, pdf: lectures/11/lecture11b.pdf, page: 8, label: "11b p. 8"}
+  added: 2026-12-15

@@ -469,7 +469,7 @@ Questions already identified during sessions (non-exhaustive — the index in st
 - 10b p. 32: the message matters, not the log computation: K-means = max-likelihood of a GMM with Σₖ = I, equal weights, hard zₙₖ ∈ {0, 1} (slide drops a ½); each hidden assumption ↔ one limitation of slides 27–31.
 - 10b p. 34: GMM as a two-step generative story (Z ∼ Cat(π), then x | Z = k ∼ 𝒩(μₖ, Σₖ)); Σₖ = shape/size, Mahalanobis term reduces to ‖x − μₖ‖² for Σ = I; slide writes d/2 for D/2. Parameter count: (K − 1) + KD + K·D(D + 1)/2 full, **KD + 2K − 1** isotropic (2022 Q12; options with N are traps).
 
-**Week 11 (11a + 11b caught up ~2026-12-05/06, in another session):** no confusions recorded.
+**Week 11 (11a + 11b caught up ~2026-12-05/06, in another session):** no confusions recorded. *(Cards written 2026-12-15.)*
 
 **Week 12 (12a caught up 2026-12-11, 12b by 2026-12-15; slides he asked about):**
 - 12a p. 2: why words need a numerical representation; one-hot (huge, all words equidistant/orthogonal ⇒ no semantics) vs dense learned embedding in ℝᴷ (K ≪ |𝒱|; 2016 Q18).
@@ -628,6 +628,7 @@ Estimated sessions: **S1** = M0–M2, **S2** = M3, **S3** = M4, **S4** = M5, **S
 - [x] Week 6 (06a SVM, 06b k-NN) + 34 official questions — 2026-10-20
 - [x] Week 7 (07a kernels, 07b NN structure / representation power) + 19 official questions — 2026-10-30
 - [x] Weeks 8–10 (08a/08b NN training & CNNs, 09a/09b transformers & adversarial, 10a/10b fairness & K-means/GMM) + 68 official questions — 2026-11-28
+- [x] Weeks 11–12 (11a EM, 11b matrix factorization, 12a text representation, 12b LLMs) + 43 official questions — 2026-12-15
 
 ### M8 — Later / optional
 - [ ] Mock exam mode · [ ] exam-date mode · [ ] FSRS parameter optimization from the review log (`fsrs[optimizer]`, run on the Mac, store parameters in settings) once ≥ ~1000 reviews · [ ] open-question cards (self-graded, French answers allowed) if the student asks.
@@ -700,3 +701,17 @@ Estimated sessions: **S1** = M0–M2, **S2** = M3, **S3** = M4, **S4** = M5, **S
   adversarial, fairness, clustering, gmm. Figures: 2018 P7 (shared by P7–P9), 2023 Q8, 2021 Q22. Checks: `content check` 454 cards / 454 items,
   `check-math` 0 errors (2333 texts), 127 pytest + vitest green, Sheet `?check=1` at 375 px clean for the six lectures after putting 2021 Q10's
   nested MLP formula on two lines (`aligned`).
+- 2026-12-15 — **Weeks 11–12 content (11a EM, 11b matrix factorization, 12a text representation, 12b LLMs), local session.** No open report
+  on the VPS. Own cards: 11a 12 (tf 2 T / 2 F), 11b 8 (1 T / 2 F), 12a 11 (2 T / 3 F), 12b 18 (2 T / 3 F) = 49, each file headed by the
+  "officials already cover" list. Student requests covered: 12a p. 6–13 (seen only at surface level) → skip-gram + negative sampling (what it
+  is, fake pairs are random, inner product = MF) and FastText (shapes, score by hand, supervised) cards; 12b PPO block for Final 2025 Q48
+  (ratio = importance weight, KL = soft trust region, β too small / too large, importance weight by hand, TRPO vs PPO) made `core` although
+  p. 36–38 are "optional material"; 12b p. 4 one-hot lookup. **43 official questions** added (11a 13, 11b 12, 12a 14, 12b 4); answers read
+  from the ticked boxes (2019+) or solution text (2016–2018). Index: matrix-factorization → 11b, text-representation → 12a, llm → 12b;
+  **new area `pca`** for the 11 PCA/SVD questions (2025 Q41, 2022 Q11, 2021 Q23/Q29, 2020 Q21/Q22/Q32, 2019 Q21, 2018 P6/P12, 2016 Q19)
+  — the 2026 slides have no PCA/SVD part, so they stay pending; 2023 Q32 (teacher forcing) re-filed under llm; 2016 Q15 not `multi`.
+  BERT / masked-LM (2025 Q30, 2024 Q28/Q35) and contrastive (2024 Q21) wait for 13a. Notes in cards: 2025 Q22 (3-D parallelism) has no
+  slide in 2026 (kept, asked with the same deck in 2025), 2018 P15 SVD option, 2021 Q19 RNN option, 2024 Q26 = `detail`. New themes em,
+  matrix-factorization, text-representation, llm, post-training. Checks: `content check` 546 cards / 546 items, `check-math` 0 errors
+  (2762 texts), 127 pytest green, Sheet `?check=1` at 375 px clean for 11a/11b/12a/12b after putting the 2024 Q12–14 choices in display math
+  (products on two lines with `aligned`) and splitting the PPO objective of style-12b-ppo-ratio.

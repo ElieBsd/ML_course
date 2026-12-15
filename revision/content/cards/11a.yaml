@@ -1,0 +1,277 @@
+# Lecture 11a — Gaussian Mixture Models and the EM algorithm ("11a p. N" = PDF page N, no printed numbers; Jaggi, no annotated deck
+# as of 2026-12-15).
+# Written 2026-12-15 (weeks 11–12 content session), exam-format tf/mcq only (SPEC §8.2).
+# Officials in exams/11a.yaml already cover: EM monotone / non-decreasing likelihood (2025 Q20, 2024 Q31, 2021 Q31), local optima and
+# dependence on init (2025 Q42, 2023 Q24), soft vs hard EM with overlapping clusters + semi-supervised EM (2025 Q20), normalized
+# posterior (2023 Q25), which quantity is the posterior (2016 Q15), EM by hand on a mixture of exponentials — complete likelihood,
+# Q function, responsibility, M-step rate (2024 Q12–15), K = 1 converges in one step (2022 Q30), σ → 0 with one Gaussian per point
+# (2022 Q13). GMM model and parameter counts are 10b cards.
+# Own cards below: K-means ⊂ hard EM, hard E-step, responsibilities and M-step by hand, iteration cost, choosing K (unbounded
+# likelihood, CV), ELBO decomposition, E-step / M-step as coordinate ascent, why the sum inside the log is the difficulty, anomaly
+# detection. Old Faithful animation, initialization details beyond "K-means(++) to initialize": no card.
+# §8.4 "Week 11": no confusions recorded.
+
+- id: style-11a-kmeans-hard-em
+  type: mcq
+  origin: exam_style
+  lecture: "11a"
+  themes: [em, clustering, gmm]
+  priority: core
+  front: |
+    *(Hard EM)* K-means is the special case of hard EM for a GMM in which…
+  choices:
+    - '…only the means are optimized, with fixed $\pi_k = 1/K$ and fixed identical spherical covariances $\Sigma_k = \sigma^2 I$.'
+    - '…the means and covariances are optimized, with fixed $\pi_k = 1/K$.'
+    - '…all parameters are optimized, but with soft assignments $q_k(x_n)$ instead of hard ones.'
+    - '…only the mixing weights $\pi_k$ are optimized, with the means fixed at K-means++ positions.'
+  answer: [0]
+  explanation: |
+    11a p. 10: with $\pi_k = 1/K$ and $\Sigma_k = \sigma^2 I$ the hard E-step $\arg\max_k \pi_k\mathcal N(x_n \mid \mu_k, \sigma^2 I)$ becomes
+    $\arg\min_k \|x_n - \mu_k\|^2$ (nearest centre) and the M-step sets $\mu_k$ = mean of its points. Letting $\Sigma_k$ (and $\pi_k$) free is
+    general **hard EM**, which handles clusters of different shapes and sizes (p. 11) — that is the point of going beyond K-means. Soft
+    assignments define **soft** EM, not K-means. K-means++ is only an initialization.
+  sources:
+    - {kind: lecture, pdf: lectures/11/lecture11a.pdf, page: 10, label: "11a p. 10"}
+  added: 2026-12-15
+
+- id: style-11a-hard-estep-marginal
+  type: tf
+  origin: exam_style
+  lecture: "11a"
+  themes: [em, gmm]
+  priority: core
+  front: |
+    *(Hard EM)* To compute the hard-EM assignment $z_n = \arg\max_k p(z_n = k \mid x_n, \theta)$ one must first evaluate the marginal
+    density $p(x_n) = \sum_j \pi_j\mathcal N(x_n \mid \mu_j, \Sigma_j)$.
+  answer: false
+  explanation: |
+    11a p. 9: $p(z = k \mid x_n) = \pi_k\mathcal N(x_n \mid \mu_k, \Sigma_k) / p(x_n)$ and the denominator does not depend on $k$, so
+    $\arg\max_k p(z = k \mid x_n) = \arg\max_k \pi_k\mathcal N(x_n \mid \mu_k, \Sigma_k)$. The normalization is needed for **soft** EM (the
+    responsibilities must sum to 1, p. 12), not for the argmax.
+  trap: "argmax ignores the normalization; soft responsibilities do not."
+  sources:
+    - {kind: lecture, pdf: lectures/11/lecture11a.pdf, page: 9, label: "11a p. 9"}
+  added: 2026-12-15
+
+- id: style-11a-responsibility-compute
+  type: mcq
+  origin: exam_style
+  lecture: "11a"
+  themes: [em, gmm]
+  priority: core
+  front: |
+    *(E-step, by hand)* A 2-component GMM has $\pi_1 = 0.25$, $\pi_2 = 0.75$. For a point $x$: $\mathcal N(x \mid \mu_1, \Sigma_1) = 0.4$ and
+    $\mathcal N(x \mid \mu_2, \Sigma_2) = 0.1$. What is the responsibility $q_1(x) = p(z = 1 \mid x)$?
+  choices:
+    - '$0.1/0.175 \approx 0.57$'
+    - '$0.4/0.5 = 0.8$'
+    - '$0.25$'
+    - '$0.25 \cdot 0.4 = 0.1$'
+  answer: [0]
+  explanation: |
+    11a p. 12: $q_1(x) = \pi_1\mathcal N_1 / (\pi_1\mathcal N_1 + \pi_2\mathcal N_2) = 0.1 / (0.1 + 0.075) \approx 0.57$. $0.8$ forgets the
+    priors $\pi_k$ (only valid for equal weights); $0.25$ is the prior alone (ignores where $x$ lies); $0.1$ is the joint $p(x, z = 1)$, not
+    normalized (compare Final 2023 Q25).
+  trap: "Posterior = prior × likelihood, then normalize."
+  sources:
+    - {kind: lecture, pdf: lectures/11/lecture11a.pdf, page: 12, label: "11a p. 12"}
+  added: 2026-12-15
+
+- id: style-11a-mstep-mean
+  type: mcq
+  origin: exam_style
+  lecture: "11a"
+  themes: [em, gmm]
+  priority: core
+  front: |
+    *(M-step, by hand)* 1-D data $x = (0, 2, 4)$ with responsibilities for component 1 equal to $q_1 = (1, 0.5, 0)$. What is the soft-EM
+    update $\mu_1$?
+  choices:
+    - '$\mu_1 = 1/1.5 \approx 0.67$'
+    - '$\mu_1 = 1/3 \approx 0.33$'
+    - '$\mu_1 = 2$'
+    - '$\mu_1 = 1$'
+  answer: [0]
+  explanation: |
+    11a p. 15: $\mu_k = \sum_n q_k(x_n)x_n / \sum_n q_k(x_n) = (0 + 1 + 0)/(1 + 0.5 + 0) \approx 0.67$ — a **weighted** mean normalized by the
+    effective number of points of the component. Dividing by $N = 3$ gives $0.33$ (wrong normalization; $\sum_n q_k / N$ is $\pi_k$, not the
+    mean's denominator); $2$ is the unweighted mean of all points; $1$ is the hard-EM mean of $\{0, 2\}$ after thresholding $q_1 \ge 0.5$.
+  sources:
+    - {kind: lecture, pdf: lectures/11/lecture11a.pdf, page: 15, label: "11a p. 15"}
+  added: 2026-12-15
+
+- id: style-11a-mstep-pi
+  type: mcq
+  origin: exam_style
+  lecture: "11a"
+  themes: [em, gmm]
+  priority: core
+  front: |
+    *(M-step, by hand)* $N = 4$ points have responsibilities for component 1 equal to $q_1 = (0.9, 0.8, 0.4, 0.1)$. What is the soft-EM
+    update of the mixing weight $\pi_1$?
+  choices:
+    - '$0.55$'
+    - '$0.5$'
+    - '$2.2$'
+    - '$0.9$'
+  answer: [0]
+  explanation: |
+    11a p. 15: $\pi_k = \frac1N\sum_n q_k(x_n) = 2.2/4 = 0.55$ (the average responsibility = expected fraction of points in $k$). $0.5$ is the
+    hard-EM fraction (2 of 4 points with $q_1 > 0.5$); $2.2$ forgets the $1/N$ (weights must sum to 1 over $k$); $0.9$ is the largest
+    responsibility, meaningless as a weight.
+  sources:
+    - {kind: lecture, pdf: lectures/11/lecture11a.pdf, page: 15, label: "11a p. 15"}
+  added: 2026-12-15
+
+- id: style-11a-em-vs-kmeans
+  type: mcq
+  origin: exam_style
+  lecture: "11a"
+  themes: [em, clustering]
+  priority: core
+  front: |
+    *(EM vs K-means)* $N$ points in $\mathbb R^D$, $K$ components with full covariances. Which statement is correct?
+  choices:
+    - 'One EM iteration costs $\mathcal O(NKD^3)$ vs $\mathcal O(NKD)$ for K-means, EM usually needs more iterations, and K-means is often used to initialize EM.'
+    - 'One EM iteration costs $\mathcal O(NKD)$ like K-means, because the responsibilities replace the distance computations.'
+    - 'EM needs fewer iterations than K-means because soft assignments converge faster, so it is overall cheaper.'
+    - 'EM cannot be initialized with K-means because K-means gives hard assignments.'
+  answer: [0]
+  explanation: |
+    11a p. 18: each EM iteration needs every $\mathcal N(x_n \mid \mu_k, \Sigma_k)$, i.e. the inverse and determinant of each full $\Sigma_k$
+    ⇒ $\mathcal O(NKD^3)$ (slide's count), vs $\mathcal O(NKD)$ distances for K-means; EM typically needs **more** iterations; K-means
+    centres (and the empirical covariance/fraction of each cluster) are a standard initialization. EM pays this price for flexibility:
+    anisotropic clusters, unequal variances and sizes (p. 19–21).
+  sources:
+    - {kind: lecture, pdf: lectures/11/lecture11a.pdf, page: 18, label: "11a p. 18"}
+  added: 2026-12-15
+
+- id: style-11a-choose-k
+  type: mcq
+  origin: exam_style
+  lecture: "11a"
+  themes: [em, gmm, model-selection]
+  priority: core
+  front: |
+    *(GMM)* How should the number of components $K$ of a GMM be chosen?
+  choices:
+    - 'By cross-validation: maximize the log-likelihood on held-out data.'
+    - 'By maximizing the training log-likelihood over $K$.'
+    - 'By minimizing the K-means objective (WCSS) on a validation set, as the two models are equivalent.'
+    - 'Take $K = N$: one Gaussian per point gives the best density estimate.'
+  answer: [0]
+  explanation: |
+    11a p. 33–34: with $K = N$, $\mu_n = x_n$ and $\Sigma_n \to 0$ the training log-likelihood $\to \infty$ (unbounded objective, extreme
+    overfitting), so training likelihood always prefers larger $K$ and $K = N$ is a terrible density estimate (bad test log-likelihood).
+    The held-out log-likelihood is a proper score ⇒ cross-validation works — which is **not possible for K-means**: its cost has no
+    probabilistic meaning and keeps decreasing with $K$ (elbow heuristic only).
+  trap: "Training GMM likelihood is unbounded — select K on held-out likelihood."
+  sources:
+    - {kind: lecture, pdf: lectures/11/lecture11a.pdf, page: 34, label: "11a p. 34"}
+    - {kind: lecture, pdf: lectures/11/lecture11a.pdf, page: 33, label: "11a p. 33"}
+  added: 2026-12-15
+
+- id: style-11a-sum-inside-log
+  type: tf
+  origin: exam_style
+  lecture: "11a"
+  themes: [em, gmm, mle]
+  priority: core
+  front: |
+    *(GMM MLE)* The GMM log-likelihood $\sum_n \log\sum_k \pi_k\mathcal N(x_n \mid \mu_k, \Sigma_k)$ is hard to maximize because of the sum
+    over components inside the log; if the assignments $z_n$ were observed, the MLE would have a closed form (fraction, mean and
+    covariance of each class).
+  answer: true
+  explanation: |
+    11a p. 5–8: the latent $z_n$ is summed out *inside* the log, which couples all components (non-convex, no closed form). With the complete
+    data $\{(x_n, z_n)\}$ the log-likelihood $\sum_n\log(\pi_{z_n}\mathcal N(x_n \mid \mu_{z_n}, \Sigma_{z_n}))$ separates by class:
+    $\hat\pi_k$ = fraction, $\hat\mu_k$ = mean, $\hat\Sigma_k$ = covariance of class $k$. EM exploits exactly this: it replaces the unknown
+    indicators by their posterior expectations.
+  sources:
+    - {kind: lecture, pdf: lectures/11/lecture11a.pdf, page: 8, label: "11a p. 8"}
+    - {kind: lecture, pdf: lectures/11/lecture11a.pdf, page: 6, label: "11a p. 6"}
+  added: 2026-12-15
+
+- id: style-11a-elbo
+  type: mcq
+  origin: exam_style
+  lecture: "11a"
+  themes: [em, probability]
+  priority: core
+  front: |
+    *(General EM)* For any distribution $q(Z)$, $\log p(X \mid \theta) = \mathcal L(q, \theta) + \mathrm{KL}\big(q \,\|\, p(Z \mid X, \theta)\big)$ with
+    $\mathcal L(q, \theta) = \sum_Z q(Z)\log\frac{p(X, Z \mid \theta)}{q(Z)}$. Which statement is correct?
+  choices:
+    - '$\mathcal L(q, \theta) \le \log p(X \mid \theta)$ for every $q$, with equality iff $q(Z) = p(Z \mid X, \theta)$.'
+    - '$\mathcal L(q, \theta) \ge \log p(X \mid \theta)$ for every $q$, because the KL divergence can be negative.'
+    - '$\mathcal L(q, \theta) = \log p(X \mid \theta)$ iff $q$ is the uniform distribution over $Z$.'
+    - 'The decomposition only holds when $q$ is the prior $p(Z \mid \theta)$.'
+  answer: [0]
+  explanation: |
+    11a p. 25–26: KL $\ge 0$ with equality iff the two distributions coincide ⇒ $\mathcal L(q, \theta)$ is a **lower bound** (ELBO) on the
+    log-likelihood, tight exactly when $q$ is the **posterior** $p(Z \mid X, \theta)$ — the choice made by the E-step. The identity holds for
+    **any** $q$ (that is the point of introducing an arbitrary $q$); the prior and the uniform distribution are just particular $q$'s that
+    generally leave a gap.
+  sources:
+    - {kind: lecture, pdf: lectures/11/lecture11a.pdf, page: 26, label: "11a p. 26"}
+  added: 2026-12-15
+
+- id: style-11a-estep-tight
+  type: tf
+  origin: exam_style
+  lecture: "11a"
+  themes: [em]
+  priority: core
+  front: |
+    *(General EM)* EM is coordinate ascent on $\mathcal L(q, \theta)$: the E-step maximizes over $q$ and returns $q = p(Z \mid X, \theta^{(t)})$,
+    which makes the bound tight at the current parameters, $\mathcal L(q^{(t+1)}, \theta^{(t)}) = \log p(X \mid \theta^{(t)})$.
+  answer: true
+  explanation: |
+    11a p. 27–28: $\mathcal L(q, \theta^{(t)}) = \log p(X \mid \theta^{(t)}) - \mathrm{KL}(q \,\|\, p(Z \mid X, \theta^{(t)}))$; the first term does not
+    depend on $q$, so the maximum is at KL $= 0$, i.e. $q$ = posterior, and then the bound equals the log-likelihood. The M-step then
+    maximizes over $\theta$ with $q$ fixed (p. 29); together they give monotonicity (p. 32).
+  sources:
+    - {kind: lecture, pdf: lectures/11/lecture11a.pdf, page: 28, label: "11a p. 28"}
+  added: 2026-12-15
+
+- id: style-11a-mstep-objective
+  type: mcq
+  origin: exam_style
+  lecture: "11a"
+  themes: [em]
+  priority: core
+  front: |
+    *(General EM)* What does the M-step maximize over $\theta$?
+  choices:
+    - 'The expected complete log-likelihood $\mathbb E_{Z\sim q^{(t+1)}}[\log p(X, Z \mid \theta)]$, with $q^{(t+1)} = p(Z \mid X, \theta^{(t)})$.'
+    - 'The incomplete log-likelihood $\log p(X \mid \theta)$ directly, in closed form.'
+    - 'The KL divergence $\mathrm{KL}(q \,\|\, p(Z \mid X, \theta))$.'
+    - 'The complete log-likelihood $\log p(X, Z \mid \theta)$ evaluated at the true labels $Z$.'
+  answer: [0]
+  explanation: |
+    11a p. 29, p. 31: $\mathcal L(q, \theta) = \mathbb E_{Z\sim q}[\log p(X, Z \mid \theta)] + H(q)$ and the entropy $H(q)$ does not depend on
+    $\theta$ ⇒ M-step = maximize the **expected complete** log-likelihood $Q(\theta; \theta^{(t)})$. Maximizing $\log p(X \mid \theta)$ directly is
+    the hard problem EM avoids; the KL is what the E-step drives to 0 (and it should be minimized, not maximized); the true labels are
+    unknown — their posterior expectation replaces them.
+  sources:
+    - {kind: lecture, pdf: lectures/11/lecture11a.pdf, page: 29, label: "11a p. 29"}
+  added: 2026-12-15
+
+- id: style-11a-anomaly-responsibility
+  type: tf
+  origin: exam_style
+  lecture: "11a"
+  themes: [gmm]
+  priority: core
+  front: |
+    *(Anomaly detection with a GMM)* A new point $x$ should be flagged as an anomaly when its largest responsibility $\max_k q_k(x)$ is
+    small.
+  answer: false
+  explanation: |
+    11a p. 22: the rule is on the **density**, $p(x) = \sum_k \pi_k\mathcal N(x \mid \mu_k, \Sigma_k) \le \tau$ ⇒ anomaly. Responsibilities are
+    normalized: a point very far from all the data still gets $q_k(x) \approx 1$ for the nearest (or widest) component, while a point
+    between two overlapping clusters has a small max responsibility yet is perfectly normal.
+  trap: "Anomaly = low p(x), not uncertain cluster membership."
+  sources:
+    - {kind: lecture, pdf: lectures/11/lecture11a.pdf, page: 22, label: "11a p. 22"}
+  added: 2026-12-15

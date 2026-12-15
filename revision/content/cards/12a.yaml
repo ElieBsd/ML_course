@@ -1,0 +1,246 @@
+# Lecture 12a — Text Representation Learning ("12a p. N" = PDF page N, no printed numbers; Jaggi, no annotated deck as of 2026-12-15;
+# formulas are images, checked on the rendered pages 2026-12-15).
+# Written 2026-12-15 (weeks 11–12 content session), exam-format tf/mcq only (SPEC §8.2).
+# Officials in exams/12a.yaml already cover: GloVe = MF of the LOG counts (2019 Q26), recommender MF algorithms apply / no streaming /
+# FastText supervised and linear with fixed vectors (2017 P21), GloVe vs word2vec SGD cost and memory (2019 Q27, 2020 Q16), GloVe not
+# by SVD / skip-gram binary classifier / FastText supervised (2018 P16), skip-gram direction / FastText ignores order / unsupervised
+# word vectors (2022 Q23), antonyms share contexts (2022 Q35), bag-of-words cannot tell word orders, CNN/RNN can (2021 Q19, 2024 Q29),
+# FastText non-convex (2023 Q29), FastText = one hidden linear layer (2021 Q32, 2020 Q31), FastText gradients orthogonal iff no shared
+# word (2025 Q23), LM multi-class or binary (2020 Q16), bag-of-words is higher-dimensional than GloVe (2016 Q18).
+# Own cards below: one-hot vectors, co-occurrence matrix roles (word vs context word), Ω = non-zeros, GloVe weight by hand, rows of Z,
+# skip-gram + negative sampling (what it is, what a fake pair is, inner-product = MF), FastText shapes and a score by hand, supervised
+# vs unsupervised. Word-analogy pictures, sentence-representation list (p. 11), pointers: no card.
+# §8.4 "Week 12": p. 2 one-hot vs dense; p. 3 word vs context word (rows vs columns, N = D or #documents); p. 4–5 log counts, Ω,
+# GloVe weight on raw counts, only GloVe stores the matrix; p. 6–13 seen only at surface level → skip-gram and FastText cards added.
+
+- id: style-12a-one-hot
+  type: tf
+  origin: exam_style
+  lecture: "12a"
+  themes: [text-representation]
+  priority: core
+  front: |
+    *(Word representations)* With one-hot word vectors in $\mathbb R^{|\mathcal V|}$, "king" is closer (in Euclidean distance) to "queen" than to
+    "cloud".
+  answer: false
+  explanation: |
+    Two different one-hot vectors are orthogonal and all at distance $\sqrt 2$: one-hot encoding carries **no** semantics, and its dimension is
+    the vocabulary size. That is the motivation of 12a p. 2: learn a dense embedding $w_i \in \mathbb R^K$, $K \ll |\mathcal V|$, in which similar
+    words are close (castle/king/queen vs cloud/sky).
+  trap: "One-hot: all words equidistant."
+  notes: "The one-hot remark is from the 2025 annotated deck (same slide); the 2026 slide states the goal (embedding capturing semantics)."
+  sources:
+    - {kind: lecture, pdf: lectures/12/lecture12a_text.pdf, page: 2, label: "12a p. 2"}
+  added: 2026-12-15
+
+- id: style-12a-cooc-matrix
+  type: mcq
+  origin: exam_style
+  lecture: "12a"
+  themes: [text-representation]
+  priority: core
+  front: |
+    *(Co-occurrence matrix)* A vocabulary of $D$ words; $n_{dn}$ = number of contexts in which word $w_d$ occurs together with word $w_n$
+    (context = a window around $w_d$). Which statement is correct?
+  choices:
+    - 'It is a very sparse $D \times N$ matrix with $N = D$: rows = words, columns = context words; it is built from unlabelled text.'
+    - 'It is a dense $N \times D$ data matrix: rows = sentences (samples), columns = words (features).'
+    - 'It needs labelled sentences, since $n_{dn}$ counts the sentences of each class containing $w_d$.'
+    - 'Its rows are one-hot vectors, one per occurrence of a word in the corpus.'
+  answer: [0]
+  explanation: |
+    12a p. 3: counts from a big **unlabelled** corpus, words $d = 1..D$ vs context words $n = 1..N$ (usually $N = D$; with "context =
+    document", columns would be documents) ⇒ a very sparse $D\times N$ matrix. Same structure as the movies × users matrix of 11b: each
+    word gets a row of $W$ (as a center word) and a row of $Z$ (as a context word). It is not a samples × features matrix and needs no
+    labels.
+  sources:
+    - {kind: lecture, pdf: lectures/12/lecture12a_text.pdf, page: 3, label: "12a p. 3"}
+  added: 2026-12-15
+
+- id: style-12a-omega-nonzeros
+  type: tf
+  origin: exam_style
+  lecture: "12a"
+  themes: [text-representation, matrix-factorization]
+  priority: core
+  front: |
+    *(GloVe)* In $\min_{W,Z}\frac12\sum_{(d,n)\in\Omega} f_{dn}\big[x_{dn} - (WZ^\top)_{dn}\big]^2$ with $x_{dn} = \log n_{dn}$, the set $\Omega$
+    contains all $D \times N$ word pairs, the zero counts included.
+  answer: false
+  explanation: |
+    12a p. 4: $\Omega \subseteq [D]\times[N]$ collects the indices of the **non-zeros** of the count matrix ($\log 0$ is undefined anyway, and
+    the matrix is very sparse). As in the recommender MF (11b), the loss only runs over the observed entries — no imputation of the
+    zeros. (The variant $\log(1 + n_{dn})$ is also mentioned on the slide.)
+  sources:
+    - {kind: lecture, pdf: lectures/12/lecture12a_text.pdf, page: 4, label: "12a p. 4"}
+  added: 2026-12-15
+
+- id: style-12a-glove-weight
+  type: mcq
+  origin: exam_style
+  lecture: "12a"
+  themes: [text-representation]
+  priority: core
+  front: |
+    *(GloVe weights, by hand)* $f_{dn} = \min\{1, (n_{dn}/n_{\max})^\alpha\}$ with $n_{\max} = 100$ and $\alpha = 0.5$. What is $f_{dn}$ for a
+    pair with $n_{dn} = 25$ co-occurrences?
+  choices:
+    - '$0.5$'
+    - '$0.25$'
+    - '$2$'
+    - '$1$'
+  answer: [0]
+  explanation: |
+    12a p. 5: $(25/100)^{0.5} = 0.5 < 1$. $0.25$ forgets the exponent $\alpha$; $2 = (100/25)^{0.5}$ inverts the ratio (and a weight is capped at
+    1); $1$ is the weight of pairs with $n_{dn} \ge n_{\max}$. The weight is computed on the **raw** counts (not the logs): it down-weights
+    rare, noisy pairs and stops frequent pairs from dominating; $f_{dn} = 1$ for all pairs "is ok" too.
+  sources:
+    - {kind: lecture, pdf: lectures/12/lecture12a_text.pdf, page: 5, label: "12a p. 5"}
+  added: 2026-12-15
+
+- id: style-12a-rows-of-z
+  type: mcq
+  origin: exam_style
+  lecture: "12a"
+  themes: [text-representation, matrix-factorization]
+  priority: core
+  front: |
+    *(Word vectors by MF)* In $X \approx WZ^\top$ with $X$ the $D\times N$ log co-occurrence matrix, $W \in \mathbb R^{D\times K}$,
+    $Z \in \mathbb R^{N\times K}$, what is row $n$ of $Z$?
+  choices:
+    - 'The $K$-dim representation of word $w_n$ in its role of context word.'
+    - 'The $K$-dim representation of the $n$-th document of the corpus.'
+    - 'The log co-occurrence counts of word $w_n$ with all $D$ words.'
+    - 'The weights of the $n$-th latent feature over the vocabulary.'
+  answer: [0]
+  explanation: |
+    12a p. 4: each pair $(w_d, w_n)$ is explained by the inner product $W_{d:}^\top Z_{n:}$; "each row of those matrices forms a representation
+    of a word ($W$) or a context word ($Z$)". With window contexts $N = D$, so every word has two vectors (often summed or $W$ alone is
+    used). Row $n$ of $X^\top$ would be the counts; a **column** of $Z$ is one latent feature over the vocabulary.
+  sources:
+    - {kind: lecture, pdf: lectures/12/lecture12a_text.pdf, page: 4, label: "12a p. 4"}
+  added: 2026-12-15
+
+- id: style-12a-skipgram-what
+  type: mcq
+  origin: exam_style
+  lecture: "12a"
+  themes: [text-representation, logistic-regression]
+  priority: core
+  front: |
+    *(word2vec)* Which description fits the skip-gram model with negative sampling?
+  choices:
+    - 'A binary classifier (logistic-regression objective) on the score $w_d^\top z_n$ that separates real pairs (center word, word in its window) from fake pairs (center word, randomly sampled word).'
+    - 'A softmax classifier over the vocabulary that predicts the center word from the average of its context words.'
+    - 'A weighted least-squares fit of $WZ^\top$ to the log co-occurrence counts.'
+    - 'A supervised classifier of sentences from the sum of their word vectors.'
+  answer: [0]
+  explanation: |
+    12a p. 8: skip-gram (original word2vec) uses **binary classification** to separate real word pairs from fake ones, with "the same inner
+    product score = matrix factorization"; real = the two words appear together in a window of size 5; fake = a randomly sampled word
+    (negative sampling). Predicting the center from the context is CBOW (Final 2022 Q23 trap); least squares on log counts is GloVe
+    (p. 4–5); the supervised sentence classifier is FastText (p. 9).
+  sources:
+    - {kind: lecture, pdf: lectures/12/lecture12a_text.pdf, page: 8, label: "12a p. 8"}
+  added: 2026-12-15
+
+- id: style-12a-negative-sampling
+  type: tf
+  origin: exam_style
+  lecture: "12a"
+  themes: [text-representation]
+  priority: core
+  front: |
+    *(Skip-gram, negative sampling)* A "fake" pair $(w_d, w_{n'})$ is built by searching the vocabulary for a word $w_{n'}$ that never
+    co-occurs with $w_d$ in the corpus.
+  answer: false
+  explanation: |
+    12a p. 8: fake = "any word $w_{n'}$ sampled randomly" — no check against the corpus; a sampled word may occasionally be a true context
+    word, which is harmless noise. That is what makes negative sampling cheap: each SGD step uses one real pair and a few random words,
+    without storing a co-occurrence matrix (contrast with GloVe, Final 2019 Q27).
+  sources:
+    - {kind: lecture, pdf: lectures/12/lecture12a_text.pdf, page: 8, label: "12a p. 8"}
+  added: 2026-12-15
+
+- id: style-12a-skipgram-mf
+  type: tf
+  origin: exam_style
+  lecture: "12a"
+  themes: [text-representation, matrix-factorization]
+  priority: core
+  front: |
+    *(Skip-gram vs GloVe)* Skip-gram and GloVe both score a word pair by the inner product $w_d^\top z_n$ of a word vector and a context-word
+    vector, so skip-gram can also be seen as a matrix factorization; they differ in the loss (logistic real-vs-fake vs weighted least
+    squares on log counts).
+  answer: true
+  explanation: |
+    12a p. 8: "same inner product score = matrix factorization". GloVe (p. 4–5): squared error between $w_d^\top z_n$ and $\log n_{dn}$ on the
+    non-zero counts; skip-gram: logistic loss pushing $\sigma(w_d^\top z_n)$ up for real pairs and down for random ones. Both are trained
+    without labels, and an SGD step costs $\mathcal O(K)$ in both.
+  sources:
+    - {kind: lecture, pdf: lectures/12/lecture12a_text.pdf, page: 8, label: "12a p. 8"}
+  added: 2026-12-15
+
+- id: style-12a-fasttext-shapes
+  type: mcq
+  origin: exam_style
+  lecture: "12a"
+  themes: [text-representation]
+  priority: core
+  front: |
+    *(FastText)* Objective $\sum_{s_n} f(y_n WZ^\top x_n)$ with $x_n \in \mathbb R^{|\mathcal V|}$ the bag-of-words of sentence $s_n$,
+    $W \in \mathbb R^{1\times K}$, $Z \in \mathbb R^{|\mathcal V|\times K}$. What is $Z^\top x_n$?
+  choices:
+    - 'A $K$-dim sentence representation: the sum of the word vectors (rows of $Z$) of the sentence''s words, counted with multiplicity.'
+    - 'The $|\mathcal V|$-dim bag-of-words vector, re-weighted by $Z$.'
+    - 'The scalar score of the sentence for the positive class.'
+    - 'The average of the one-hot vectors of the sentence''s words.'
+  answer: [0]
+  explanation: |
+    12a p. 9: $Z^\top x_n = \sum_{v} (x_n)_v\,Z_{v:}$ — a $K$-dim vector, the (count-weighted) sum of the word vectors = the sentence
+    embedding; then $W$ (a $1\times K$ linear classifier) turns it into the scalar score $WZ^\top x_n$, and $f$ is a linear-classifier loss
+    (logistic, hinge) with $y_n \in \{\pm 1\}$. Two linear layers ⇒ "one hidden layer" (Final 2020 Q31); bag-of-words ⇒ word order ignored.
+  sources:
+    - {kind: lecture, pdf: lectures/12/lecture12a_text.pdf, page: 9, label: "12a p. 9"}
+  added: 2026-12-15
+
+- id: style-12a-fasttext-score
+  type: mcq
+  origin: exam_style
+  lecture: "12a"
+  themes: [text-representation]
+  priority: core
+  front: |
+    *(FastText, by hand)* Vocabulary $\{a, b, c\}$, $K = 2$, word vectors (rows of $Z$): $z_a = (1, 0)$, $z_b = (0, 1)$, $z_c = (1, 1)$;
+    classifier $W = (1, -2)$. What is the score $WZ^\top x$ of the sentence "a c c"?
+  choices:
+    - '$-1$'
+    - '$0$'
+    - '$7$'
+    - '$3$'
+  answer: [0]
+  explanation: |
+    Bag of words $x = (1, 0, 2)$ (counts of $a, b, c$) ⇒ $Z^\top x = z_a + 2z_c = (3, 2)$ ⇒ $WZ^\top x = 3 - 4 = -1$ (12a p. 9). $0$ uses word
+    presence instead of counts ($z_a + z_c = (2, 1)$, score $0$); $7$ flips the sign of the second weight; $3$ stops at the first coordinate.
+    With $y = +1$ the hinge loss $\max\{0, 1 - y\,s\} = 2$: the sentence is misclassified. "c c a" would get exactly the same score.
+  sources:
+    - {kind: lecture, pdf: lectures/12/lecture12a_text.pdf, page: 9, label: "12a p. 9"}
+  added: 2026-12-15
+
+- id: style-12a-supervision
+  type: tf
+  origin: exam_style
+  lecture: "12a"
+  themes: [text-representation]
+  priority: core
+  front: |
+    *(Supervision)* GloVe and skip-gram learn word vectors from unlabelled text only, whereas FastText (as in the course) needs labelled
+    sentences $(s_n, y_n)$.
+  answer: true
+  explanation: |
+    12a p. 3 (co-occurrences of an unlabelled corpus), p. 8 (skip-gram: real vs fake pairs are generated from the text itself —
+    self-supervision), p. 9 (FastText: "supervised data $(s_n, y_n)$ are given", the word vectors become specific to the classification
+    task). Language models (p. 12) are self-supervised too: the next word is the label.
+  sources:
+    - {kind: lecture, pdf: lectures/12/lecture12a_text.pdf, page: 9, label: "12a p. 9"}
+  added: 2026-12-15

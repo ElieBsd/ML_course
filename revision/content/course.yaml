@@ -160,6 +160,34 @@ lectures:
     pdf: lectures/10/lecture10b.pdf
     annotated_pdf: null    # Flammarion: no annotated deck
     sheet: docs/lectures/10-fairness-unsupervised-kmeans-gmm.md
+  - id: "11a"
+    week: 11
+    title: "Gaussian Mixture Models and the EM Algorithm"
+    date: 2026-11-24
+    pdf: lectures/11/lecture11a.pdf
+    annotated_pdf: null    # Jaggi: none published (as of 2026-12-15); 2025 annotated deck in git history = proxy
+    sheet: docs/lectures/11-em-matrix-factorization.md
+  - id: "11b"
+    week: 11
+    title: "Matrix Factorizations (Recommender Systems)"
+    date: 2026-11-25
+    pdf: lectures/11/lecture11b.pdf
+    annotated_pdf: null    # Jaggi: none published (as of 2026-12-15)
+    sheet: docs/lectures/11-em-matrix-factorization.md
+  - id: "12a"
+    week: 12
+    title: "Text Representation Learning"
+    date: 2026-12-01
+    pdf: lectures/12/lecture12a_text.pdf
+    annotated_pdf: null    # Jaggi: none published (as of 2026-12-15)
+    sheet: docs/lectures/12-text-llms.md
+  - id: "12b"
+    week: 12
+    title: "Large Language Models"
+    date: 2026-12-02
+    pdf: lectures/12/lecture12b_llms.pdf
+    annotated_pdf: null    # Jaggi: none published (as of 2026-12-15)
+    sheet: docs/lectures/12-text-llms.md
 
 # Controlled theme vocabulary (SPEC §8.5). Extend when new lectures need it.
 themes:
@@ -199,3 +227,8 @@ themes:
   - {id: fairness, label: "Fairness"}
   - {id: clustering, label: "Clustering & K-means"}
   - {id: gmm, label: "Gaussian mixture models"}
+  - {id: em, label: "Expectation-Maximization"}
+  - {id: matrix-factorization, label: "Matrix factorization & recommenders"}
+  - {id: text-representation, label: "Text representation (word & sentence vectors)"}
+  - {id: llm, label: "Language models & LLMs"}
+  - {id: post-training, label: "LLM post-training (SFT, RLHF, PPO)"}

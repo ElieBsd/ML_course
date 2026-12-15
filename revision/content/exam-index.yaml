@@ -33,11 +33,12 @@ areas:
   transformers: 09a (BERT / masked-LM questions need the LLM lectures, weeks 12–13)
   adversarial: 09b
   fairness: 10a
-  kmeans: 10b (K-means as matrix factorization is on 10b p. 21; PCA questions wait for 11b)
+  kmeans: 10b (K-means as matrix factorization is on 10b p. 21)
   gmm-em: 10b (GMM model, parameter count) + 11a (EM — responsibilities, monotonicity, convergence)
-  matrix-factorization: week 12 (incl. PCA / SVD)
-  text-representation: week 13
-  llm: weeks 13–14
+  matrix-factorization: 11b (recommender MF, SGD, ALS)
+  pca: PCA / SVD — NOT in the 2026 slides (11b has no PCA/SVD part; checked 2026-12-15) → stays pending unless a lecture covers it
+  text-representation: 12a (co-occurrence MF, GloVe, skip-gram, FastText)
+  llm: 12b (next-token prediction, tokenizers, scaling, post-training); BERT / masked-LM questions need 13a (`transformers` + 13a)
   self-supervised: week 14
   generative: week 14 (GANs, diffusion)
   bayes-nets: not in the 2026 syllabus
@@ -202,28 +203,32 @@ questions:
   type: mcq
   topic: EM statements (which is false)
   areas: [gmm-em]
-  status: pending
+  lectures: [11a]
+  status: added
   page: 10
 - exam: final-2025
   q: '21'
   type: mcq
   topic: matrix factorization for recommenders
   areas: [matrix-factorization]
-  status: pending
+  lectures: [11b]
+  status: added
   page: 11
 - exam: final-2025
   q: '22'
   type: mcq
   topic: 3-D parallelism (TP/PP/DP)
   areas: [llm]
-  status: pending
+  lectures: [12b]
+  status: added
   page: 11
 - exam: final-2025
   q: '23'
   type: mcq
   topic: FastText with K = 1
   areas: [text-representation]
-  status: pending
+  lectures: [12a]
+  status: added
   page: 12
 - exam: final-2025
   q: '24'
@@ -347,7 +352,8 @@ questions:
   type: tf
   topic: in-context learning updates parameters?
   areas: [llm]
-  status: pending
+  lectures: [12b]
+  status: added
   page: 17
 - exam: final-2025
   q: '40'
@@ -361,7 +367,7 @@ questions:
   q: '41'
   type: tf
   topic: PCA and k-means as matrix factorization
-  areas: [kmeans, matrix-factorization]
+  areas: [kmeans, pca]
   status: pending
   page: 17
 - exam: final-2025
@@ -369,7 +375,8 @@ questions:
   type: tf
   topic: EM cluster centers independent of init?
   areas: [gmm-em]
-  status: pending
+  lectures: [11a]
+  status: added
   page: 17
 - exam: final-2025
   q: '43'
@@ -527,35 +534,40 @@ questions:
   type: mcq
   topic: complete-data likelihood (exponential mixture)
   areas: [gmm-em]
-  status: pending
+  lectures: [11a]
+  status: added
   page: 7
 - exam: final-2024
   q: '13'
   type: mcq
   topic: EM iteration (exponential mixture)
   areas: [gmm-em]
-  status: pending
+  lectures: [11a]
+  status: added
   page: 7
 - exam: final-2024
   q: '14'
   type: mcq
   topic: E-step responsibility
   areas: [gmm-em]
-  status: pending
+  lectures: [11a]
+  status: added
   page: 8
 - exam: final-2024
   q: '15'
   type: mcq
   topic: M-step update
   areas: [gmm-em]
-  status: pending
+  lectures: [11a]
+  status: added
   page: 8
 - exam: final-2024
   q: '16'
   type: mcq
   topic: matrix factorization for recommenders
   areas: [matrix-factorization]
-  status: pending
+  lectures: [11b]
+  status: added
   page: 9
 - exam: final-2024
   q: '17'
@@ -633,7 +645,8 @@ questions:
   type: tf
   topic: decoder-only transformer and context window
   areas: [llm]
-  status: pending
+  lectures: [12b]
+  status: added
   page: 14
 - exam: final-2024
   q: '27'
@@ -655,7 +668,8 @@ questions:
   type: tf
   topic: FastText sentence representations
   areas: [text-representation]
-  status: pending
+  lectures: [12a]
+  status: added
   page: 14
 - exam: final-2024
   q: '30'
@@ -670,7 +684,8 @@ questions:
   type: tf
   topic: EM log-likelihood monotone
   areas: [gmm-em]
-  status: pending
+  lectures: [11a]
+  status: added
   page: 15
 - exam: final-2024
   q: '32'
@@ -976,14 +991,16 @@ questions:
   type: tf
   topic: EM converges to the global optimum?
   areas: [gmm-em]
-  status: pending
+  lectures: [11a]
+  status: added
   page: 10
 - exam: final-2023
   q: '25'
   type: tf
   topic: GMM posterior of the assignment
   areas: [gmm-em]
-  status: pending
+  lectures: [11a]
+  status: added
   page: 10
 - exam: final-2023
   q: '26'
@@ -1015,7 +1032,8 @@ questions:
   type: tf
   topic: FastText objective
   areas: [text-representation]
-  status: pending
+  lectures: [12a]
+  status: added
   page: 11
 - exam: final-2023
   q: '30'
@@ -1037,8 +1055,9 @@ questions:
   q: '32'
   type: tf
   topic: teacher forcing in GPT training
-  areas: [self-supervised, llm]
-  status: pending
+  areas: [llm]
+  lectures: [12b]
+  status: added
   page: 12
 - exam: final-2023
   q: '33'
@@ -1193,7 +1212,7 @@ questions:
   q: '11'
   type: mcq
   topic: transformations that change PCA
-  areas: [matrix-factorization]
+  areas: [pca]
   status: pending
   page: 6
 - exam: final-2022
@@ -1209,7 +1228,8 @@ questions:
   type: mcq
   topic: simplified GMM with two Gaussians
   areas: [gmm-em]
-  status: pending
+  lectures: [11a]
+  status: added
   page: 7
 - exam: final-2022
   q: '14'
@@ -1280,14 +1300,16 @@ questions:
   type: mcq
   topic: movie recommendation objective
   areas: [matrix-factorization]
-  status: pending
+  lectures: [11b]
+  status: added
   page: 11
 - exam: final-2022
   q: '23'
   type: mcq
   topic: word2vec statements
   areas: [text-representation]
-  status: pending
+  lectures: [12a]
+  status: added
   page: 11
 - exam: final-2022
   q: '24'
@@ -1341,7 +1363,8 @@ questions:
   type: tf
   topic: GMM with K = 1 converges in one EM step
   areas: [gmm-em]
-  status: pending
+  lectures: [11a]
+  status: added
   page: 13
 - exam: final-2022
   q: '31'
@@ -1380,7 +1403,8 @@ questions:
   type: tf
   topic: antonyms and context words
   areas: [text-representation]
-  status: pending
+  lectures: [12a]
+  status: added
   page: 13
 - exam: final-2022
   q: '36'
@@ -1664,14 +1688,16 @@ questions:
   type: mcq
   topic: alternating least squares
   areas: [matrix-factorization]
-  status: pending
+  lectures: [11b]
+  status: added
   page: 10
 - exam: final-2021
   q: '19'
   type: mcq
   topic: architectures sensitive to word order
   areas: [text-representation, transformers]
-  status: pending
+  lectures: [09a, 12a]
+  status: added
   page: 10
 - exam: final-2021
   q: '20'
@@ -1701,7 +1727,7 @@ questions:
   q: '23'
   type: mcq
   topic: SVD of X and XX^T
-  areas: [matrix-factorization]
+  areas: [pca]
   status: pending
   page: 13
 - exam: final-2021
@@ -1748,7 +1774,7 @@ questions:
   q: '29'
   type: tf
   topic: PCA retained variance
-  areas: [matrix-factorization]
+  areas: [pca]
   status: pending
   page: 15
 - exam: final-2021
@@ -1764,21 +1790,24 @@ questions:
   type: tf
   topic: EM for GMM statements
   areas: [gmm-em]
-  status: pending
+  lectures: [11a]
+  status: added
   page: 15
 - exam: final-2021
   q: '32'
   type: tf
   topic: FastText as a two-layer linear network
   areas: [text-representation]
-  status: pending
+  lectures: [12a]
+  status: added
   page: 16
 - exam: final-2021
   q: '33'
   type: tf
   topic: matrix factorization objective convexity
   areas: [matrix-factorization]
-  status: pending
+  lectures: [11b]
+  status: added
   page: 16
 - exam: final-2021
   q: '34'
@@ -2020,14 +2049,16 @@ questions:
   type: mcq
   topic: word representation statements
   areas: [text-representation]
-  status: pending
+  lectures: [12a, 12b]
+  status: added
   page: 10
 - exam: final-2020
   q: '17'
   type: mcq
   topic: item-user matrix factorization
   areas: [matrix-factorization]
-  status: pending
+  lectures: [11b]
+  status: added
   page: 10
 - exam: final-2020
   q: '18'
@@ -2056,14 +2087,14 @@ questions:
   q: '21'
   type: mcq
   topic: centered data matrix for PCA
-  areas: [matrix-factorization]
+  areas: [pca]
   status: pending
   page: 12
 - exam: final-2020
   q: '22'
   type: mcq
   topic: 'PCA: which rows to keep'
-  areas: [matrix-factorization]
+  areas: [pca]
   status: pending
   page: 12
 - exam: final-2020
@@ -2135,13 +2166,14 @@ questions:
   type: tf
   topic: FastText as a one-hidden-layer network
   areas: [text-representation]
-  status: pending
+  lectures: [12a]
+  status: added
   page: 14
 - exam: final-2020
   q: '32'
   type: tf
   topic: singular values vs eigenvalues of XX^T
-  areas: [matrix-factorization]
+  areas: [pca]
   status: pending
   page: 14
 - exam: final-2020
@@ -2405,7 +2437,7 @@ questions:
   q: '21'
   type: tf
   topic: PCA on two datasets
-  areas: [matrix-factorization]
+  areas: [pca]
   status: pending
   figure: true
   page: 9
@@ -2430,28 +2462,32 @@ questions:
   type: tf
   topic: SGD for matrix factorization
   areas: [matrix-factorization]
-  status: pending
+  lectures: [11b]
+  status: added
   page: 10
 - exam: final-2019
   q: '25'
   type: tf
   topic: ALS for matrix factorization
   areas: [matrix-factorization]
-  status: pending
+  lectures: [11b]
+  status: added
   page: 10
 - exam: final-2019
   q: '26'
   type: tf
   topic: GloVe as matrix factorization
   areas: [text-representation]
-  status: pending
+  lectures: [12a]
+  status: added
   page: 10
 - exam: final-2019
   q: '27'
   type: tf
   topic: 'cost of an SGD step: word2vec vs GloVe'
   areas: [text-representation]
-  status: pending
+  lectures: [12a]
+  status: added
   page: 10
 - exam: final-2019
   q: '28'
@@ -2520,7 +2556,7 @@ questions:
   q: '6'
   type: mcq
   topic: mixed statements (SGD cost, convex sets, hinge, PCA)
-  areas: [optimization, svm, matrix-factorization]
+  areas: [optimization, svm, pca]
   status: pending
   multi: true
   page: 7
@@ -2574,7 +2610,7 @@ questions:
   q: '12'
   type: mcq
   topic: SVD statements
-  areas: [matrix-factorization]
+  areas: [pca]
   status: pending
   multi: true
   page: 13
@@ -2600,7 +2636,8 @@ questions:
   type: mcq
   topic: matrix completion statements
   areas: [matrix-factorization]
-  status: pending
+  lectures: [11b]
+  status: added
   multi: true
   page: 16
 - exam: final-2018
@@ -2608,7 +2645,8 @@ questions:
   type: mcq
   topic: text representation learning statements
   areas: [text-representation]
-  status: pending
+  lectures: [12a]
+  status: added
   multi: true
   page: 17
 - exam: final-2018
@@ -2795,7 +2833,8 @@ questions:
   type: mcq
   topic: mixed statements (SGD speed, overfit-then-regularize, SGD gradient, MF convexity)
   areas: [optimization, neural-nets, matrix-factorization]
-  status: pending
+  lectures: [02a, 08b, 11b]
+  status: added
   multi: true
   page: 11
 - exam: final-2017
@@ -2811,7 +2850,8 @@ questions:
   type: mcq
   topic: text representation learning statements
   areas: [text-representation]
-  status: pending
+  lectures: [12a]
+  status: added
   multi: true
   page: 11
 - exam: final-2017
@@ -2834,7 +2874,7 @@ questions:
   q: '24'
   type: open
   topic: SVD and correlated features
-  areas: [matrix-factorization]
+  areas: [pca]
   status: open-excluded
   page: 16
 - exam: final-2017
@@ -2977,15 +3017,16 @@ questions:
   type: mcq
   topic: 'EM: which quantity is the posterior'
   areas: [gmm-em]
-  status: pending
-  multi: true
+  lectures: [11a]
+  status: added
   page: 5
 - exam: final-2016
   q: '16'
   type: mcq
   topic: convexity of g(v v^T)
   areas: [matrix-factorization]
-  status: pending
+  lectures: [11b]
+  status: added
   multi: true
   page: 5
 - exam: final-2016
@@ -2993,7 +3034,8 @@ questions:
   type: mcq
   topic: SGD vs ALS
   areas: [matrix-factorization]
-  status: pending
+  lectures: [11b]
+  status: added
   multi: true
   page: 5
 - exam: final-2016
@@ -3001,14 +3043,15 @@ questions:
   type: mcq
   topic: bag-of-words vs GloVe
   areas: [text-representation]
-  status: pending
+  lectures: [12a]
+  status: added
   multi: true
   page: 5
 - exam: final-2016
   q: '19'
   type: mcq
   topic: SVD statements
-  areas: [matrix-factorization]
+  areas: [pca]
   status: pending
   multi: true
   page: 5

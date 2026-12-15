@@ -1,0 +1,318 @@
+# Official past-exam questions whose primary lecture is 11a (EM for GMMs, general EM) — stems and choices verbatim.
+# Answers read from the ticked boxes of the rendered solution pages (2019+) or from the solution text (2016).
+# Written 2026-12-15 (weeks 11–12 content session). 2024 Q12–15 share one setting (printed at the bottom of p. 6), repeated in each card.
+
+- id: exam-2025-q20
+  type: mcq
+  origin: exam_official
+  lecture: "11a"
+  themes: [em, gmm]
+  priority: core
+  front: |
+    *(EM)* Which of the following statements about the Expectation-Maximization (EM) algorithm is **FALSE**?
+  choices:
+    - 'An EM algorithm can also be used to fit GMMs in the semi-supervised setting, where some data points are labeled and some are unlabeled.'
+    - 'The log-likelihood of the observed data increases (or stays constant) monotonically with each iteration of the soft EM algorithm.'
+    - 'The objective function (log-likelihood) for Gaussian Mixture Models is generally non-convex, meaning EM may converge to a local optimum.'
+    - 'For fitting GMMs to data with a lot of overlapping clusters, hard EM typically performs better than soft EM.'
+  answer: [3]
+  explanation: |
+    Official solution: with overlapping clusters the assignment of a point is genuinely uncertain; **soft** EM keeps that uncertainty
+    (e.g. 60 % / 40 % responsibilities, 11a p. 12), whereas hard EM forces a 0/1 label like K-means (p. 11) ⇒ the last statement is the
+    false one. The others are true: semi-supervised EM simply fixes $z_n$ for the labelled points; EM is an ascent algorithm
+    ($\mathcal L(\theta^{(t)}) \le \mathcal L(\theta^{(t+1)})$, p. 32); the GMM log-likelihood is non-convex (p. 7), so EM only reaches a
+    stationary point / local optimum.
+  trap: "Overlap = uncertainty ⇒ soft EM, not hard EM."
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2025-solutions.pdf, page: 10, label: "Final 2025 Q20"}
+    - {kind: lecture, pdf: lectures/11/lecture11a.pdf, page: 11, label: "11a p. 11"}
+  added: 2026-12-15
+
+- id: exam-2025-q42
+  type: tf
+  origin: exam_official
+  lecture: "11a"
+  themes: [em, gmm]
+  priority: core
+  front: |
+    *(EM)* For Gaussian Mixture Models, the estimated cluster centers at convergence of the EM algorithm are independent of the
+    initialization of the cluster centers.
+  answer: false
+  explanation: |
+    Official solution: False — EM can converge to **different local optima** depending on the initialization. The GMM log-likelihood is
+    non-convex (11a p. 7); EM only guarantees a non-decreasing likelihood and convergence to a stationary point (p. 32), hence the
+    practical advice: several restarts (K-means / K-means++ initialization, p. 35), keep the run with the highest likelihood.
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2025-solutions.pdf, page: 17, label: "Final 2025 Q42"}
+    - {kind: lecture, pdf: lectures/11/lecture11a.pdf, page: 32, label: "11a p. 32"}
+  added: 2026-12-15
+
+- id: exam-2024-q12
+  type: mcq
+  origin: exam_official
+  lecture: "11a"
+  themes: [em, mle]
+  priority: core
+  front: |
+    *(Expectation Maximization)* We consider a mixture of two exponential distributions, where a random variable $X$ is constructed as
+    follows: first, the class $Z \in \{0, 1\}$ is chosen according to $P(Z = 0) = \pi_0$, $P(Z = 1) = \pi_1 = 1 - \pi_0$. Then $X$ is sampled
+    from an exponential distribution with parameter $\lambda_0$ or $\lambda_1$, depending on the class $Z$:
+    $p(x \mid Z = 0) = \lambda_0 e^{-\lambda_0 x}$, $p(x \mid Z = 1) = \lambda_1 e^{-\lambda_1 x}$ for $x \ge 0$ (0 otherwise).
+    We are given $n$ i.i.d. observations $x_{1:n} = (x_1, \dots, x_n)$ from the generative model. Let $z_{1:n} = (z_1, \dots, z_n)$ denote the
+    hidden variables, where $z_i = 0$ if the $i$-th observation belongs to class 0, and $z_i = 1$ otherwise. Denote the parameter vector as
+    $\theta = (\lambda_0, \lambda_1, \pi_0, \pi_1)$.
+
+    Which of the following represents the complete-data likelihood $p(x_{1:n}, z_{1:n} \mid \theta)$?
+  choices:
+    - '$$\begin{aligned}\prod_{i=1}^n \Big[&(\pi_0\lambda_0 e^{-\lambda_0 x_i})^{1 - z_i}\\ &\times(\pi_1\lambda_1 e^{-\lambda_1 x_i})^{z_i}\Big]\end{aligned}$$'
+    - '$$\prod_{i=1}^n \Big[(\pi_0\lambda_0 e^{-\lambda_0 x_i}) + (\pi_1\lambda_1 e^{-\lambda_1 x_i})\Big]$$'
+    - '$$\begin{aligned}\prod_{i=1}^n \Big[&(\lambda_0 e^{-\lambda_0 x_i})^{1 - z_i}\\ &\times(\lambda_1 e^{-\lambda_1 x_i})^{z_i}\Big]\end{aligned}$$'
+    - '$$\prod_{i=1}^n \Big[(\lambda_0 e^{-\lambda_0 x_i}) + (\lambda_1 e^{-\lambda_1 x_i})\Big]$$'
+  answer: [0]
+  explanation: |
+    Official solution: $p(x_{1:n}, z_{1:n} \mid \theta) = \prod_i p(z_i \mid \theta)\,p(x_i \mid z_i, \theta)$, and the exponent trick
+    $(\cdot)^{1 - z_i}(\cdot)^{z_i}$ selects the factor of the observed class: $\pi_0\lambda_0 e^{-\lambda_0 x_i}$ if $z_i = 0$,
+    $\pi_1\lambda_1 e^{-\lambda_1 x_i}$ if $z_i = 1$. The sums are the **incomplete** (marginal) likelihood $p(x_i \mid \theta)$ — $z$ summed out
+    (and without the $\pi$'s not even a density). Dropping the $\pi$'s gives only $p(x \mid z)$, forgetting $p(z)$. Same structure as the
+    GMM complete log-likelihood of 11a p. 8.
+  trap: "Complete data = z observed ⇒ product of selected factors, no sum over z."
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2024-solutions.pdf, page: 7, label: "Final 2024 Q12"}
+    - {kind: lecture, pdf: lectures/11/lecture11a.pdf, page: 8, label: "11a p. 8"}
+  added: 2026-12-15
+
+- id: exam-2024-q13
+  type: mcq
+  origin: exam_official
+  lecture: "11a"
+  themes: [em]
+  priority: core
+  front: |
+    *(Setting of Final 2024 Q12: mixture of two exponentials, $P(Z = 0) = \pi_0$, $P(Z = 1) = \pi_1$, $p(x \mid Z = k) = \lambda_k e^{-\lambda_k x}$,
+    hidden $z_i \in \{0, 1\}$, $\theta = (\lambda_0, \lambda_1, \pi_0, \pi_1)$.)*
+
+    We run the EM algorithm on this data. The vector $\theta^{(t)}$ denotes the parameters at the $t$-th iteration of the algorithm. At
+    iteration $t + 1$, we perform the E-step by computing:
+    $$Q(\theta; \theta^{(t)}) := \mathbb E_{z_{1:n}}\big[\log p(x_{1:n}, z_{1:n} \mid \theta) \mid x_{1:n}, \theta^{(t)}\big].$$
+    Denote $q_1^{(t)}(x_i) = P(z_i = 1 \mid x_i, \theta^{(t)})$, and define $q_0^{(t)}(x_i) = 1 - q_1^{(t)}(x_i)$.
+    What is the value of $Q(\theta; \theta^{(t)})$?
+  choices:
+    - '$$\sum_{i=1}^n \Big[(\lambda_0 e^{-\lambda_0 x_i})\,q_0^{(t)}(x_i) + (\lambda_1 e^{-\lambda_1 x_i})\,q_1^{(t)}(x_i)\Big]$$'
+    - '$$\sum_{i=1}^n \Big[q_0^{(t)}(x_i)(\log(\lambda_0) - \lambda_0 x_i) + q_1^{(t)}(x_i)(\log(\lambda_1) - \lambda_1 x_i)\Big]$$'
+    - '$$\sum_{i=1}^n \Big[q_0^{(t)}(x_i)(\log(\pi_0\lambda_0) - \lambda_0 x_i) + q_1^{(t)}(x_i)(\log(\pi_1\lambda_1) - \lambda_1 x_i)\Big]$$'
+    - '$$\sum_{i=1}^n \Big[(\pi_0\lambda_0 e^{-\lambda_0 x_i})\,q_0^{(t)}(x_i) + (\pi_1\lambda_1 e^{-\lambda_1 x_i})\,q_1^{(t)}(x_i)\Big]$$'
+  answer: [2]
+  explanation: |
+    Official solution: by independence $Q = \sum_i \mathbb E_{z_i \mid x_i, \theta^{(t)}}[\log p(x_i, z_i \mid \theta)]
+    = \sum_i \big[q_0^{(t)}\log p(x_i, z_i = 0 \mid \theta) + q_1^{(t)}\log p(x_i, z_i = 1 \mid \theta)\big]$ with
+    $\log(\pi_k\lambda_k e^{-\lambda_k x_i}) = \log(\pi_k\lambda_k) - \lambda_k x_i$. The options without $\log$ take the expectation of the
+    likelihood instead of the **log**-likelihood; the option without $\pi_k$ forgets $\log p(z_i)$. Recipe of 11a p. 31: write the complete
+    log-likelihood, replace the latent indicators by their posterior expectations $q_k^{(t)}$.
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2024-solutions.pdf, page: 7, label: "Final 2024 Q13"}
+    - {kind: lecture, pdf: lectures/11/lecture11a.pdf, page: 31, label: "11a p. 31"}
+  added: 2026-12-15
+
+- id: exam-2024-q14
+  type: mcq
+  origin: exam_official
+  lecture: "11a"
+  themes: [em]
+  priority: core
+  front: |
+    *(Setting of Final 2024 Q12: mixture of two exponentials, $P(Z = 0) = \pi_0$, $P(Z = 1) = \pi_1$, $p(x \mid Z = k) = \lambda_k e^{-\lambda_k x}$,
+    hidden $z_i \in \{0, 1\}$; EM iterate $\theta^{(t)}$.)*
+
+    What is the value of $q_1^{(t)}(x_i) = P(z_i = 1 \mid x_i, \theta^{(t)})$?
+  choices:
+    - '$$\frac{\lambda_1^{(t)} e^{-\lambda_1^{(t)} x_i}}{\lambda_0^{(t)} e^{-\lambda_0^{(t)} x_i} + \lambda_1^{(t)} e^{-\lambda_1^{(t)} x_i}}$$'
+    - '$$\pi_1^{(t)}\lambda_1^{(t)} e^{-\lambda_1^{(t)} x_i}$$'
+    - '$$\frac{\pi_1^{(t)}\lambda_1^{(t)} e^{-\lambda_1^{(t)} x_i}}{\pi_0^{(t)}\lambda_0^{(t)} e^{-\lambda_0^{(t)} x_i} + \pi_1^{(t)}\lambda_1^{(t)} e^{-\lambda_1^{(t)} x_i}}$$'
+    - '$$\pi_0^{(t)}\lambda_0^{(t)} e^{-\lambda_0^{(t)} x_i} + \pi_1^{(t)}\lambda_1^{(t)} e^{-\lambda_1^{(t)} x_i}$$'
+  answer: [2]
+  explanation: |
+    Official solution: Bayes' rule, $q_1^{(t)}(x_i) = P(x_i \mid z_i = 1, \theta^{(t)})P(z_i = 1 \mid \theta^{(t)}) / P(x_i \mid \theta^{(t)})$ —
+    prior × likelihood of class 1, divided by the marginal (sum over both classes). Same form as the GMM responsibilities (11a p. 12).
+    Without the denominator it is the joint $P(z_i = 1, x_i)$, not a probability over classes; the sum alone is the marginal $p(x_i)$;
+    dropping the $\pi$'s ignores the prior (only correct if $\pi_0 = \pi_1$).
+  trap: "A posterior needs the prior π AND the normalization."
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2024-solutions.pdf, page: 8, label: "Final 2024 Q14"}
+    - {kind: lecture, pdf: lectures/11/lecture11a.pdf, page: 12, label: "11a p. 12"}
+  added: 2026-12-15
+
+- id: exam-2024-q15
+  type: mcq
+  origin: exam_official
+  lecture: "11a"
+  themes: [em, mle]
+  priority: core
+  front: |
+    *(Setting of Final 2024 Q12–14: mixture of two exponentials $p(x \mid Z = k) = \lambda_k e^{-\lambda_k x}$, responsibilities
+    $q_0^{(t)}(x_i) = P(z_i = 0 \mid x_i, \theta^{(t)})$.)*
+
+    In the M-step, what is the updated value of $\lambda_0^{(t+1)}$?
+  choices:
+    - '$\dfrac{\sum_i x_i}{\sum_i q_0^{(t)}(x_i)}$'
+    - '$\dfrac{\sum_i q_0^{(t)}(x_i)}{\sum_i x_i\, q_0^{(t)}(x_i)}$'
+    - '$\dfrac{\sum_i q_0^{(t)}(x_i)}{\sum_i x_i}$'
+    - '$\dfrac{\sum_i x_i\, q_0^{(t)}(x_i)}{\sum_i q_0^{(t)}(x_i)}$'
+  answer: [1]
+  explanation: |
+    Official solution: $\partial Q / \partial\lambda_0 = \sum_i q_0^{(t)}(x_i)\big(1/\lambda_0 - x_i\big) = 0$ ⇒
+    $\lambda_0 = \sum_i q_0^{(t)}(x_i) / \sum_i x_i q_0^{(t)}(x_i)$ = (weighted count) / (weighted sum of the $x_i$) = 1 / weighted mean,
+    as the exponential MLE $\hat\lambda = 1/\bar x$ with soft weights. The last option is the weighted **mean** (that would estimate
+    $1/\lambda_0$, the exponential's mean); the two options with an unweighted $\sum_i x_i$ forget that each point counts only with its
+    responsibility for class 0.
+  trap: "Exponential rate = 1 / mean ⇒ weighted count over weighted sum."
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2024-solutions.pdf, page: 8, label: "Final 2024 Q15"}
+    - {kind: lecture, pdf: lectures/11/lecture11a.pdf, page: 31, label: "11a p. 31"}
+  added: 2026-12-15
+
+- id: exam-2024-q31
+  type: tf
+  origin: exam_official
+  lecture: "11a"
+  themes: [em, gmm]
+  priority: core
+  front: |
+    *(Gaussian Mixture Models)* We fit a GMM to a dataset utilizing the (soft) EM algorithm. Let $L_t$ denote the log-likelihood of the
+    data at iteration $t$. During this process, the log-likelihood $L_t$ may decrease in some iterations, i.e., there may exist $t$ such
+    that $L_{t+1} < L_t$.
+  answer: false
+  explanation: |
+    Official solution: EM guarantees $L_{t+1} \ge L_t$. Why (11a p. 32): $\mathcal L(\theta^{(t+1)}) \ge \mathcal L(q^{(t+1)}, \theta^{(t+1)})$
+    (lower bound) $\ge \mathcal L(q^{(t+1)}, \theta^{(t)})$ (M-step maximizes over $\theta$) $= \mathcal L(\theta^{(t)})$ (the E-step makes the
+    bound tight). Monotone ≠ global optimum: it can still stop at a poor local optimum.
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2024-solutions.pdf, page: 15, label: "Final 2024 Q31"}
+    - {kind: lecture, pdf: lectures/11/lecture11a.pdf, page: 32, label: "11a p. 32"}
+  added: 2026-12-15
+
+- id: exam-2023-q24
+  type: tf
+  origin: exam_official
+  lecture: "11a"
+  themes: [em, gmm]
+  priority: core
+  front: |
+    *(EM Algorithm)* The Expectation-Maximization (EM) algorithm is guaranteed to converge to the global maximum likelihood solution for
+    fitting GMMs.
+  answer: false
+  explanation: |
+    Official solution: False — EM for GMMs may converge to a **local** maximum likelihood solution. The objective is non-convex (and even
+    unbounded, 11a p. 7, p. 33); EM is an ascent method that reaches a stationary point (p. 32) ⇒ restart several times.
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2023-solutions.pdf, page: 10, label: "Final 2023 Q24"}
+    - {kind: lecture, pdf: lectures/11/lecture11a.pdf, page: 32, label: "11a p. 32"}
+  added: 2026-12-15
+
+- id: exam-2023-q25
+  type: tf
+  origin: exam_official
+  lecture: "11a"
+  themes: [gmm, em]
+  priority: core
+  front: |
+    *(GMM)* The probability of the latent assignment $z_n$ of the data point $x_n$ being the $k$-th component of a GMM with $K$ components
+    is given by:
+    $$P(z_n = k \mid X = x_n) = \pi_k \cdot \mathcal N(x_n \mid \mu_k, \Sigma_k)$$
+  answer: false
+  explanation: |
+    Official solution: False — it must be normalized by the sum over all components:
+    $$P(z_n = k \mid x_n) = \frac{\pi_k\,\mathcal N(x_n \mid \mu_k, \Sigma_k)}{\sum_{j=1}^K \pi_j\,\mathcal N(x_n \mid \mu_j, \Sigma_j)}.$$
+    $\pi_k\mathcal N(x_n \mid \mu_k, \Sigma_k)$ is the **joint** $p(x_n, z_n = k)$; the denominator is the marginal $p(x_n)$ (11a p. 12). The
+    unnormalized form is enough for **hard** EM's argmax (p. 9), not for the posterior itself.
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2023-solutions.pdf, page: 10, label: "Final 2023 Q25"}
+    - {kind: lecture, pdf: lectures/11/lecture11a.pdf, page: 12, label: "11a p. 12"}
+  added: 2026-12-15
+
+- id: exam-2022-q13
+  type: mcq
+  origin: exam_official
+  lecture: "11a"
+  themes: [em, gmm]
+  priority: core
+  front: |
+    We define a simplified Gaussian Mixture Model consisting of 2 equally likely Gaussians, i.e. $K = 2$ and $\pi_1 = \pi_2 = 0.5$, and
+    covariance matrices of the form $\Sigma_i = \sigma_i I_{D\times D}$ for $i \in \{1, 2\}$ with $I_{D\times D}$ the identity matrix of size $D$.
+    The dataset consists of only 2 points $x_1$ and $x_2$ that are distinct ($x_1 \ne x_2$). We initialize the model at some finite
+    $\mu_1^{(0)}, \mu_2^{(0)}$ and $\sigma_1^{(0)}, \sigma_2^{(0)}$. We fit the model by the EM method on these parameters (keeping $\pi_1$ and
+    $\pi_2$ fixed to 0.5). After $T \to \infty$ steps, select the true statement among the following:
+  choices:
+    - '$\sigma_1^{(T)}$ and $\sigma_2^{(T)}$ diverge to $\infty$ for some but not all the initializations.'
+    - '$\sigma_1^{(T)}$ and $\sigma_2^{(T)}$ diverge to $\infty$ for any initializations.'
+    - '$\sigma_1^{(T)}$ and $\sigma_2^{(T)}$ converge to 0 for any initializations.'
+    - '$\sigma_1^{(T)}$ and $\sigma_2^{(T)}$ converge to 0 for some but not all the initializations.'
+  answer: [3]
+  explanation: |
+    Official solution, two cases. If $\mu_1^{(0)} = \mu_2^{(0)}$ (and, implicitly, the same variances), both components get the same
+    responsibilities forever: $\mu_i \to (x_1 + x_2)/2$ and the variances converge to a **positive** value. If $\mu_1^{(0)} \ne \mu_2^{(0)}$,
+    each component captures one point, $\mu_1 \to x_1$, $\mu_2 \to x_2$ (or the opposite) and $\sigma_i \to 0$: the likelihood blows up
+    (the unbounded-objective phenomenon of 11a p. 33, one Gaussian per point with shrinking variance). Nothing diverges to $\infty$.
+  trap: "One Gaussian per data point ⇒ σ → 0, likelihood → ∞ (unless symmetric init)."
+  notes: "Official solution states the symmetric case for equal means; with equal means but different initial σ the symmetry is not exact — answer kept as printed (ticked box checked 2026-12-15)."
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2022-solutions.pdf, page: 7, label: "Final 2022 Q13"}
+    - {kind: lecture, pdf: lectures/11/lecture11a.pdf, page: 33, label: "11a p. 33"}
+  added: 2026-12-15
+
+- id: exam-2022-q30
+  type: tf
+  origin: exam_official
+  lecture: "11a"
+  themes: [gmm, em]
+  priority: core
+  front: |
+    *(GMM)* Fitting a Gaussian Mixture Model with a single Gaussian ($K = 1$) will converge after one step of Expectation-Maximization.
+  answer: true
+  explanation: |
+    Official solution: True. With $K = 1$ the E-step gives $q_1(x_n) = 1$ for every point, whatever the parameters; the M-step (11a p. 15)
+    then returns the plain MLE of one Gaussian — sample mean and sample covariance — and the next E-step changes nothing.
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2022-solutions.pdf, page: 13, label: "Final 2022 Q30"}
+    - {kind: lecture, pdf: lectures/11/lecture11a.pdf, page: 15, label: "11a p. 15"}
+  added: 2026-12-15
+
+- id: exam-2021-q31
+  type: tf
+  origin: exam_official
+  lecture: "11a"
+  themes: [em, gmm]
+  priority: core
+  front: |
+    *(Expectation Maximization)* If we run the Expectation Maximization (EM) algorithm on the log-likelihood for a Gaussian Mixture Model,
+    then the sequence of log-likelihoods $\{\mathcal L(\theta^{(t)})\}_{t\in\mathbb N}$ is guaranteed to be non-decreasing.
+  answer: true
+  explanation: |
+    Official solution: True — EM is an ascent algorithm, $\mathcal L(\theta^{(t)}) \le \mathcal L(\theta^{(t+1)})$ (11a p. 32): the E-step makes the
+    lower bound $\mathcal L(q, \theta)$ tight at $\theta^{(t)}$, the M-step can only increase it. Non-decreasing does **not** mean it reaches the
+    global maximum.
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2021-solutions.pdf, page: 15, label: "Final 2021 Q31"}
+    - {kind: lecture, pdf: lectures/11/lecture11a.pdf, page: 32, label: "11a p. 32"}
+  added: 2026-12-15
+
+- id: exam-2016-q15
+  type: mcq
+  origin: exam_official
+  lecture: "11a"
+  themes: [em, probability]
+  priority: core
+  front: |
+    In the setting of EM, where $x_n$ is the data and $z_n$ is the latent variable, what quantity is called the posterior?
+  choices:
+    - '$p(x_n \mid z_n, \theta)$'
+    - '$p(x_n, z_n \mid \theta)$'
+    - '$p(z_n \mid x_n, \theta)$'
+  answer: [2]
+  explanation: |
+    Official solution: (c). The posterior is the distribution of the **unknown** (latent $z_n$) given what is observed ($x_n$) — exactly what
+    the E-step computes (11a p. 12, p. 28). $p(x_n \mid z_n, \theta)$ is the likelihood of a component (e.g. $\mathcal N(x_n \mid \mu_k, \Sigma_k)$);
+    $p(x_n, z_n \mid \theta)$ is the joint / complete-data likelihood.
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2016-solutions.pdf, page: 5, label: "Final 2016 Q15"}
+    - {kind: lecture, pdf: lectures/11/lecture11a.pdf, page: 12, label: "11a p. 12"}
+  added: 2026-12-15

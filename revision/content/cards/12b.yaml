@@ -1,0 +1,411 @@
+# Lecture 12b — Large Language Models ("12b p. N" = PDF page N = printed number; Jaggi, credits A. Hägele & F. D'Angelo; no annotated
+# deck as of 2026-12-15; reward-model and PPO formulas checked on the rendered pages 34–38 on 2026-12-15).
+# Written 2026-12-15 (weeks 11–12 content session), exam-format tf/mcq only (SPEC §8.2).
+# Officials in exams/12b.yaml already cover: 3-D parallelism / global batch size (2025 Q22), in-context learning does not update θ
+# (2025 Q39), sliding context window has bounded compute per token (2024 Q26), teacher forcing vs autoregressive inference (2023 Q32).
+# BERT / masked-LM questions belong to 13a. Final 2025 Q48 (3 pts, open) asked about the PPO objective although p. 36–38 are marked
+# "optional material" → the ratio, KL term, β, importance sampling and TRPO-vs-PPO cards below are `core`.
+# Own cards below: one-hot × embedding = row lookup, autoregressive factorization, next-token cross-entropy by hand, BPE (one merge by
+# hand, tokenizer trained separately), subword trade-off, scaling laws, SFT issues vs reward model, reward-model loss (by hand +
+# invariance), RLVR, post-training pipeline, why the policy gradient is hard, PPO ratio / KL / β, importance weight by hand, TRPO vs
+# PPO. Data-set sizes, GPT layer counts, benchmark names, the GPT-4 multiplication numbers: no card (illustrative).
+# §8.4 "Week 12": p. 4 one-hot refresher (one-hot × embedding matrix = row lookup).
+
+- id: style-12b-one-hot-lookup
+  type: mcq
+  origin: exam_style
+  lecture: "12b"
+  themes: [llm, transformers]
+  priority: core
+  front: |
+    *(Input embedding)* Token $i$ is encoded as the one-hot vector $e_i \in \mathbb R^{|V|}$ and $E \in \mathbb R^{|V|\times D}$ is the embedding matrix.
+    What is $e_i^\top E$?
+  choices:
+    - 'Row $i$ of $E$: the $D$-dim embedding of token $i$ (a table lookup).'
+    - 'Column $i$ of $E$.'
+    - 'The sum of all rows of $E$, weighted by the token frequencies.'
+    - 'The scalar $E_{ii}$.'
+  answer: [0]
+  explanation: |
+    $e_i$ has a single 1 at position $i$, so $e_i^\top E = \sum_v (e_i)_v E_{v:} = E_{i:}$: multiplying by a one-hot vector **selects a row**.
+    This is the "input transformation: maps a one-hot word vector to a real-valued vector" of 12b p. 4; in practice it is implemented as
+    a lookup, never as a matrix product. Column $i$ would need $Ee_i$ with $E$ of shape $D\times|V|$ (shape mismatch here).
+  sources:
+    - {kind: lecture, pdf: lectures/12/lecture12b_llms.pdf, page: 4, label: "12b p. 4"}
+  added: 2026-12-15
+
+- id: style-12b-autoregressive
+  type: mcq
+  origin: exam_style
+  lecture: "12b"
+  themes: [llm, probability]
+  priority: core
+  front: |
+    *(Language modeling)* Which factorization of $p(x_1, x_2, x_3)$ does an autoregressive language model use, with no approximation?
+  choices:
+    - '$p(x_1)\,p(x_2 \mid x_1)\,p(x_3 \mid x_1, x_2)$'
+    - '$p(x_1)\,p(x_2)\,p(x_3)$'
+    - '$p(x_1)\,p(x_2 \mid x_1)\,p(x_3 \mid x_2)$'
+    - '$p(x_3)\,p(x_2 \mid x_3)\,p(x_1 \mid x_2, x_3)$ only, since the model reads right to left'
+  answer: [0]
+  explanation: |
+    12b p. 5: chain rule of probability, $p(x_1, \dots, x_t) = \prod_s p(x_s \mid x_{1:s-1})$ — exact for any distribution; the model learns each
+    "next token given the whole prefix" factor. The product of marginals assumes independent tokens; conditioning only on the previous
+    token is a Markov (bigram) approximation. Right-to-left is also an exact chain rule, but it is not what GPT-style models use.
+  sources:
+    - {kind: lecture, pdf: lectures/12/lecture12b_llms.pdf, page: 5, label: "12b p. 5"}
+  added: 2026-12-15
+
+- id: style-12b-ce-loss
+  type: mcq
+  origin: exam_style
+  lecture: "12b"
+  themes: [llm, loss-functions]
+  priority: core
+  front: |
+    *(Next-token loss, by hand)* After "I saw a", the model's softmax gives probability $0.25$ to the true next token "cat". What is the
+    cross-entropy loss at this position (natural log)?
+  choices:
+    - '$\ln 4 \approx 1.39$'
+    - '$0.75$'
+    - '$0.25$'
+    - '$-1.39$'
+  answer: [0]
+  explanation: |
+    12b p. 7: with the one-hot target, cross-entropy $= -\log p(\text{cat} \mid \text{I saw a}) = -\ln 0.25 = \ln 4 \approx 1.39$ (always $\ge 0$;
+    $0$ only if $p = 1$). $1 - p = 0.75$ is not the loss; $0.25$ is the probability itself; a negative value is impossible. Summed over
+    positions, $-\sum_t \log p(x_t \mid x_{1:t-1})$ is the negative log-likelihood of the whole text: minimizing it = maximum likelihood.
+  sources:
+    - {kind: lecture, pdf: lectures/12/lecture12b_llms.pdf, page: 7, label: "12b p. 7"}
+  added: 2026-12-15
+
+- id: style-12b-bpe-merge
+  type: mcq
+  origin: exam_style
+  lecture: "12b"
+  themes: [llm]
+  priority: core
+  front: |
+    *(BPE, by hand)* A tiny corpus, already split into characters: "a b c" (once) and "a b d" (twice). Which merge does the first step of
+    Byte Pair Encoding make?
+  choices:
+    - '"a b" → "ab"'
+    - '"b d" → "bd"'
+    - '"b c" → "bc"'
+    - '"a b d" → "abd"'
+  answer: [0]
+  explanation: |
+    12b p. 10: start with one token per character, then repeatedly merge the most **common pair of adjacent tokens** into a new token,
+    until the desired vocabulary size. Pair counts: "a b" $1 + 2 = 3$, "b d" $2$, "b c" $1$ ⇒ merge "ab" first. BPE merges **pairs**, one at a
+    time (a triple like "abd" can only appear after two merges).
+  sources:
+    - {kind: lecture, pdf: lectures/12/lecture12b_llms.pdf, page: 10, label: "12b p. 10"}
+  added: 2026-12-15
+
+- id: style-12b-tokenizer-separate
+  type: tf
+  origin: exam_style
+  lecture: "12b"
+  themes: [llm]
+  priority: core
+  front: |
+    *(Tokenizers)* The BPE tokenizer of an LLM is learned jointly with the transformer weights, by backpropagating the next-token loss.
+  answer: false
+  explanation: |
+    12b p. 10: the tokenizer is trained **beforehand and independently** of the model, by counting and merging frequent pairs on the
+    corpus (no gradients), with a fixed vocabulary that includes special tokens (e.g. ⟨user⟩, ⟨eot⟩). The model then sees token indices
+    $i \in \{1, \dots, N_{\text{vocab}}\}$ (p. 8).
+  sources:
+    - {kind: lecture, pdf: lectures/12/lecture12b_llms.pdf, page: 10, label: "12b p. 10"}
+  added: 2026-12-15
+
+- id: style-12b-subword-tradeoff
+  type: tf
+  origin: exam_style
+  lecture: "12b"
+  themes: [llm]
+  priority: core
+  front: |
+    *(Tokenizers)* A character-level vocabulary gives shorter token sequences than a word-level vocabulary, which is why LLMs use subword
+    tokens.
+  answer: false
+  explanation: |
+    12b p. 9: characters give **very long** sequences (one token per character) with no semantic content per token; whole words need an
+    unbounded vocabulary (typos, code, other languages). Subword tokens are the trade-off: common subsequences, a fixed vocabulary that can
+    still spell any string.
+  sources:
+    - {kind: lecture, pdf: lectures/12/lecture12b_llms.pdf, page: 9, label: "12b p. 9"}
+  added: 2026-12-15
+
+- id: style-12b-scaling-laws
+  type: mcq
+  origin: exam_style
+  lecture: "12b"
+  themes: [llm, generalization]
+  priority: core
+  front: |
+    *(Scaling laws, Kaplan et al. 2020)* How does the test loss of a language model behave as compute, dataset size and number of
+    parameters grow (each not bottlenecked by the others)?
+  choices:
+    - 'It decreases smoothly as a power law: a straight line in log–log axes.'
+    - 'It decreases exponentially fast, then is exactly constant beyond a critical size.'
+    - 'It follows a U-shape: beyond some model size, test loss increases because of overfitting.'
+    - 'It only depends on the number of parameters, not on the data.'
+  answer: [0]
+  explanation: |
+    12b p. 19: performance improves smoothly with model size, dataset size and compute (Compute ≈ Model size × Data), each as a power law
+    — straight lines on log–log plots. This is the "power of scale" intuition behind ever larger LLMs. The classical U-shaped test curve of
+    lecture 04b is not what is observed in this regime, and data matters as much as parameters.
+  sources:
+    - {kind: lecture, pdf: lectures/12/lecture12b_llms.pdf, page: 19, label: "12b p. 19"}
+  added: 2026-12-15
+
+- id: style-12b-why-reward-model
+  type: mcq
+  origin: exam_style
+  lecture: "12b"
+  themes: [llm, post-training]
+  priority: core
+  front: |
+    *(RLHF)* Why does RLHF collect **pairwise comparisons** of sampled outputs and train a reward model, instead of only fine-tuning on
+    human-written answers (SFT)?
+  choices:
+    - 'Demonstrations are expensive, SFT penalizes all mistakes equally and humans can write suboptimal answers; ranking outputs is easier and more reliable than writing or scoring them.'
+    - 'Because SFT cannot be done with the cross-entropy loss, so a scalar reward is needed.'
+    - 'Because the reward model replaces pretraining, which is too expensive.'
+    - 'Because comparisons give a reward that is exactly calibrated across labelers, unlike rankings.'
+  answer: [0]
+  explanation: |
+    12b p. 31: SFT issues = expensive demonstrations, all mistakes penalized equally, possibly suboptimal human answers. p. 33: human
+    answers / scores are noisy and not calibrated, a pairwise comparison is easier ⇒ labelers rank outputs, a reward model learns to
+    simulate their preferences. SFT does use cross-entropy (it is next-token training on demonstrations); the reward model comes **after**
+    pretraining and SFT, it replaces neither (p. 39).
+  sources:
+    - {kind: lecture, pdf: lectures/12/lecture12b_llms.pdf, page: 33, label: "12b p. 33"}
+    - {kind: lecture, pdf: lectures/12/lecture12b_llms.pdf, page: 31, label: "12b p. 31"}
+  added: 2026-12-15
+
+- id: style-12b-reward-loss-numeric
+  type: mcq
+  origin: exam_style
+  lecture: "12b"
+  themes: [post-training, logistic-regression]
+  priority: core
+  front: |
+    *(Reward model, by hand)* Humans prefer $x_a$ over $x_b$ and the current reward model gives $R_\varphi(x_{\text{prompt}}, x_a) = 2$,
+    $R_\varphi(x_{\text{prompt}}, x_b) = 0$. What is this pair's loss $-\log\sigma(R_a - R_b)$?
+  choices:
+    - '$\log(1 + e^{-2}) \approx 0.13$'
+    - '$\log(1 + e^{2}) \approx 2.13$'
+    - '$\sigma(2) \approx 0.88$'
+    - '$\log 2 \approx 0.69$'
+  answer: [0]
+  explanation: |
+    12b p. 34: $L(\varphi) = \mathbb E[-\log\sigma(R_\varphi(x_{\text{prompt}}, x_a) - R_\varphi(x_{\text{prompt}}, x_b))]$ with $x_a$ the **preferred** response;
+    $-\log\sigma(z) = \log(1 + e^{-z})$, here $z = 2$ ⇒ $\approx 0.13$ (small: the model already ranks the pair correctly). $2.13$ swaps
+    the two responses; $0.88$ is the modelled probability that $a$ is preferred, not the loss; $\log 2$ is the loss when both rewards are
+    equal. It is logistic regression on the reward difference (lecture 05b).
+  sources:
+    - {kind: lecture, pdf: lectures/12/lecture12b_llms.pdf, page: 34, label: "12b p. 34"}
+  added: 2026-12-15
+
+- id: style-12b-reward-shift
+  type: tf
+  origin: exam_style
+  lecture: "12b"
+  themes: [post-training]
+  priority: core
+  front: |
+    *(Reward model)* Adding the same constant to the rewards of all responses to a prompt does not change the reward-model loss
+    $-\log\sigma\big(R_\varphi(x_{\text{prompt}}, x_a) - R_\varphi(x_{\text{prompt}}, x_b)\big)$.
+  answer: true
+  explanation: |
+    The loss of 12b p. 34 only depends on the **difference** of the two rewards, so a constant shift cancels: only relative preferences are
+    learned, the absolute scale of $R_\varphi$ is arbitrary. That matches the data, which are rankings, not absolute scores (p. 33).
+  sources:
+    - {kind: lecture, pdf: lectures/12/lecture12b_llms.pdf, page: 34, label: "12b p. 34"}
+  added: 2026-12-15
+
+- id: style-12b-rlvr
+  type: tf
+  origin: exam_style
+  lecture: "12b"
+  themes: [post-training]
+  priority: core
+  front: |
+    *(RLVR)* In reinforcement learning from verifiable rewards, the reward of an output is given by a reward model trained on human
+    rankings of sampled outputs.
+  answer: false
+  explanation: |
+    12b p. 32: for **automatically verifiable** tasks (e.g. agentic coding until a code test passes), several outputs are sampled per prompt,
+    a **verifier** checks each one and its output **is the reward directly** — no human ranking, no learned reward model. The reward model
+    trained on rankings is RLHF (p. 33–34). Both then fine-tune the LLM with PPO (p. 39).
+  sources:
+    - {kind: lecture, pdf: lectures/12/lecture12b_llms.pdf, page: 32, label: "12b p. 32"}
+  added: 2026-12-15
+
+- id: style-12b-pipeline
+  type: mcq
+  origin: exam_style
+  lecture: "12b"
+  themes: [post-training, llm]
+  priority: core
+  front: |
+    *(Post-training recap)* In which order are the steps of the RLHF pipeline applied?
+  choices:
+    - 'Pretraining → supervised fine-tuning → train a reward model → fine-tune the LLM with PPO against the reward model.'
+    - 'Supervised fine-tuning → pretraining → PPO → train a reward model.'
+    - 'Train a reward model → pretraining → PPO, with no supervised fine-tuning.'
+    - 'Pretraining → PPO with the next-token loss as reward → supervised fine-tuning.'
+  answer: [0]
+  explanation: |
+    12b p. 39: Step 1 pretraining (massive data, next-token prediction), Step 2 SFT (demonstrations), then either Step 3 RLVR (PPO on the
+    verifier's reward) or RLHF: Step 3a train the reward model on rankings of the SFT model's outputs, Step 3b fine-tune via PPO. The
+    reward model needs outputs of a reasonably good model to compare, so it comes after SFT; the reward is $R_\varphi$, not the next-token
+    loss.
+  sources:
+    - {kind: lecture, pdf: lectures/12/lecture12b_llms.pdf, page: 39, label: "12b p. 39"}
+  added: 2026-12-15
+
+- id: style-12b-policy-gradient-hard
+  type: mcq
+  origin: exam_style
+  lecture: "12b"
+  themes: [post-training]
+  priority: core
+  front: |
+    *(Policy gradient)* Why is $\nabla_\theta J(\theta)$, with $J(\theta) = \mathbb E_{x_{\text{prompt}}\sim P_{\text{data}},\, x\sim\pi_\theta}[R_\varphi(x_{\text{prompt}}, x)]$, hard to
+    compute?
+  choices:
+    - 'The expectation is taken over $\pi_\theta$, a distribution that itself depends on $\theta$, so the gradient cannot simply be moved inside an average of fixed samples.'
+    - 'Because the reward model $R_\varphi$ is being trained at the same time as $\pi_\theta$.'
+    - 'Because the prompt distribution $P_{\text{data}}$ depends on $\theta$.'
+    - 'Because $J(\theta)$ is convex, so its gradient is zero at the optimum.'
+  answer: [0]
+  explanation: |
+    12b p. 35: "the expectation is taken over the policy distribution $\pi_\theta$ which depends on $\theta$ itself". The log-derivative trick
+    (p. 36) rewrites $\nabla_\theta J = \mathbb E[\nabla_\theta\log\pi_\theta(x \mid x_{\text{prompt}})\,R_\varphi(x_{\text{prompt}}, x)]$ (REINFORCE), estimated with
+    samples from the **current** policy — high variance, large updates, sample-inefficient. $R_\varphi$ is **frozen** during this step;
+    prompts come from the data, independent of $\theta$; convexity is irrelevant (and false).
+  sources:
+    - {kind: lecture, pdf: lectures/12/lecture12b_llms.pdf, page: 35, label: "12b p. 35"}
+    - {kind: lecture, pdf: lectures/12/lecture12b_llms.pdf, page: 36, label: "12b p. 36"}
+  added: 2026-12-15
+
+- id: style-12b-ppo-ratio
+  type: mcq
+  origin: exam_style
+  lecture: "12b"
+  themes: [post-training]
+  priority: core
+  front: |
+    *(PPO, Final 2025 Q48a)* In the PPO objective
+    $$\theta^* = \arg\max_\theta\ \mathbb E_{x\sim\hat\pi_\theta}\Big[\rho_\theta(x)\,R_\varphi(x_{\text{prompt}}, x) - \beta\,D_{\mathrm{KL}}(\hat\pi_\theta \,\|\, \pi_\theta)\Big]$$
+    with the ratio
+    $$\rho_\theta(x) = \frac{\pi_\theta(x \mid x_{\text{prompt}})}{\hat\pi_\theta(x \mid x_{\text{prompt}})},$$
+    what is the role of $\rho_\theta$?
+  choices:
+    - 'An importance-sampling weight: it corrects for the samples coming from the old policy $\hat\pi_\theta$ while we optimize the current $\pi_\theta$, so the same samples can be reused for several updates.'
+    - 'A learning-rate schedule that shrinks the step when the policy changes.'
+    - 'A normalization that keeps the reward $R_\varphi$ between 0 and 1.'
+    - 'It measures how far $\pi_\theta$ is from $\hat\pi_\theta$, which is why no KL term would be needed.'
+  answer: [0]
+  explanation: |
+    12b p. 37: $\mathbb E_{x\sim p}[f(x)] = \mathbb E_{x\sim q}\big[\tfrac{p(x)}{q(x)}f(x)\big]$; with $p = \pi_\theta$ and $q = \hat\pi_\theta$ the expected reward of
+    the **new** policy is estimated from samples of the **old** one ⇒ no fresh samples after every step (sample efficiency, the third
+    weakness of plain policy gradient, p. 36). It is not a step-size rule or a reward normalization; and the ratio alone does not keep
+    the policies close — that is the KL term's job (and the estimate becomes unreliable when the ratio gets large).
+  sources:
+    - {kind: lecture, pdf: lectures/12/lecture12b_llms.pdf, page: 37, label: "12b p. 37"}
+    - {kind: exam, pdf: exam/final-exam-2025-solutions.pdf, page: 24, label: "Final 2025 Q48 (open)"}
+  added: 2026-12-15
+
+- id: style-12b-ppo-kl
+  type: mcq
+  origin: exam_style
+  lecture: "12b"
+  themes: [post-training]
+  priority: core
+  front: |
+    *(PPO, Final 2025 Q48b)* Why does the PPO objective subtract $\beta\,D_{\mathrm{KL}}\big(\hat\pi_\theta(\cdot \mid x_{\text{prompt}}) \,\|\, \pi_\theta(\cdot \mid x_{\text{prompt}})\big)$?
+  choices:
+    - 'It keeps the new policy close to the old one (a soft trust region): updates stay small, the importance-sampling estimate stays valid, and the model does not forget pretraining or learn to output meaningless reward-hacking text.'
+    - 'It pushes the new policy as far as possible from the old one, to explore.'
+    - 'It is the cross-entropy loss on the human demonstrations, added to keep SFT behaviour.'
+    - 'It regularizes the reward model $R_\varphi$ so that it does not overfit the rankings.'
+  answer: [0]
+  explanation: |
+    12b p. 38: plain policy gradient can make large updates and forget pretraining — the model "can learn to maximize the reward by
+    producing meaningless text". TRPO constrains $\mathbb E[D_{\mathrm{KL}}(\hat\pi_\theta \| \pi_\theta)] \le \delta$; PPO puts the KL in the objective as a
+    penalty. The KL measures how different the two distributions over responses are; it is **subtracted**, so it discourages moving away.
+    It acts on the policy $\pi_\theta$, not on $R_\varphi$ (frozen), and it is not a demonstration loss.
+  sources:
+    - {kind: lecture, pdf: lectures/12/lecture12b_llms.pdf, page: 38, label: "12b p. 38"}
+    - {kind: exam, pdf: exam/final-exam-2025-solutions.pdf, page: 24, label: "Final 2025 Q48 (open)"}
+  added: 2026-12-15
+
+- id: style-12b-ppo-beta
+  type: mcq
+  origin: exam_style
+  lecture: "12b"
+  themes: [post-training]
+  priority: core
+  front: |
+    *(PPO, Final 2025 Q48c)* What happens when the KL weight $\beta$ is too small, and when it is too large?
+  choices:
+    - 'Too small: large, unstable updates, the policy drifts from pretraining and can reward-hack with meaningless text. Too large: the policy barely moves from $\hat\pi_\theta$, little is learned from the reward.'
+    - 'Too small: the policy barely moves. Too large: unstable updates and reward hacking.'
+    - 'Too small or too large: no effect, since the importance ratio already controls the update size.'
+    - 'Too small: the reward model overfits. Too large: the reward model underfits.'
+  answer: [0]
+  explanation: |
+    $\beta$ trades reward against staying close (12b p. 38). $\beta \to 0$ recovers the unconstrained importance-weighted objective: huge
+    steps, the IS estimate breaks down, the model forgets its language ability and exploits the reward model. $\beta$ large: the KL
+    dominates, $\pi_\theta \approx \hat\pi_\theta$, nothing is learned. Same logic as the λ direction in ridge (03d). The swapped option is the
+    classic trap; $\beta$ does not touch the frozen reward model.
+  trap: "Small β = runaway policy; large β = frozen policy."
+  sources:
+    - {kind: lecture, pdf: lectures/12/lecture12b_llms.pdf, page: 38, label: "12b p. 38"}
+    - {kind: exam, pdf: exam/final-exam-2025-solutions.pdf, page: 24, label: "Final 2025 Q48 (open)"}
+  added: 2026-12-15
+
+- id: style-12b-importance-weight
+  type: mcq
+  origin: exam_style
+  lecture: "12b"
+  themes: [post-training, probability]
+  priority: core
+  front: |
+    *(Importance sampling, by hand)* $x \in \{1, 2\}$ with $f(1) = 0$, $f(2) = 10$; target $p = (0.5, 0.5)$, sampling distribution $q = (0.8, 0.2)$.
+    We estimate $\mathbb E_{x\sim p}[f(x)]$ with samples from $q$. Which weight multiplies $f(x)$ for a sample $x = 2$?
+  choices:
+    - '$p(2)/q(2) = 2.5$'
+    - '$q(2)/p(2) = 0.4$'
+    - '$p(2) = 0.5$'
+    - '$1$ (samples from $q$ need no correction)'
+  answer: [0]
+  explanation: |
+    12b p. 37: $\mathbb E_{x\sim p}[f] = \mathbb E_{x\sim q}\big[\tfrac{p(x)}{q(x)}f(x)\big]$. $x = 2$ is under-sampled by $q$ ($0.2 < 0.5$), so each such
+    sample counts $2.5$ times. Check: $\mathbb E_q[(p/q)f] = 0.2 \cdot 2.5 \cdot 10 = 5 = \mathbb E_p[f]$. The inverted ratio and "no correction"
+    give the biased answers $0.8$ and $2$. In PPO: $p = \pi_\theta$ (new policy), $q = \hat\pi_\theta$ (old policy that generated the samples).
+  sources:
+    - {kind: lecture, pdf: lectures/12/lecture12b_llms.pdf, page: 37, label: "12b p. 37"}
+  added: 2026-12-15
+
+- id: style-12b-trpo-vs-ppo
+  type: tf
+  origin: exam_style
+  lecture: "12b"
+  themes: [post-training]
+  priority: core
+  front: |
+    *(TRPO vs PPO)* TRPO maximizes the importance-weighted reward subject to a constraint on the expected KL divergence between the old and
+    new policies; PPO replaces this hard constraint by a penalty $-\beta\,D_{\mathrm{KL}}$ in the objective.
+  answer: true
+  explanation: |
+    12b p. 38: TRPO = "max … subject to $\mathbb E[D_{\mathrm{KL}}(\hat\pi_\theta(\cdot \mid x_{\text{prompt}}) \| \pi_\theta(\cdot \mid x_{\text{prompt}}))] \le \delta$" (trust
+    region, awkward to optimize — the original work linearizes it); PPO = "penalty-based instead of hard constraints". Same relation as the
+    constrained vs penalized forms of ridge / lasso (03d): a constraint level $\delta$ ↔ a penalty weight $\beta$.
+  sources:
+    - {kind: lecture, pdf: lectures/12/lecture12b_llms.pdf, page: 38, label: "12b p. 38"}
+  added: 2026-12-15
