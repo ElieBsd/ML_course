@@ -469,6 +469,15 @@ Questions already identified during sessions (non-exhaustive — the index in st
 - 10b p. 32: the message matters, not the log computation: K-means = max-likelihood of a GMM with Σₖ = I, equal weights, hard zₙₖ ∈ {0, 1} (slide drops a ½); each hidden assumption ↔ one limitation of slides 27–31.
 - 10b p. 34: GMM as a two-step generative story (Z ∼ Cat(π), then x | Z = k ∼ 𝒩(μₖ, Σₖ)); Σₖ = shape/size, Mahalanobis term reduces to ‖x − μₖ‖² for Σ = I; slide writes d/2 for D/2. Parameter count: (K − 1) + KD + K·D(D + 1)/2 full, **KD + 2K − 1** isotropic (2022 Q12; options with N are traps).
 
+**Week 11 (11a + 11b caught up ~2026-12-05/06, in another session):** no confusions recorded.
+
+**Week 12 (12a caught up 2026-12-11, 12b by 2026-12-15; slides he asked about):**
+- 12a p. 2: why words need a numerical representation; one-hot (huge, all words equidistant/orthogonal ⇒ no semantics) vs dense learned embedding in ℝᴷ (K ≪ |𝒱|; 2016 Q18).
+- 12a p. 3: **word vs context word** = row vs column role of the D × N co-occurrence matrix (center word vs its neighbours in the window); N = D for window contexts, N = #documents if context = document; same structure as 11b (movies × users), each word gets a W row and a Z row.
+- 12a p. 4–5: log counts (not raw: 2019 Q26), x_dn ≈ W_d:ᵀZ_n:, sum over Ω only, K ≪ D compresses ⇒ semantics; GloVe weight f_dn = min{1, (n_dn/n_max)^α} is on **raw** counts (down-weights rare noisy pairs, caps frequent ones, f(0) = 0); only GloVe stores the co-occurrence matrix (2019 Q27).
+- 12a p. 6–13 seen fast, surface level only: skip-gram direction (context from center word, 2022) and FastText = supervised / bag-of-words / linear with fixed word vectors need cards.
+- 12b p. 4: he had forgotten what a **one-hot** vector is and needed the transformer-block refresher (SA mixes between tokens, MLP per token, residual + pre-LN): one-hot × embedding matrix = row lookup.
+
 ### 8.5 Starter theme vocabulary
 `ml-basics`, `linear-regression`, `loss-functions`, `convexity`, `optimization`, `gradient-descent`, `sgd`, `subgradients`, `constrained-optimization`, `least-squares`, `overfitting`, `polynomial-features`, `mle`, `probability`, `regularization`, `ridge`, `lasso`, `generalization`, `model-selection`, `cross-validation`, `bias-variance`. Extend as lectures progress (classification, logistic-regression, svm, knn, kernels, neural-nets, …).
 
