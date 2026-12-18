@@ -188,6 +188,20 @@ lectures:
     pdf: lectures/12/lecture12b_llms.pdf
     annotated_pdf: null    # Jaggi: none published (as of 2026-12-15)
     sheet: docs/lectures/12-text-llms.md
+  - id: "13a"
+    week: 13
+    title: "Self-supervised Learning"
+    date: 2026-12-08
+    pdf: lectures/13/lecture13a_self_supervised.pdf
+    annotated_pdf: null    # Jaggi: none published (as of 2026-12-18)
+    sheet: docs/lectures/13-self-supervised-generative.md
+  - id: "13b"
+    week: 13
+    title: "Generative Models: GANs and Diffusion"
+    date: 2026-12-09
+    pdf: lectures/13/lecture13b_generative.pdf
+    annotated_pdf: null    # Jaggi: none published (as of 2026-12-18)
+    sheet: docs/lectures/13-self-supervised-generative.md
 
 # Controlled theme vocabulary (SPEC §8.5). Extend when new lectures need it.
 themes:
@@ -232,3 +246,6 @@ themes:
   - {id: text-representation, label: "Text representation (word & sentence vectors)"}
   - {id: llm, label: "Language models & LLMs"}
   - {id: post-training, label: "LLM post-training (SFT, RLHF, PPO)"}
+  - {id: self-supervised, label: "Self-supervised & contrastive learning"}
+  - {id: generative, label: "Generative models & GANs"}
+  - {id: diffusion, label: "Diffusion models"}

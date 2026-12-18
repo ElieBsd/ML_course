@@ -1,0 +1,93 @@
+# Official past-exam questions whose primary lecture is 13a (self-supervised learning: BERT / masked LM, contrastive learning) —
+# stems and choices verbatim. Answers read from the ticked boxes of the rendered solution pages (2026-12-18).
+# Written 2026-12-18 (week-13 content session). "13a slide N" = PDF page N+1.
+
+- id: exam-2025-q30
+  type: tf
+  origin: exam_official
+  lecture: "13a"
+  also_lectures: ["12b"]
+  themes: [self-supervised, llm]
+  priority: core
+  front: |
+    *(BERT)* BERT is trained using a causal Next Token Prediction objective, similar to GPT models, but unlike GPT models, also optimizes a Next Sentence Prediction objective.
+  answer: false
+  explanation: |
+    Official solution: False — BERT uses **Masked Language Modelling** (MLM) and **Next Sentence Prediction** (NSP), which are
+    non-causal: the model sees both left and right context. GPT models use causal next-token prediction. The NSP half of the statement
+    is right; the trap is "causal next-token prediction": BERT's encoder has no causal mask (13a slide 4) and its first objective
+    predicts the selected (mostly masked) tokens from both sides (slides 3, 6).
+  trap: "BERT = MLM + NSP, bidirectional; GPT = causal next-token."
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2025-solutions.pdf, page: 15, label: "Final 2025 Q30"}
+    - {kind: lecture, pdf: lectures/13/lecture13a_self_supervised.pdf, page: 7, label: "13a slide 6"}
+  added: 2026-12-18
+
+- id: exam-2024-q21
+  type: mcq
+  origin: exam_official
+  lecture: "13a"
+  themes: [self-supervised]
+  priority: core
+  front: |
+    Consider a contrastive learning setup with an encoder $f_\theta$ that outputs normalized embeddings of images. During training, each image $x$ is augmented
+    twice to create views $x_i, x'_i$. The contrastive loss is then defined as
+    $$\mathcal L(\theta) = -\sum_{i=1}^{N} \log \frac{\exp\!\big(f_\theta(x_i)^\top f_\theta(x'_i)/\tau\big)}{\sum_{k=1}^{N} \mathbb 1_{k\neq i} \exp\!\big(f_\theta(x_i)^\top f_\theta(x_k)/\tau\big)},$$
+    where $\tau$ is the temperature parameter and $N$ denotes the batch of size. Which of the following statements is FALSE?
+  choices:
+    - 'To achieve optimal performance, all possible image augmentations should be applied with equal probability during training.'
+    - 'Two different random crops of the same image should produce similar embeddings, while crops from different images should produce dissimilar embeddings.'
+    - 'The quality of learned representations depends heavily on the choice of image augmentations, which should preserve semantically meaningful features while varying nuisance factors.'
+    - 'The temperature parameter $\tau$ controls the sensitivity of the model to hard vs. easy negative examples.'
+  answer: [0]
+  explanation: |
+    Official solution: not all augmentations are equally useful — they must be **chosen** for the data domain and downstream task; some
+    destroy semantic information (e.g. vertical flips of natural images). The augmentations, and how often they are applied, encode the
+    invariances we want the model to learn. The three other statements are true: crops of the same image are positives, crops of
+    other images negatives (13a slides 10, 15); SimCLR's study found crop + colour distortion to be the key combination (slide 14);
+    a lower $\tau$ sharpens the softmax and puts more weight on hard negatives (slide 13).
+  trap: "Augmentations are a design choice (which invariances to learn), not 'apply everything equally'."
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2024-solutions.pdf, page: 11, label: "Final 2024 Q21"}
+    - {kind: lecture, pdf: lectures/13/lecture13a_self_supervised.pdf, page: 15, label: "13a slide 14"}
+  added: 2026-12-18
+
+- id: exam-2024-q28
+  type: tf
+  origin: exam_official
+  lecture: "13a"
+  themes: [self-supervised, llm]
+  priority: core
+  front: |
+    *(Masked Language Models)* BERT-style masked language models cannot be used for autoregressive generation of text.
+  answer: false
+  explanation: |
+    Official solution: False. BERT is not *designed* for autoregressive generation, but it can be adapted: put a [MASK] token at the end
+    of the sequence, let the model predict it, replace the [MASK] by the predicted token, append a new [MASK], feed the sequence back,
+    and so on. "Cannot" is too strong — it is inefficient and not what BERT was trained for (13a slide 3: next-token prediction is the
+    natural way to continue a prompt).
+  trap: "Not designed for ≠ cannot be used for."
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2024-solutions.pdf, page: 14, label: "Final 2024 Q28"}
+    - {kind: lecture, pdf: lectures/13/lecture13a_self_supervised.pdf, page: 4, label: "13a slide 3"}
+  added: 2026-12-18
+
+- id: exam-2024-q35
+  type: tf
+  origin: exam_official
+  lecture: "13a"
+  themes: [self-supervised]
+  priority: core
+  front: |
+    *(Masked Language Models)* In BERT-style masked language modeling, if we mask multiple tokens in a sentence during pre-training, the prediction of a masked
+    token is independent of the predictions of other masked tokens, conditioned on the context.
+  answer: true
+  explanation: |
+    Official solution: True. In one forward pass BERT predicts all masked tokens **in parallel**: the prediction at each masked
+    position comes from its own output vector, which depends on the visible context and on the [MASK] tokens at the other positions,
+    but **not on what the model predicts** there. Autoregressive models (GPT) instead predict tokens one after the other, each
+    conditioned on the previous ones (13a slides 3–4).
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2024-solutions.pdf, page: 15, label: "Final 2024 Q35"}
+    - {kind: lecture, pdf: lectures/13/lecture13a_self_supervised.pdf, page: 5, label: "13a slide 4"}
+  added: 2026-12-18

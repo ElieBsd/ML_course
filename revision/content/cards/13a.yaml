@@ -1,0 +1,362 @@
+# Lecture 13a — Self-supervised Learning (Jaggi, credits R. West, A. Kosson, O. K. Yüksel; 19 PDF pages).
+# "13a slide N" = printed slide N = PDF page N+1 (Jaggi rule; title page unnumbered). No annotated deck as of 2026-12-18.
+# Written 2026-12-18 (week-13 content session), exam-format tf/mcq only (SPEC §8.2).
+# Officials in exams/13a.yaml already cover: BERT is not causal next-token prediction (2025 Q30), BERT can be adapted to
+# autoregressive generation (2024 Q28), masked tokens predicted in parallel / independently (2024 Q35), contrastive learning:
+# augmentations must be chosen, crops of the same image similar, τ and hard negatives (2024 Q21).
+# Own cards below: pretext task, encoder without causal mask, 15 % / 80-10-10 masking (12 % overall), why not mask everything, MLM
+# loss positions, [CLS] for NSP / sentence classification, position embeddings vs permutation equivariance, collapse, BYOL target
+# (EMA, no negatives), projection head (h vs z), 2B − 2 negatives, NT-Xent value of a collapsed encoder, negatives = other images,
+# temperature amplifies the ranking, CLIP zero-shot.
+# §8.4 "Week 13": questions asked during the 13a catch-up (2026-12-17) — encoder vs decoder mask and contextual vectors (slide 4),
+# [CLS]/[SEP]/segment/position embeddings (slide 5), 80 % "of the 15 %" (slide 6), collapse and BYOL (slide 9), projection head
+# (slide 11), what an augmented view is, NT-Xent and positives vs negatives (slide 12).
+# Augmentation catalogue (slide 14), crop geometry (slide 15), image pretext-task examples (slide 2): no own card (2024 Q21 covers
+# augmentations; the rest is illustrative).
+
+- id: style-13a-pretext-task
+  type: mcq
+  origin: exam_style
+  lecture: "13a"
+  themes: [self-supervised]
+  priority: core
+  front: |
+    *(Self-supervised learning)* A network is pretrained to predict by how much an unlabelled image was rotated (0°, 90°, 180°, 270°),
+    then its representation is reused for bird-species classification. Which statement is correct?
+  choices:
+    - 'Rotation prediction is the pretext task: its targets are produced by the transformation itself, no human labels are needed; species classification is the downstream task.'
+    - 'Rotation prediction is the downstream task and species classification is the pretext task.'
+    - 'The rotation labels must be annotated by humans, since the network cannot know the true orientation.'
+    - 'Self-supervised pretraining removes the need for any labelled data in the downstream task.'
+  answer: [0]
+  explanation: |
+    13a slide 1: a transformation $g(x) = (x_\text{in}, x_\text{out})$ of an **unlabelled** example supplies both input and target; learning
+    $f: x_\text{in} \mapsto \hat x_\text{out}$ is the **pretext** ("fake") task. Here we applied the rotation ourselves, so we know the target for free.
+    **Transfer learning** then reuses the representation on the **downstream** task "often with fewer labelled examples" — fewer, not zero
+    (zero labels is only the special case of CLIP zero-shot, slide 17). The roles are not swapped: the downstream task is the one we care about.
+  sources:
+    - {kind: lecture, pdf: lectures/13/lecture13a_self_supervised.pdf, page: 2, label: "13a slide 1"}
+    - {kind: lecture, pdf: lectures/13/lecture13a_self_supervised.pdf, page: 3, label: "13a slide 2"}
+  added: 2026-12-18
+
+- id: style-13a-encoder-attention
+  type: tf
+  origin: exam_style
+  lecture: "13a"
+  also_lectures: ["12b"]
+  themes: [self-supervised, transformers]
+  priority: core
+  front: |
+    *(BERT)* Like GPT, BERT applies a causal mask in self-attention: the output vector at position $i$ only depends on the tokens at positions $1, \dots, i$.
+  answer: false
+  explanation: |
+    13a slide 4: BERT is an **encoder-only** transformer with **no causal mask** — every token attends to every other token, on **both
+    sides** ("Bidirectional"). It returns one **contextual** vector per input token: the vector of "bank" differs in "the bank of the river"
+    and "the bank closed", even though the words that disambiguate it come *after*. The causal mask belongs to GPT-style decoders (12b),
+    which must not see the token they predict. Masked LM (slide 3) needs both sides of the [MASK].
+  trap: "Encoder = no causal mask, both sides; decoder (GPT) = prefix only."
+  sources:
+    - {kind: lecture, pdf: lectures/13/lecture13a_self_supervised.pdf, page: 5, label: "13a slide 4"}
+    - {kind: lecture, pdf: lectures/13/lecture13a_self_supervised.pdf, page: 4, label: "13a slide 3"}
+  added: 2026-12-18
+
+- id: style-13a-mask-rate
+  type: mcq
+  origin: exam_style
+  lecture: "13a"
+  themes: [self-supervised]
+  priority: core
+  front: |
+    *(BERT masking)* In BERT's masked-language-modelling pretraining, roughly what fraction of **all** input tokens is shown to the encoder as the [MASK] token?
+  choices:
+    - '12 %'
+    - '15 %'
+    - '80 %'
+    - '1.5 %'
+  answer: [0]
+  explanation: |
+    13a slide 6: **15 %** of the tokens are *selected* (they are the prediction targets). Of the selected ones, **80 %** become [MASK], 10 %
+    a random token, 10 % stay unchanged. So [MASK] covers $0.15 \times 0.80 = 0.12$ = **12 %** of all tokens (and 1.5 % random, 1.5 %
+    unchanged). 15 % is the selection rate, not the [MASK] rate; 80 % is a share *of the selected tokens*; 1.5 % is each of the two
+    minority cases.
+  trap: "80 % of the 15 % selected — not 80 % of the sentence."
+  sources:
+    - {kind: lecture, pdf: lectures/13/lecture13a_self_supervised.pdf, page: 7, label: "13a slide 6"}
+  added: 2026-12-18
+
+- id: style-13a-mask-why-mixed
+  type: mcq
+  origin: exam_style
+  lecture: "13a"
+  themes: [self-supervised]
+  priority: core
+  front: |
+    *(BERT masking)* Why does BERT replace only 80 % of the selected tokens by [MASK], and the other selected tokens by a random token (10 %) or leave them unchanged (10 %)?
+  choices:
+    - 'The [MASK] token never appears in downstream inputs; mixing in real tokens reduces this pretraining/fine-tuning mismatch and forces the model to check every visible token against its context.'
+    - 'To reduce the computational cost of the forward pass.'
+    - 'So that the loss can be computed at every position of the sequence.'
+    - 'To make BERT a causal language model that can generate text.'
+  answer: [0]
+  explanation: |
+    The 80/10/10 recipe (13a slide 6; motivation from the BERT paper, Devlin et al. 2019): at fine-tuning time BERT reads ordinary
+    sentences without [MASK], so a model that only learned "predict at [MASK]" would see a different input distribution. Random and
+    unchanged tokens mean the model cannot know which visible tokens are targets, so it must build a good representation of **every**
+    token. Cost is unchanged (same sequence length); the loss is still computed **only at the selected positions**; the attention is still
+    bidirectional (not causal).
+  notes: "The reason (fine-tuning mismatch) is not written on slide 6; it is the motivation given in the BERT paper (Devlin et al. 2019), cited on the slide."
+  sources:
+    - {kind: lecture, pdf: lectures/13/lecture13a_self_supervised.pdf, page: 7, label: "13a slide 6"}
+  added: 2026-12-18
+
+- id: style-13a-mlm-loss-positions
+  type: tf
+  origin: exam_style
+  lecture: "13a"
+  themes: [self-supervised, loss-functions]
+  priority: core
+  front: |
+    *(BERT MLM loss)* The masked-language-modelling cross-entropy is computed at all selected positions, including the selected tokens that were left unchanged in the input.
+  answer: true
+  explanation: |
+    13a slide 6: "Apply vocabulary cross-entropy at the **selected** positions." The 15 % selected tokens are the targets whatever the
+    encoder saw there ([MASK], a random token, or the original token); the 85 % unselected tokens are given as context and do **not**
+    enter the loss. At each selected position the classifier on the output vector predicts the original token over the whole vocabulary
+    (slide 4).
+  trap: "Targets = the 15 % selected (all three cases), not only the [MASK] positions, not all positions."
+  sources:
+    - {kind: lecture, pdf: lectures/13/lecture13a_self_supervised.pdf, page: 7, label: "13a slide 6"}
+  added: 2026-12-18
+
+- id: style-13a-cls-token
+  type: mcq
+  origin: exam_style
+  lecture: "13a"
+  themes: [self-supervised, transformers]
+  priority: core
+  front: |
+    *(BERT)* Which vector does BERT feed to the binary classifier of Next Sentence Prediction ("does sentence B follow sentence A?"), and to a sentiment classifier at fine-tuning?
+  choices:
+    - 'The final output vector of the [CLS] token placed at the start of the input.'
+    - 'The output vector of the last [SEP] token only for NSP, and the average of all token vectors for sentiment.'
+    - 'The input embedding of [CLS], before the encoder.'
+    - 'The output vector of the first token of sentence B.'
+  answer: [0]
+  explanation: |
+    13a slides 5–7: the input is `[CLS] sentence A [SEP] sentence B [SEP]`. [CLS] is a special token with no meaning of its own; since
+    attention lets it attend to the whole sequence, its **final** vector serves as a summary of the input. NSP (slide 6) and the
+    sentence-pair / single-sentence fine-tuning heads (slide 7) all use it. Its input embedding has seen nothing yet; [SEP] only marks
+    boundaries; token-level tasks (answer span, NER) use the per-token vectors instead.
+  sources:
+    - {kind: lecture, pdf: lectures/13/lecture13a_self_supervised.pdf, page: 6, label: "13a slide 5"}
+    - {kind: lecture, pdf: lectures/13/lecture13a_self_supervised.pdf, page: 7, label: "13a slide 6"}
+    - {kind: lecture, pdf: lectures/13/lecture13a_self_supervised.pdf, page: 8, label: "13a slide 7"}
+  added: 2026-12-18
+
+- id: style-13a-position-embeddings
+  type: mcq
+  origin: exam_style
+  lecture: "13a"
+  also_lectures: ["09a"]
+  themes: [transformers, self-supervised]
+  priority: core
+  front: |
+    *(BERT input)* Each input vector of BERT is the sum token embedding + segment embedding + position embedding.
+    What would happen if the position embeddings were removed?
+  choices:
+    - 'Permuting the input tokens would just permute the output vectors: the encoder could not tell word order apart.'
+    - 'BERT could no longer tell sentence A from sentence B.'
+    - 'Nothing: self-attention already knows the order of the tokens.'
+    - 'The encoder could no longer attend to tokens on the right.'
+  answer: [0]
+  explanation: |
+    13a slide 5: the **position** embedding tells the model where a token sits; the **segment** embedding ($E_A$ or $E_B$) tells which
+    sentence it belongs to (removing it is the second option, not this one). Self-attention plus a per-token MLP is
+    **permutation-equivariant** (09a): with no position information, "dog bites man" and "man bites dog" give the same vectors, only
+    reordered. Removing positions does not create a causal mask; bidirectionality comes from the absence of a mask.
+  sources:
+    - {kind: lecture, pdf: lectures/13/lecture13a_self_supervised.pdf, page: 6, label: "13a slide 5"}
+  added: 2026-12-18
+
+- id: style-13a-collapse
+  type: tf
+  origin: exam_style
+  lecture: "13a"
+  themes: [self-supervised]
+  priority: core
+  front: |
+    *(Joint embedding)* If an encoder is trained **only** to make the embeddings of two augmented views of the same image equal, $f(x_1) \approx f(x_2)$,
+    a constant encoder $f(x) = c$ reaches the minimum of this loss.
+  answer: true
+  explanation: |
+    13a slides 8–9 (**collapse**): $f(x) = c$ gives $f(x_1) = f(x_2)$ for every pair, so the invariance loss is exactly 0 — yet the
+    embeddings cannot distinguish one image from another (all points on the same spot of the sphere). The loss only says "views of
+    the same image must agree", never "different images must differ". Remedies: **contrastive** learning with negatives (SimCLR,
+    slides 10–12) or **non-contrastive** tricks such as BYOL's moving target network.
+  trap: "Invariance alone has a trivial solution: you need negatives or an asymmetric trick."
+  sources:
+    - {kind: lecture, pdf: lectures/13/lecture13a_self_supervised.pdf, page: 10, label: "13a slide 9"}
+    - {kind: lecture, pdf: lectures/13/lecture13a_self_supervised.pdf, page: 9, label: "13a slide 8"}
+  added: 2026-12-18
+
+- id: style-13a-byol-target
+  type: mcq
+  origin: exam_style
+  lecture: "13a"
+  themes: [self-supervised]
+  priority: core
+  front: |
+    *(BYOL)* How does BYOL avoid representation collapse?
+  choices:
+    - 'An online network predicts the embedding of the other view computed by a target network, whose weights are an exponential moving average of the online weights; no negative pairs are used.'
+    - 'It adds negative pairs from other images of the batch to the loss, like SimCLR.'
+    - 'The target network is trained by gradient descent on the same loss as the online network.'
+    - 'It uses a large temperature in a softmax over the batch.'
+  answer: [0]
+  explanation: |
+    13a slide 9: BYOL (Bootstrap Your Own Latent) is **non-contrastive** — no negatives. Its asymmetry: the **online** network is trained
+    by gradient to predict the **target** network's embedding of the other view; the target weights are **not** trained by gradient but
+    follow the online weights as an **exponential moving average** ($\theta_\text{target} \leftarrow \beta\,\theta_\text{target} + (1-\beta)\,\theta_\text{online}$, $\beta$ close to 1).
+    The slowly moving target prevents the trivial constant solution in practice (an empirical fact; the slide gives no proof).
+    Negatives and temperature belong to SimCLR.
+  trap: "BYOL: no negatives; target = EMA, not gradient."
+  notes: "The EMA update formula is not written on slide 9 (only 'exponential moving average of the online encoder weights'); written here like the EMA of 13b slide 23."
+  sources:
+    - {kind: lecture, pdf: lectures/13/lecture13a_self_supervised.pdf, page: 10, label: "13a slide 9"}
+  added: 2026-12-18
+
+- id: style-13a-projection-head
+  type: tf
+  origin: exam_style
+  lecture: "13a"
+  themes: [self-supervised]
+  priority: core
+  front: |
+    *(SimCLR)* SimCLR computes the contrastive loss on the projection $z = f_2(h)$, but for downstream tasks it reuses the encoder output $h = f_1(x)$ and discards the projector $f_2$.
+  answer: true
+  explanation: |
+    13a slide 11: view → encoder → representation $h = f_1(x)$ → projector → projection $z = f_2(h)$; both are trained jointly with the loss
+    on $z$, and "for downstream tasks, reuse the encoder output $h$". Intuition (SimCLR paper): the contrastive loss makes $z$ invariant to the
+    augmentations and throws away information such as colour or orientation that a downstream task may need; the projector absorbs
+    this loss so that $h$ stays richer — like using the penultimate layer of a pretrained classifier.
+  trap: "Downstream uses h (encoder), not z (projection)."
+  notes: "Why the projector helps is not on slide 11; intuition from the SimCLR paper (Chen et al. 2020), cited on the slide."
+  sources:
+    - {kind: lecture, pdf: lectures/13/lecture13a_self_supervised.pdf, page: 12, label: "13a slide 11"}
+  added: 2026-12-18
+
+- id: style-13a-negatives-count
+  type: mcq
+  origin: exam_style
+  lecture: "13a"
+  themes: [self-supervised]
+  priority: core
+  front: |
+    *(SimCLR, by hand)* A batch contains $B = 64$ images and each image gives two augmented views. In the NT-Xent loss, how many **negatives** does each anchor view have?
+  choices:
+    - '126'
+    - '127'
+    - '63'
+    - '128'
+  answer: [0]
+  explanation: |
+    13a slide 12: $2B = 128$ views. The denominator sums over $k \neq i$: all views except the anchor itself, i.e. $2B - 1 = 127$ terms,
+    of which **1 positive** (the other view of the same image) and $2B - 2 = 126$ **negatives**. 127 forgets that the positive is in the
+    sum; 63 counts only images ($B - 1$) instead of views; 128 includes the anchor itself (excluded: $s_{ii} = 1$ always).
+  trap: "One positive and 2B − 2 negatives per anchor."
+  sources:
+    - {kind: lecture, pdf: lectures/13/lecture13a_self_supervised.pdf, page: 13, label: "13a slide 12"}
+  added: 2026-12-18
+
+- id: style-13a-ntxent-collapse
+  type: mcq
+  origin: exam_style
+  lecture: "13a"
+  themes: [self-supervised, loss-functions]
+  priority: core
+  front: |
+    *(NT-Xent, by hand)* With $s_{ik}$ the cosine similarity of projections $z_i, z_k$ and temperature $\tau$, SimCLR's loss for anchor $i$ with positive $j$ is
+    $$\ell_{i,j} = -\log \frac{\exp(s_{ij}/\tau)}{\sum_{k\neq i}\exp(s_{ik}/\tau)}.$$
+    If the encoder collapses (all $z$ equal), what is $\ell_{i,j}$ for a batch of $B$ images ($2B$ views)?
+  choices:
+    - '$\log(2B-1)$'
+    - '$0$'
+    - '$\log(2B-2)$'
+    - '$1/\tau$'
+  answer: [0]
+  explanation: |
+    Collapse gives $s_{ik} = 1$ for every pair, so every term is $e^{1/\tau}$: the fraction is $e^{1/\tau} / \big((2B-1)\,e^{1/\tau}\big) = 1/(2B-1)$ and
+    $\ell = \log(2B-1)$ — the loss of a uniform guess among the $2B-1$ candidates, far from the minimum. This is why the negatives prevent
+    collapse (13a slides 9, 12). The loss is a **softmax cross-entropy** whose correct "class" is the positive partner. 0 would need all the
+    probability on the positive; $2B-2$ forgets the positive in the denominator; $\tau$ cancels.
+  sources:
+    - {kind: lecture, pdf: lectures/13/lecture13a_self_supervised.pdf, page: 13, label: "13a slide 12"}
+  added: 2026-12-18
+
+- id: style-13a-false-negatives
+  type: tf
+  origin: exam_style
+  lecture: "13a"
+  themes: [self-supervised]
+  priority: core
+  front: |
+    *(SimCLR)* If a batch contains two different photos of cats, SimCLR treats views of these two photos as a positive pair because they show the same class.
+  answer: false
+  explanation: |
+    SimCLR uses **no labels**: the only positive of an anchor is the other augmented view of the **same image** (13a slides 10, 12).
+    Views of every other image are negatives, even if they show the same kind of object ("false negatives"). The model learns to tell
+    each **image** apart from the others (instance discrimination); semantic classes emerge because the encoder must find features
+    that survive crops and colour changes.
+  trap: "Positive = same image, not same class."
+  sources:
+    - {kind: lecture, pdf: lectures/13/lecture13a_self_supervised.pdf, page: 11, label: "13a slide 10"}
+    - {kind: lecture, pdf: lectures/13/lecture13a_self_supervised.pdf, page: 13, label: "13a slide 12"}
+  added: 2026-12-18
+
+- id: style-13a-temperature
+  type: mcq
+  origin: exam_style
+  lecture: "13a"
+  themes: [self-supervised]
+  priority: core
+  front: |
+    *(Temperature)* In the NT-Xent loss the cosine similarities of an anchor are fixed: positive 0.8, negatives 0.6 and 0.2.
+    The temperature is lowered from $\tau = 0.5$ to $\tau = 0.1$. Which statement is correct?
+  choices:
+    - 'The softmax becomes sharper and amplifies the existing ranking: the positive (already the closest) gets more probability and the hard negative (0.6) keeps far more weight than the easy one (0.2).'
+    - 'The softmax becomes flatter: all candidates get closer to equal probability.'
+    - 'The cosine similarities increase, since they are divided by a smaller number.'
+    - 'Lowering τ always increases the probability of the positive, whatever the similarities.'
+  answer: [0]
+  explanation: |
+    13a slide 13: the probabilities go from 50.7 / 34.0 / 15.3 % ($\tau = 0.5$) to 87.9 / 11.9 / 0.2 % ($\tau = 0.1$). Dividing by a small $\tau$
+    stretches the differences between similarities, so the softmax concentrates on the top of the ranking and the easy negative
+    (0.2) almost disappears: the gradient focuses on **hard negatives** (2024 Q21). A larger $\tau$ flattens the softmax. The cosines
+    themselves do not change. "Always" is false: if a negative had the highest similarity, lowering $\tau$ would give that wrong match **more** probability.
+  sources:
+    - {kind: lecture, pdf: lectures/13/lecture13a_self_supervised.pdf, page: 14, label: "13a slide 13"}
+  added: 2026-12-18
+
+- id: style-13a-clip-zero-shot
+  type: mcq
+  origin: exam_style
+  lecture: "13a"
+  themes: [self-supervised]
+  priority: core
+  front: |
+    *(CLIP)* How does CLIP classify an image into classes it was never given labelled examples of ("zero-shot")?
+  choices:
+    - 'It encodes a text prompt per class ("A photo of a bird.", …) and picks the class whose prompt embedding has the highest cosine similarity with the image embedding.'
+    - 'It fine-tunes the image encoder on a few labelled images of each new class.'
+    - 'It trains a new linear classifier on top of the image embeddings, using the class names as labels.'
+    - 'It generates a caption for the image and checks which class name the caption contains.'
+  answer: [0]
+  explanation: |
+    13a slides 16–17: CLIP trains an image encoder and a text encoder **contrastively** on image–caption pairs — in a batch, the matching
+    (diagonal) pairs must score higher than the mismatched ones — so both live in a **shared embedding space**. Zero-shot: encode one
+    prompt per candidate class, encode the image once, take the most similar prompt. **No labelled examples** of the target classes
+    are used; fine-tuning on a few is few-shot; training a classifier needs labels; CLIP does not generate captions.
+  sources:
+    - {kind: lecture, pdf: lectures/13/lecture13a_self_supervised.pdf, page: 18, label: "13a slide 17"}
+    - {kind: lecture, pdf: lectures/13/lecture13a_self_supervised.pdf, page: 17, label: "13a slide 16"}
+  added: 2026-12-18

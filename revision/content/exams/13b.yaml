@@ -1,0 +1,188 @@
+# Official past-exam questions whose primary lecture is 13b (generative models: GANs, diffusion) — stems and choices verbatim.
+# Answers read from the ticked boxes of the rendered solution pages (2026-12-18).
+# Written 2026-12-18 (week-13 content session). "13b slide N" = PDF page N+1. Open questions 2025 Q51 (forward marginals) and
+# 2023 Q39–Q42 (diffusion forward/backward, score matching) stay open-excluded; their results are in style-13b-* cards.
+
+- id: exam-2025-q28
+  type: mcq
+  origin: exam_official
+  lecture: "13b"
+  themes: [generative]
+  priority: core
+  front: |
+    *(GANs)* Recall that in a Generative Adversarial Network (GAN), the generator $G$ and discriminator $D$ play a minimax game defined by the function
+    $$\begin{aligned}\mathcal L(D, G) &= \mathbb E_{x\sim p_\text{data}}[\log D(x)]\\ &\quad + \mathbb E_{z\sim p_z}[\log(1 - D(G(z)))]\\ &= \int_x p_\text{data}(x)\log D(x)\,dx\\ &\quad + \int_z p_z(z)\log(1 - D(G(z)))\,dz\\ &= \int_x p_\text{data}(x)\log D(x)\\ &\qquad + p_g(x)\log(1 - D(x))\,dx,\end{aligned}$$
+    where $p_\text{data}$ is the data distribution, $p_z$ is the noise distribution, and $p_g$ is the distribution induced by the generator $G$. Let us fix the
+    generator $G$ and consider the optimal discriminator $D^*$ that maximizes $\mathcal L(D, G)$ for this fixed $G$. Assuming $p_\text{data}(x)$ and $p_g(x)$ are
+    nonzero for every $x$, which of the following expressions correctly represents $D^*(x)$?
+  choices:
+    - '$\dfrac{p_g(x)}{p_\text{data}(x) + p_g(x)}$'
+    - '$\dfrac12$'
+    - '$\dfrac{p_\text{data}(x)}{p_\text{data}(x) + p_g(x)}$'
+    - '$\dfrac{p_\text{data}(x)}{p_\text{data}(x) - p_g(x)}$'
+    - '$\dfrac{p_\text{data}(x)}{p_g(x)}$'
+  answer: [2]
+  explanation: |
+    Official solution: maximize the integrand pointwise. With $y = D(x)$, $f(y) = p_\text{data}(x)\log y + p_g(x)\log(1-y)$ has
+    $f'(y) = p_\text{data}/y - p_g/(1-y)$ and $f''(y) = -p_\text{data}/y^2 - p_g/(1-y)^2 < 0$ (concave on $(0, 1)$), so $f' = 0$ gives the maximum
+    $D^*(x) = p_\text{data}(x)/(p_\text{data}(x) + p_g(x))$ (13b slide 28, "optional material"). The first option swaps data and generator; $\tfrac12$ is
+    only the value at equilibrium ($p_g = p_\text{data}$); the last two are not probabilities in $[0, 1]$.
+  trap: "D* = p_data / (p_data + p_g); ½ only when p_g = p_data."
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2025-solutions.pdf, page: 14, label: "Final 2025 Q28"}
+    - {kind: lecture, pdf: lectures/13/lecture13b_generative.pdf, page: 29, label: "13b slide 28"}
+  added: 2026-12-18
+
+- id: exam-2025-q36
+  type: tf
+  origin: exam_official
+  lecture: "13b"
+  themes: [diffusion]
+  priority: core
+  front: |
+    *(Diffusion)* In Denoising Score Matching for Diffusion Models, minimizing the error in predicting the added noise $\xi_t$ at time-step $t$ is equivalent to matching the score function $\nabla_x \log p_t(x)$.
+  answer: true
+  explanation: |
+    Official solution: True. Minimizing $\mathbb E_{X_t}\|s_\theta(t, X_t) - \nabla\log p_t(X_t)\|^2$ is equivalent to minimizing
+    $\mathbb E_{X_0}\mathbb E_{X_t\mid X_0}\|s_\theta(t, X_t) - \nabla\log p(X_t \mid X_0)\|^2$ (same minimizer, 13b slide 17). With
+    $X_t = \alpha^t X_0 + \sqrt{1-\alpha^{2t}}\,\xi_t$, $\nabla\log p(X_t \mid X_0) = -\xi_t/\sqrt{1-\alpha^{2t}}$; parameterizing $s_\theta = -\hat\xi_\theta/\sqrt{1-\alpha^{2t}}$ turns
+    the loss into $\mathbb E\|\hat\xi_\theta(t, X_t) - \xi_t\|^2$ up to a positive factor (slide 18): predicting the noise = learning the score.
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2025-solutions.pdf, page: 16, label: "Final 2025 Q36"}
+    - {kind: lecture, pdf: lectures/13/lecture13b_generative.pdf, page: 19, label: "13b slide 18"}
+  added: 2026-12-18
+
+- id: exam-2024-q22
+  type: mcq
+  origin: exam_official
+  lecture: "13b"
+  themes: [diffusion]
+  priority: core
+  front: |
+    Consider a diffusion model with forward process $q(x_t \mid x_0) = \mathcal N\big(x_t;\ \sqrt{\alpha_t}\,x_0,\ (1-\alpha_t) I\big)$ where $\alpha_t$ decreases with $t$. Which of the following statements is FALSE?
+  choices:
+    - 'The forward process gradually adds Gaussian noise to the data until reaching a standard normal distribution in the limit of $t \to \infty$.'
+    - 'The backward process can be implemented by training a neural network to predict the noise component that was added to the clean data.'
+    - 'Similar to GANs, diffusion models require training two separate models: one for the forward process and one for the backward process of diffusion.'
+    - 'For training, solving the regression problem of predicting the noise at each timestep is equivalent to solving a denoising score matching problem.'
+  answer: [2]
+  explanation: |
+    Ticked box: the "two separate models" statement is the false one. The **forward** process is fixed by design (Gaussian noising with a
+    chosen schedule, nothing to learn); only the **backward** (denoising) process is learned, by **one** network shared across all time
+    steps (13b slides 12, 19). The other statements are true: the forward process ends in $\mathcal N(0, I)$ (slide 14), the backward
+    process can be implemented by predicting the noise (slide 18), and noise prediction = denoising score matching (slides 17–18, 2025 Q36).
+    This exam uses the DDPM notation $\sqrt{\alpha_t}$ for the lecture's $\alpha^t$ (and $1-\alpha_t$ for $1-\alpha^{2t}$).
+  trap: "Diffusion trains one network; the forward process is not learned."
+  notes: "The official solution TEXT of 2024 Q22 is a slip ('the false statement is that the model must predict the exact noise …'); the ticked box on p. 12 is the 'two separate models' option — kept as the answer."
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2024-solutions.pdf, page: 12, label: "Final 2024 Q22"}
+    - {kind: lecture, pdf: lectures/13/lecture13b_generative.pdf, page: 13, label: "13b slide 12"}
+  added: 2026-12-18
+
+- id: exam-2024-q33
+  type: tf
+  origin: exam_official
+  lecture: "13b"
+  themes: [generative]
+  priority: core
+  front: |
+    *(Generative Adversarial Networks)* In GAN training, if the discriminator achieves perfect classification accuracy on both real and fake samples, this means we have reached the training optimum and training should stop.
+  answer: false
+  explanation: |
+    Official solution: False. A perfect discriminator signals **failure**: the generator's samples are easy to tell apart from real data.
+    At the optimum ($p_g = p_d$) the discriminator cannot do better than $D(x) = \tfrac12$, i.e. **50 % accuracy**, and the game value is
+    $-\log 4$ (13b slide 5). Training should continue (or restart) until the generator improves.
+  trap: "Equilibrium = D fooled (50 %), not D perfect."
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2024-solutions.pdf, page: 15, label: "Final 2024 Q33"}
+    - {kind: lecture, pdf: lectures/13/lecture13b_generative.pdf, page: 6, label: "13b slide 5"}
+  added: 2026-12-18
+
+- id: exam-2022-q10
+  type: mcq
+  origin: exam_official
+  lecture: "13b"
+  themes: [generative, diffusion]
+  priority: core
+  front: |
+    *(Generative Models)* Which of the following is true for Generative Adversarial Networks (GANs) but not Diffusion Models:
+  choices:
+    - 'They gradually remove noise from inputs using a Markov chain.'
+    - 'They use a simple L2 loss function.'
+    - 'They can generate new data from input noise.'
+    - 'They use two different models during training.'
+  answer: [3]
+  explanation: |
+    Official solution: GANs train a **generator and a discriminator**, whereas diffusion models use **one** network that gradually
+    removes noise through a Markov chain (13b slides 3, 12). Both generate data from input noise ($z$ for a GAN, $X_T$ for diffusion), so
+    that option is true for both. The Markov-chain denoising and the simple L2 (noise-regression) loss are properties of diffusion; a
+    GAN has two adversarial losses.
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2022-solutions.pdf, page: 5, label: "Final 2022 Q10"}
+    - {kind: lecture, pdf: lectures/13/lecture13b_generative.pdf, page: 13, label: "13b slide 12"}
+  added: 2026-12-18
+
+- id: exam-2022-q29
+  type: tf
+  origin: exam_official
+  lecture: "13b"
+  themes: [generative]
+  priority: core
+  front: |
+    *(GANs)* Generative Adversarial Networks use the generator and discriminator models during training but only the discriminator for data synthesis.
+  answer: false
+  explanation: |
+    Official solution: False — only the **generator** is used for synthesis: draw $z \sim p_z$, output $G(z)$ (13b slide 4). The
+    discriminator only provides the training signal and is thrown away afterwards.
+  trap: "Synthesis = generator; the discriminator is a training tool."
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2022-solutions.pdf, page: 12, label: "Final 2022 Q29"}
+    - {kind: lecture, pdf: lectures/13/lecture13b_generative.pdf, page: 5, label: "13b slide 4"}
+  added: 2026-12-18
+
+- id: exam-2021-q20
+  type: mcq
+  origin: exam_official
+  lecture: "13b"
+  themes: [generative]
+  priority: core
+  front: |
+    Consider a Generative Adversarial Network (GAN) which successfully produces images of goats. Which of the following statements is false?
+  choices:
+    - 'After the training, the discriminator loss should ideally reach a constant value.'
+    - 'The generator aims to learn the distribution of goat images.'
+    - 'The generator can produce unseen images of goats.'
+    - 'The discriminator can be used to classify images as goat vs non-goat.'
+  answer: [3]
+  explanation: |
+    Official solution: the "goat vs non-goat" statement is false, because the discriminator classifies images into **real or fake**
+    (13b slide 4), not into semantic classes — it has only ever seen (real and generated) goats. The others are true: at equilibrium
+    $D = \tfrac12$ everywhere, so its loss settles at a constant ($\log 4$, slide 5); the generator learns $p_\text{data}$, the distribution of
+    goat images; and sampling new $z$ gives new goats not in the training set.
+  trap: "D answers 'real or generated?', not 'which class?'."
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2021-solutions.pdf, page: 11, label: "Final 2021 Q20"}
+    - {kind: lecture, pdf: lectures/13/lecture13b_generative.pdf, page: 5, label: "13b slide 4"}
+  added: 2026-12-18
+
+- id: exam-2020-q20
+  type: mcq
+  origin: exam_official
+  lecture: "13b"
+  themes: [generative]
+  priority: core
+  front: |
+    Every time you open the website thispersondoesnotexist.com, you see a fake picture of a person that was sampled from the distribution learned by a GAN. Which part of the GAN is deployed on this server?
+  choices:
+    - 'The discriminator.'
+    - 'The generator.'
+    - 'The discriminator and the generator.'
+    - 'Only the last layer of the discriminator.'
+  answer: [1]
+  explanation: |
+    Official solution: only the **generator** needs to be deployed: each page load draws a new noise vector $z$ and shows $G(z)$
+    (13b slide 4). The discriminator is only used during training to give the generator its learning signal.
+  sources:
+    - {kind: exam, pdf: exam/final-exam-2020-solutions.pdf, page: 11, label: "Final 2020 Q20"}
+    - {kind: lecture, pdf: lectures/13/lecture13b_generative.pdf, page: 5, label: "13b slide 4"}
+  added: 2026-12-18

@@ -36,11 +36,11 @@ areas:
   kmeans: 10b (K-means as matrix factorization is on 10b p. 21)
   gmm-em: 10b (GMM model, parameter count) + 11a (EM — responsibilities, monotonicity, convergence)
   matrix-factorization: 11b (recommender MF, SGD, ALS)
-  pca: PCA / SVD — NOT in the 2026 slides (11b has no PCA/SVD part; checked 2026-12-15) → stays pending unless a lecture covers it
+  pca: PCA / SVD — NOT in the 2026 slides (checked 2026-12-15) and out of the 2026 exam scope (staff on Ed #286, 2026-12-15: only this year's materials) → excluded
   text-representation: 12a (co-occurrence MF, GloVe, skip-gram, FastText)
-  llm: 12b (next-token prediction, tokenizers, scaling, post-training); BERT / masked-LM questions need 13a (`transformers` + 13a)
-  self-supervised: week 14
-  generative: week 14 (GANs, diffusion)
+  llm: 12b (next-token prediction, tokenizers, scaling, post-training); BERT / masked-LM questions → 13a
+  self-supervised: 13a (pretext tasks, BERT / masked LM, joint embedding, contrastive / SimCLR, CLIP)
+  generative: 13b (GANs, diffusion)
   bayes-nets: not in the 2026 syllabus
 questions:
 - exam: final-2025
@@ -267,7 +267,8 @@ questions:
   type: mcq
   topic: GAN minimax game
   areas: [generative]
-  status: pending
+  lectures: [13b]
+  status: added
   page: 14
 - exam: final-2025
   q: '29'
@@ -282,7 +283,8 @@ questions:
   type: tf
   topic: BERT training objectives
   areas: [transformers, llm]
-  status: pending
+  lectures: [12b, 13a]
+  status: added
   page: 15
 - exam: final-2025
   q: '31'
@@ -329,7 +331,8 @@ questions:
   type: tf
   topic: denoising score matching
   areas: [generative]
-  status: pending
+  lectures: [13b]
+  status: added
   page: 16
 - exam: final-2025
   q: '37'
@@ -368,7 +371,8 @@ questions:
   type: tf
   topic: PCA and k-means as matrix factorization
   areas: [kmeans, pca]
-  status: pending
+  status: excluded
+  note: 'PCA / SVD: not in the 2026 slides and out of the 2026 exam scope (staff on Ed #286, 2026-12-15).'
   page: 17
 - exam: final-2025
   q: '42'
@@ -607,14 +611,16 @@ questions:
   type: mcq
   topic: contrastive learning
   areas: [self-supervised]
-  status: pending
+  lectures: [13a]
+  status: added
   page: 11
 - exam: final-2024
   q: '22'
   type: mcq
   topic: diffusion forward process
   areas: [generative]
-  status: pending
+  lectures: [13b]
+  status: added
   page: 12
 - exam: final-2024
   q: '23'
@@ -661,7 +667,8 @@ questions:
   type: tf
   topic: BERT cannot generate autoregressively
   areas: [transformers]
-  status: pending
+  lectures: [13a]
+  status: added
   page: 14
 - exam: final-2024
   q: '29'
@@ -700,7 +707,8 @@ questions:
   type: tf
   topic: GAN with perfect discriminator
   areas: [generative]
-  status: pending
+  lectures: [13b]
+  status: added
   page: 15
 - exam: final-2024
   q: '34'
@@ -715,7 +723,8 @@ questions:
   type: tf
   topic: masked LM with several masked tokens
   areas: [transformers]
-  status: pending
+  lectures: [13a]
+  status: added
   page: 15
 - exam: final-2024
   q: '36'
@@ -1206,14 +1215,16 @@ questions:
   type: mcq
   topic: GANs vs diffusion models
   areas: [generative]
-  status: pending
+  lectures: [13b]
+  status: added
   page: 5
 - exam: final-2022
   q: '11'
   type: mcq
   topic: transformations that change PCA
   areas: [pca]
-  status: pending
+  status: excluded
+  note: 'PCA / SVD: not in the 2026 slides and out of the 2026 exam scope (staff on Ed #286, 2026-12-15).'
   page: 6
 - exam: final-2022
   q: '12'
@@ -1356,7 +1367,8 @@ questions:
   type: tf
   topic: 'GAN: which network is deployed'
   areas: [generative]
-  status: pending
+  lectures: [13b]
+  status: added
   page: 12
 - exam: final-2022
   q: '30'
@@ -1704,7 +1716,8 @@ questions:
   type: mcq
   topic: GAN statements
   areas: [generative]
-  status: pending
+  lectures: [13b]
+  status: added
   page: 11
 - exam: final-2021
   q: '21'
@@ -1728,7 +1741,8 @@ questions:
   type: mcq
   topic: SVD of X and XX^T
   areas: [pca]
-  status: pending
+  status: excluded
+  note: 'PCA / SVD: not in the 2026 slides and out of the 2026 exam scope (staff on Ed #286, 2026-12-15).'
   page: 13
 - exam: final-2021
   q: '24'
@@ -1775,7 +1789,8 @@ questions:
   type: tf
   topic: PCA retained variance
   areas: [pca]
-  status: pending
+  status: excluded
+  note: 'PCA / SVD: not in the 2026 slides and out of the 2026 exam scope (staff on Ed #286, 2026-12-15).'
   page: 15
 - exam: final-2021
   q: '30'
@@ -2081,21 +2096,24 @@ questions:
   type: mcq
   topic: deployed part of a GAN
   areas: [generative]
-  status: pending
+  lectures: [13b]
+  status: added
   page: 11
 - exam: final-2020
   q: '21'
   type: mcq
   topic: centered data matrix for PCA
   areas: [pca]
-  status: pending
+  status: excluded
+  note: 'PCA / SVD: not in the 2026 slides and out of the 2026 exam scope (staff on Ed #286, 2026-12-15).'
   page: 12
 - exam: final-2020
   q: '22'
   type: mcq
   topic: 'PCA: which rows to keep'
   areas: [pca]
-  status: pending
+  status: excluded
+  note: 'PCA / SVD: not in the 2026 slides and out of the 2026 exam scope (staff on Ed #286, 2026-12-15).'
   page: 12
 - exam: final-2020
   q: '23'
@@ -2174,7 +2192,8 @@ questions:
   type: tf
   topic: singular values vs eigenvalues of XX^T
   areas: [pca]
-  status: pending
+  status: excluded
+  note: 'PCA / SVD: not in the 2026 slides and out of the 2026 exam scope (staff on Ed #286, 2026-12-15).'
   page: 14
 - exam: final-2020
   q: '33'
@@ -2438,7 +2457,8 @@ questions:
   type: tf
   topic: PCA on two datasets
   areas: [pca]
-  status: pending
+  status: excluded
+  note: 'PCA / SVD: not in the 2026 slides and out of the 2026 exam scope (staff on Ed #286, 2026-12-15).'
   figure: true
   page: 9
 - exam: final-2019
@@ -2557,7 +2577,8 @@ questions:
   type: mcq
   topic: mixed statements (SGD cost, convex sets, hinge, PCA)
   areas: [optimization, svm, pca]
-  status: pending
+  status: excluded
+  note: 'Mixed statements, one needs PCA: PCA / SVD: not in the 2026 slides and out of the 2026 exam scope (staff on Ed #286, 2026-12-15).'
   multi: true
   page: 7
 - exam: final-2018
@@ -2611,7 +2632,8 @@ questions:
   type: mcq
   topic: SVD statements
   areas: [pca]
-  status: pending
+  status: excluded
+  note: 'PCA / SVD: not in the 2026 slides and out of the 2026 exam scope (staff on Ed #286, 2026-12-15).'
   multi: true
   page: 13
 - exam: final-2018
@@ -3052,7 +3074,8 @@ questions:
   type: mcq
   topic: SVD statements
   areas: [pca]
-  status: pending
+  status: excluded
+  note: 'PCA / SVD: not in the 2026 slides and out of the 2026 exam scope (staff on Ed #286, 2026-12-15).'
   multi: true
   page: 5
 - exam: final-2016

@@ -1,0 +1,377 @@
+# Lecture 13b — Generative Models: GANs and Diffusion (Jaggi, credits T. Chavdarova, F. D'Angelo, L. Orlandic; 41 PDF pages).
+# "13b slide N" = printed slide N = PDF page N+1 (Jaggi rule). Slides 27–37 are marked "Optional material". No annotated deck
+# as of 2026-12-18. Formulas read on the extracted slide text (pages 4–23, 28–30) and checked against the 2023/2025 exam solutions.
+# Written 2026-12-18 (week-13 content session), exam-format tf/mcq only (SPEC §8.2).
+# ⚠ Written BEFORE the student caught up 13b (his decision, 2026-12-18: 13b is caught up during the revision period through these
+# cards) → explanations are written to teach the slide, not only to justify the answer.
+# Officials in exams/13b.yaml already cover: optimal discriminator D* = p_d/(p_d + p_g) (2025 Q28), denoising score matching =
+# noise prediction (2025 Q36), diffusion trains one model, the forward process is fixed (2024 Q22), perfect discriminator ≠ optimum
+# (2024 Q33), GANs use two networks / diffusion a simple L2 loss (2022 Q10), only the generator is deployed (2022 Q29, 2020 Q20), the
+# discriminator classifies real vs fake (2021 Q20).
+# Own cards below: explicit vs implicit, quality/speed/diversity trade-off, mode collapse, generator loss term, game value −log 4,
+# alternating updates, conditional GAN, D* by hand, forward marginal X_t | X_0, limit N(0, I), one-step noising, score definition,
+# why the reverse step is intractable, DSM loss = ideal loss + constant, conditional score by hand, training target, sampling cost.
+# Optional slides: only D* (slide 28, asked in 2025) gets a by-hand card; KL/JS, Wasserstein, WGAN, Lipschitz tricks, OT: no card.
+# U-Net details, time embeddings, EMA of weights, applications (slides 20, 23–25): no card (illustrative).
+
+- id: style-13b-explicit-implicit
+  type: tf
+  origin: exam_style
+  lecture: "13b"
+  themes: [generative]
+  priority: core
+  front: |
+    *(Generative models)* Once trained, a GAN lets us evaluate the likelihood $p_g(x)$ that its generator assigns to a given image $x$.
+  answer: false
+  explanation: |
+    13b slide 1: a generative model learns the data distribution $p(x)$. An **explicit** model specifies a density you can evaluate
+    (GMM; autoregressive models such as GPT give the exact likelihood, slide 2). An **implicit** model only gives a way to **draw
+    samples**: a GAN draws $z \sim p_z$ and outputs $G(z)$ (slide 3: "a GAN is an implicit generative model"), but has no formula for
+    $p_g(x)$. Consequence: a GAN cannot be trained by maximum likelihood — the discriminator replaces the likelihood as the training signal.
+  trap: "GAN = implicit: sampling yes, likelihood no."
+  sources:
+    - {kind: lecture, pdf: lectures/13/lecture13b_generative.pdf, page: 2, label: "13b slide 1"}
+    - {kind: lecture, pdf: lectures/13/lecture13b_generative.pdf, page: 4, label: "13b slide 3"}
+  added: 2026-12-18
+
+- id: style-13b-tradeoff
+  type: mcq
+  origin: exam_style
+  lecture: "13b"
+  themes: [generative]
+  priority: core
+  front: |
+    *(Generative models)* Which statement about the trade-off between sample quality, sampling speed and diversity is correct?
+  choices:
+    - 'GANs sample fast and produce sharp images but may miss parts of the data distribution; diffusion models give diverse, high-quality samples but sample slowly.'
+    - 'Diffusion models sample in a single network evaluation, which makes them faster than GANs.'
+    - 'GANs cover all modes of the data distribution, but their samples are blurry.'
+    - 'Diffusion models suffer from mode collapse because they use a discriminator.'
+  answer: [0]
+  explanation: |
+    13b slide 2 (quality / speed / diversity — each family gets two of the three): **GANs** = one forward pass of $G$ (fast), sharp
+    images, but **mode collapse** (missing parts of the distribution). **Diffusion** = diverse and high quality, but generation needs
+    **many repeated denoising steps** (slow, slide 22). Diffusion uses no discriminator (one denoising network, 2022 Q10). Blurry-but-
+    stable samples describe VAEs, not GANs.
+  sources:
+    - {kind: lecture, pdf: lectures/13/lecture13b_generative.pdf, page: 3, label: "13b slide 2"}
+  added: 2026-12-18
+
+- id: style-13b-mode-collapse
+  type: tf
+  origin: exam_style
+  lecture: "13b"
+  themes: [generative]
+  priority: core
+  front: |
+    *(GANs)* A GAN trained on handwritten digits 0–9 that only ever produces very realistic 1s and 7s suffers from mode collapse.
+  answer: true
+  explanation: |
+    13b slide 2: **mode collapse** means some parts (modes) of the data distribution are missing from the generated samples — here
+    the other eight digits. Each sample can look perfect (quality is fine); it is the **diversity** that fails. Why it can happen: the
+    generator is only rewarded for fooling the discriminator ($D(G(z))$ high), and nothing in that signal forces it to cover every mode.
+  trap: "Mode collapse = missing diversity, not bad-looking samples."
+  sources:
+    - {kind: lecture, pdf: lectures/13/lecture13b_generative.pdf, page: 3, label: "13b slide 2"}
+  added: 2026-12-18
+
+- id: style-13b-generator-loss
+  type: mcq
+  origin: exam_style
+  lecture: "13b"
+  themes: [generative]
+  priority: core
+  front: |
+    *(GAN objective)* The GAN value function is
+    $$V(G, D) = \mathbb E_{x\sim p_d}[\log D(x)] + \mathbb E_{z\sim p_z}[\log(1 - D(G(z)))],$$
+    with $\min_G \max_D V$. What does the generator minimize, with $D$ fixed?
+  choices:
+    - 'Only the second term $\mathbb E_{z}[\log(1 - D(G(z)))]$: the first term does not depend on $G$; lowering it means raising $D(G(z))$.'
+    - 'Only the first term $\mathbb E_{x}[\log D(x)]$, so that $D$ misclassifies the real data.'
+    - '$-V(G, D)$, exactly like the discriminator.'
+    - 'The binary cross-entropy of $D$ on real data with label 1.'
+  answer: [0]
+  explanation: |
+    13b slides 4–5: $D(x)$ is the estimated probability that $x$ is **real**. The **discriminator** minimizes $-V$ (= binary cross-entropy:
+    real samples labelled 1, generated ones 0), i.e. it maximizes $V$. The **generator** minimizes $V$, but only the second term involves
+    $G$: making $\log(1 - D(G(z)))$ small means pushing $D(G(z))$ towards 1 — generated samples "look more plausible to $D$". $G$ never
+    touches the real-data term; minimizing $-V$ is the discriminator's job (zero-sum game, slide 3).
+  sources:
+    - {kind: lecture, pdf: lectures/13/lecture13b_generative.pdf, page: 6, label: "13b slide 5"}
+    - {kind: lecture, pdf: lectures/13/lecture13b_generative.pdf, page: 5, label: "13b slide 4"}
+  added: 2026-12-18
+
+- id: style-13b-game-value
+  type: mcq
+  origin: exam_style
+  lecture: "13b"
+  themes: [generative]
+  priority: core
+  front: |
+    *(GAN equilibrium, by hand)* With unlimited capacity, the GAN game reaches $p_g = p_d$ and the best discriminator outputs $D(x) = \tfrac12$ on the support.
+    What is then the value $V(G, D) = \mathbb E_{x\sim p_d}[\log D(x)] + \mathbb E_{z\sim p_z}[\log(1 - D(G(z)))]$?
+  choices:
+    - '$-\log 4$'
+    - '$0$'
+    - '$-\log 2$'
+    - '$\log 4$'
+  answer: [0]
+  explanation: |
+    Both expectations equal $\log \tfrac12 = -\log 2$, so $V = -2\log 2 = -\log 4$ (13b slide 5; slide 29 shows $V(G, D^\star) = -\log 4 + 2 D_\text{JS}(p_d \Vert p_g)$, minimal when $p_g = p_d$).
+    $-\log 2$ forgets one of the two terms; $0$ would need $D = 1$ on real and $D = 0$ on fake data — a **perfect** discriminator, i.e. a
+    generator that fails (2024 Q33). At equilibrium $D$ is a coin flip: 50 % accuracy.
+  sources:
+    - {kind: lecture, pdf: lectures/13/lecture13b_generative.pdf, page: 6, label: "13b slide 5"}
+    - {kind: lecture, pdf: lectures/13/lecture13b_generative.pdf, page: 30, label: "13b slide 29"}
+  added: 2026-12-18
+
+- id: style-13b-alternating
+  type: tf
+  origin: exam_style
+  lecture: "13b"
+  themes: [generative, optimization]
+  priority: core
+  front: |
+    *(GAN training)* In the generator update, the gradient of the generator loss is backpropagated **through** the discriminator, but the discriminator's parameters are held fixed.
+  answer: true
+  explanation: |
+    13b slide 6 (alternating training, repeated $T$ times): (1) **discriminator step** — minibatch of real $x$ and noise $z$, $G$ fixed,
+    $\varphi \leftarrow \varphi - \eta\nabla_\varphi \mathcal L_\varphi$; (2) **generator step** — fresh noise $z$, the *updated* $D$ held fixed,
+    $\theta \leftarrow \theta - \eta\nabla_\theta \mathcal L_\theta$. The generator's loss depends on $D(G(z))$, so its gradient flows through $D$'s
+    layers (chain rule) — that is the only way $G$ learns what $D$ finds suspicious — yet only $\theta$ moves. Implementations often use Adam.
+  sources:
+    - {kind: lecture, pdf: lectures/13/lecture13b_generative.pdf, page: 7, label: "13b slide 6"}
+  added: 2026-12-18
+
+- id: style-13b-conditional-gan
+  type: tf
+  origin: exam_style
+  lecture: "13b"
+  themes: [generative]
+  priority: core
+  front: |
+    *(Conditional GANs)* In a conditional GAN that learns $p(x \mid c)$, both the generator and the discriminator receive the condition $c$ during training.
+  answer: true
+  explanation: |
+    13b slide 7: "Both networks receive the same condition $c$." The generator needs $c$ to know what to produce; the discriminator needs
+    it to judge whether $x$ is a plausible real sample **for this condition** (a realistic cat image is "fake" if $c$ = dog). $c$ can be a
+    class label (often one-hot), an edge map (pix2pix, slide 9), the visible part of an image, or earlier video frames.
+  sources:
+    - {kind: lecture, pdf: lectures/13/lecture13b_generative.pdf, page: 8, label: "13b slide 7"}
+  added: 2026-12-18
+
+- id: style-13b-optimal-d-number
+  type: mcq
+  origin: exam_style
+  lecture: "13b"
+  themes: [generative]
+  priority: core
+  front: |
+    *(Optimal discriminator, by hand)* The generator is fixed. At some point $x$, the data density is $p_d(x) = 0.3$ and the generator density is $p_g(x) = 0.1$.
+    What does the optimal discriminator output at $x$?
+  choices:
+    - '$0.75$'
+    - '$0.25$'
+    - '$3$'
+    - '$0.5$'
+  answer: [0]
+  explanation: |
+    13b slide 28 (optional material, but asked in Final 2025 Q28): maximizing $a\log y + b\log(1-y)$ pointwise with $a = p_d(x)$, $b = p_g(x)$
+    gives $D^\star(x) = \dfrac{p_d(x)}{p_d(x) + p_g(x)} = 0.3/0.4 = 0.75$: $x$ is 3 times more likely under the data, so "real" with probability $3/4$.
+    $0.25 = p_g/(p_d + p_g)$ swaps the roles; $3 = p_d/p_g$ is not a probability; $0.5$ only when $p_g = p_d$ (equilibrium).
+  sources:
+    - {kind: lecture, pdf: lectures/13/lecture13b_generative.pdf, page: 29, label: "13b slide 28"}
+  added: 2026-12-18
+
+- id: style-13b-forward-marginal
+  type: mcq
+  origin: exam_style
+  lecture: "13b"
+  themes: [diffusion]
+  priority: core
+  front: |
+    *(Diffusion forward process)* With $0 < \alpha < 1$ and the forward step $X_{t+1} \mid X_t \sim \mathcal N\big(\alpha X_t,\ (1-\alpha^2) I_d\big)$, what is the distribution of $X_t$ given the clean sample $X_0$?
+  choices:
+    - '$\mathcal N\big(\alpha^t X_0,\ (1-\alpha^{2t}) I_d\big)$'
+    - '$\mathcal N\big(\alpha^t X_0,\ t(1-\alpha^2) I_d\big)$'
+    - '$\mathcal N\big(\alpha^{2t} X_0,\ (1-\alpha^{2t}) I_d\big)$'
+    - '$\mathcal N\big(\alpha X_0,\ (1-\alpha^{2}) I_d\big)$'
+  answer: [0]
+  explanation: |
+    13b slide 14. Mean: each step multiplies by $\alpha$, so $\alpha^t X_0$. Variance: if $\mathrm{Var}_t = 1 - \alpha^{2t}$, then
+    $\mathrm{Var}_{t+1} = \alpha^2(1-\alpha^{2t}) + (1-\alpha^2) = 1 - \alpha^{2(t+1)}$ (scale by $\alpha^2$, add the independent new noise) —
+    induction, the derivation asked in Final 2025 Q51 (open, DDPM notation $\sqrt{\bar\alpha_t}$). Adding variances $t(1-\alpha^2)$ forgets that
+    the old noise is shrunk by $\alpha^2$ at every step; $\alpha^{2t}$ in the mean squares the wrong thing; the last option is one step only.
+  trap: "Old noise is scaled by α² each step: variance 1 − α^{2t}, not t(1 − α²)."
+  sources:
+    - {kind: lecture, pdf: lectures/13/lecture13b_generative.pdf, page: 15, label: "13b slide 14"}
+  added: 2026-12-18
+
+- id: style-13b-forward-limit
+  type: tf
+  origin: exam_style
+  lecture: "13b"
+  themes: [diffusion]
+  priority: core
+  front: |
+    *(Diffusion forward process)* For the forward process $X_t \mid X_0 \sim \mathcal N\big(\alpha^t X_0,\ (1-\alpha^{2t}) I_d\big)$ with $0 < \alpha < 1$, the distribution of $X_T$ approaches $\mathcal N(0, I_d)$ for large $T$, whatever the data point $X_0$.
+  answer: true
+  explanation: |
+    $\alpha^T \to 0$ and $1 - \alpha^{2T} \to 1$: "the data contribution fades and $p_T$ approaches the standard Gaussian reference
+    distribution" (13b slide 14; Final 2023 Q39 asked this limit). That is why generation can **start from pure noise**
+    $X_T \sim \mathcal N(0, I_d)$ and run the chain backwards (ancestral sampling). The forward process has **no learned parameter**.
+  sources:
+    - {kind: lecture, pdf: lectures/13/lecture13b_generative.pdf, page: 15, label: "13b slide 14"}
+  added: 2026-12-18
+
+- id: style-13b-one-step-noising
+  type: tf
+  origin: exam_style
+  lecture: "13b"
+  themes: [diffusion]
+  priority: core
+  front: |
+    *(Diffusion training)* To build a training example at time step $t$, one must simulate the $t$ forward noising steps $X_0 \to X_1 \to \dots \to X_t$ one after the other.
+  answer: false
+  explanation: |
+    13b slides 18 and 21: because the $t$-step conditional is Gaussian and known in closed form, a noisy sample is built **in one step**:
+    $X_t = \alpha^t X_0 + \sqrt{1-\alpha^{2t}}\,\xi$ with $\xi \sim \mathcal N(0, I_d)$ (reparameterization). Training draws $X_0$, a uniform $t \in \{1..T\}$ and
+    $\xi$, builds $X_t$ directly, and regresses the noise. Only **sampling** (generation) has to walk through the $T$ steps, backwards.
+  trap: "Training: one-shot noising; sampling: T sequential steps."
+  sources:
+    - {kind: lecture, pdf: lectures/13/lecture13b_generative.pdf, page: 22, label: "13b slide 21"}
+    - {kind: lecture, pdf: lectures/13/lecture13b_generative.pdf, page: 19, label: "13b slide 18"}
+  added: 2026-12-18
+
+- id: style-13b-score-definition
+  type: mcq
+  origin: exam_style
+  lecture: "13b"
+  themes: [diffusion]
+  priority: core
+  front: |
+    *(Diffusion)* In diffusion models, what is the **score** of the noisy marginal $p_t$ at a point $x$?
+  choices:
+    - '$\nabla_x \log p_t(x)$: the gradient of the log density with respect to the sample $x$.'
+    - '$\nabla_\theta \log p_\theta(x)$: the gradient of the log-likelihood with respect to the network parameters.'
+    - '$\log p_t(x)$: the log density itself.'
+    - 'The noise $\xi_t$ that was added to $x$.'
+  answer: [0]
+  explanation: |
+    13b slide 15: "The score is the gradient of the log density **with respect to the sample**." It is a vector field in data space
+    pointing towards regions of higher density — the reverse (denoising) step moves along it:
+    $\mu_\text{rev} \approx (2-\alpha)x_{t+1} + (1-\alpha^2)\nabla\log p_{t+1}(x_{t+1})$. The gradient w.r.t. parameters is what training uses, not
+    the score. The noise is related but not equal: $\nabla\log p(X_t \mid X_0) = -\xi_t/\sqrt{1-\alpha^{2t}}$ (slide 18).
+  trap: "Score = gradient w.r.t. x, not w.r.t. θ."
+  sources:
+    - {kind: lecture, pdf: lectures/13/lecture13b_generative.pdf, page: 16, label: "13b slide 15"}
+  added: 2026-12-18
+
+- id: style-13b-reverse-intractable
+  type: mcq
+  origin: exam_style
+  lecture: "13b"
+  themes: [diffusion]
+  priority: core
+  front: |
+    *(Diffusion)* By Bayes' rule, $p(x_t \mid x_{t+1}) = \dfrac{p(x_{t+1} \mid x_t)\, p_t(x_t)}{p_{t+1}(x_{t+1})}$. Why can't we sample the reverse step directly from this formula?
+  choices:
+    - 'The marginal densities $p_t$ and $p_{t+1}$ of the noisy data are unknown (they depend on the unknown data distribution), so their score must be learned.'
+    - 'The forward transition $p(x_{t+1} \mid x_t)$ is unknown and must be learned by a second network.'
+    - 'Bayes'' rule does not apply to continuous densities.'
+    - 'The reverse transition is exactly Gaussian, so there is nothing to compute.'
+  answer: [0]
+  explanation: |
+    13b slides 13–15: the forward transition is **chosen** by us (Gaussian, known). The reverse step needs the **marginals** $p_t$,
+    which mix the noise with the unknown data distribution $p_0$ — intractable (Final 2023 Q40 asked this in words). For small steps the
+    reverse transition is only **approximately** Gaussian, with a mean that needs the score $\nabla\log p_{t+1}$: a network $s_\theta(t, x)$
+    learns it. No second network learns the forward process (2024 Q22).
+  sources:
+    - {kind: lecture, pdf: lectures/13/lecture13b_generative.pdf, page: 14, label: "13b slide 13"}
+    - {kind: lecture, pdf: lectures/13/lecture13b_generative.pdf, page: 16, label: "13b slide 15"}
+  added: 2026-12-18
+
+- id: style-13b-dsm-constant
+  type: tf
+  origin: exam_style
+  lecture: "13b"
+  themes: [diffusion]
+  priority: core
+  front: |
+    *(Denoising score matching)* The denoising loss $\tfrac12\mathbb E_{X_0, X_t}\big\|s_\theta(t, X_t) - \nabla\log p(X_t \mid X_0)\big\|^2$ takes the same **value** as the ideal loss $\tfrac12\mathbb E_{X_t}\big\|s_\theta(t, X_t) - \nabla\log p_t(X_t)\big\|^2$ for every $\theta$.
+  answer: false
+  explanation: |
+    13b slides 16–17: the two losses differ by a **constant independent of $\theta$** ($C_2$ after expanding the square and using
+    $\nabla\log p_t(x_t) = \mathbb E_{X_0\mid X_t = x_t}[\nabla\log p(x_t \mid X_0)]$ to replace the cross term) — so they have the **same minimizer**,
+    not the same value. That is the whole trick: the ideal target $\nabla\log p_t$ is unknown, the conditional score $\nabla\log p(X_t \mid X_0)$
+    is known from the forward process, and regressing on it still learns the marginal score (Final 2023 Q41, 3 pts open).
+  trap: "Same minimizer, not same loss value (they differ by a θ-independent constant)."
+  sources:
+    - {kind: lecture, pdf: lectures/13/lecture13b_generative.pdf, page: 18, label: "13b slide 17"}
+    - {kind: lecture, pdf: lectures/13/lecture13b_generative.pdf, page: 17, label: "13b slide 16"}
+  added: 2026-12-18
+
+- id: style-13b-conditional-score
+  type: mcq
+  origin: exam_style
+  lecture: "13b"
+  themes: [diffusion]
+  priority: core
+  front: |
+    *(Conditional score, by hand)* With $X_t = \alpha^t X_0 + \sqrt{1-\alpha^{2t}}\,\xi_t$, $\xi_t \sim \mathcal N(0, I_d)$, what is $\nabla_{x}\log p(X_t \mid X_0)$ evaluated at $X_t$?
+  choices:
+    - '$-\dfrac{\xi_t}{\sqrt{1-\alpha^{2t}}}$'
+    - '$+\dfrac{\xi_t}{\sqrt{1-\alpha^{2t}}}$'
+    - '$-\dfrac{\xi_t}{1-\alpha^{2t}}$'
+    - '$-\xi_t\sqrt{1-\alpha^{2t}}$'
+  answer: [0]
+  explanation: |
+    For a Gaussian $\mathcal N(\mu, \sigma^2 I)$, $\nabla_x\log p(x) = -(x-\mu)/\sigma^2$. Here $\mu = \alpha^t X_0$, $\sigma^2 = 1-\alpha^{2t}$ and $X_t - \mu = \sqrt{1-\alpha^{2t}}\,\xi_t$, so
+    $\nabla\log p(X_t \mid X_0) = -\sqrt{1-\alpha^{2t}}\,\xi_t/(1-\alpha^{2t}) = -\xi_t/\sqrt{1-\alpha^{2t}}$ (13b slide 18). The score points **back towards the mean**
+    (minus sign). Dividing by the variance without substituting $X_t - \mu$ gives the third option; the fourth multiplies instead of dividing.
+    Hence $s_\theta = -\hat\xi_\theta/\sqrt{1-\alpha^{2t}}$: learning the score = **predicting the added noise** (Final 2023 Q42, 2025 Q36).
+  trap: "Score of a Gaussian = −(x − μ)/σ²: minus sign, then substitute x − μ = σξ."
+  sources:
+    - {kind: lecture, pdf: lectures/13/lecture13b_generative.pdf, page: 19, label: "13b slide 18"}
+  added: 2026-12-18
+
+- id: style-13b-training-target
+  type: mcq
+  origin: exam_style
+  lecture: "13b"
+  themes: [diffusion]
+  priority: core
+  front: |
+    *(Diffusion training)* In the noise-prediction training of a diffusion model, the network $\hat\xi_\theta(t, X_t)$ receives the noisy sample and the time step. Which statement is correct?
+  choices:
+    - 'One network is shared by all time steps ($t$ is an input); its regression target is the Gaussian noise $\xi$ used to build $X_t$, with a squared (L2) loss.'
+    - 'A separate network is trained for each time step $t$.'
+    - 'The target is the clean sample $X_0$, with a cross-entropy loss.'
+    - 'The target is the previous state $X_{t-1}$ of the simulated forward chain, so the whole chain must be stored.'
+  answer: [0]
+  explanation: |
+    13b slides 12, 19, 21: "the same network handles all time steps" — $t$ is fed in (time embedding, slide 20). Each step: draw $X_0$, $t$
+    uniform in $\{1..T\}$ and $\xi \sim \mathcal N(0, I_d)$, build $X_t$ in one shot, and take a gradient step on $\tfrac12\|\hat\xi_\theta(t, X_t) - \xi\|^2$:
+    the sampled noise **is** the target (a simple L2 loss, 2022 Q10). No chain is stored, no cross-entropy, no per-step network.
+  sources:
+    - {kind: lecture, pdf: lectures/13/lecture13b_generative.pdf, page: 22, label: "13b slide 21"}
+    - {kind: lecture, pdf: lectures/13/lecture13b_generative.pdf, page: 20, label: "13b slide 19"}
+  added: 2026-12-18
+
+- id: style-13b-sampling-cost
+  type: tf
+  origin: exam_style
+  lecture: "13b"
+  themes: [diffusion]
+  priority: core
+  front: |
+    *(Diffusion sampling)* Like a GAN generator, a trained diffusion model produces a new sample with a single evaluation of its network.
+  answer: false
+  explanation: |
+    13b slide 22: start from $X_T \sim \mathcal N(0, I_d)$, then for $t = T-1$ down to $0$ evaluate the learned score at $X_{t+1}$ and draw
+    $X_t = (2-\alpha)X_{t+1} + (1-\alpha^2)s_{\theta^\star}(t+1, X_{t+1}) + \sqrt{1-\alpha^2}\,\xi_{t+1}$ with **fresh noise** each step: $T$ sequential network
+    evaluations. That is the "slow" corner of the trade-off (slide 2); a GAN needs one pass of $G$.
+  trap: "Diffusion sampling = T denoising steps (slow); GAN = one pass (fast)."
+  sources:
+    - {kind: lecture, pdf: lectures/13/lecture13b_generative.pdf, page: 23, label: "13b slide 22"}
+  added: 2026-12-18

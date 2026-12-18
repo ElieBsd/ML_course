@@ -356,7 +356,7 @@ mock_exams(...)            # stretch
 ## 8. Content production (the most important part)
 
 ### 8.1 When
-Cards are written **per week, once both lectures of the week are caught up** (rule since 2026-10-08), never ahead. The catch-up session records what the student found hard in §8.4 (those confusions become cards), so the card session can run in a fresh conversation. The lecture is then added to `course.yaml` with `active: true`. Official exam questions are added when **all** lectures they depend on are active.
+Cards are written **per week, once both lectures of the week are caught up** (rule since 2026-10-08), never ahead. *Single exception (student's decision, 2026-12-18): week 13 — the last week of the semester — was written with 13b not yet caught up; 13b is caught up during the revision period through its cards, whose explanations are written to teach the slides.* The catch-up session records what the student found hard in §8.4 (those confusions become cards), so the card session can run in a fresh conversation. The lecture is then added to `course.yaml` with `active: true`. Official exam questions are added when **all** lectures they depend on are active.
 
 ### 8.2 Card-writing rules (rewritten 2026-10-11 — exam-format cards; rationale in `REWORK.md` §1)
 **Purpose.** Cards exist to pass the exam, not to know the course from A to Z. The final is **MC (2 pts) + T/F (1.5 pts)** + open questions, with **one double-sided A4 cheat sheet allowed**: no fill-in-the-blank, the answer is almost always in front of you, formulas can sit on the sheet. What earns points is recognizing the true statement, spotting the trap, and doing a quick mini-computation. Open questions are out of scope (later, separately).
@@ -477,6 +477,15 @@ Questions already identified during sessions (non-exhaustive — the index in st
 - 12a p. 4–5: log counts (not raw: 2019 Q26), x_dn ≈ W_d:ᵀZ_n:, sum over Ω only, K ≪ D compresses ⇒ semantics; GloVe weight f_dn = min{1, (n_dn/n_max)^α} is on **raw** counts (down-weights rare noisy pairs, caps frequent ones, f(0) = 0); only GloVe stores the co-occurrence matrix (2019 Q27).
 - 12a p. 6–13 seen fast, surface level only: skip-gram direction (context from center word, 2022) and FastText = supervised / bag-of-words / linear with fixed word vectors need cards.
 - 12b p. 4: he had forgotten what a **one-hot** vector is and needed the transformer-block refresher (SA mixes between tokens, MLP per token, residual + pre-LN): one-hot × embedding matrix = row lookup.
+
+**Week 13 (13a caught up 2026-12-17; 13b only slides 1–2 — caught up later through the cards, by exception; questions he asked):**
+- 13a slide 4: encoder = transformer **without causal mask** (vs GPT decoder); red = input embeddings, blue = one **contextual** vector per token ("bank" example); MLM classifier on the masked position's output vector.
+- 13a slide 5: [CLS] (summary vector, used for NSP / sentence classification), [SEP], "##ing" subwords; token + segment + position embeddings summed; position needed because attention is permutation-equivariant (09a).
+- 13a slide 6: "80 %" is **80 % of the 15 % selected** (12 % of all tokens are [MASK]); why not mask everything (fine-tuning mismatch); loss at all selected positions; NSP on [CLS].
+- 13a slide 9: collapse (constant encoder minimizes the invariance loss); BYOL = online predicts target, target weights = EMA (no gradient, no negatives).
+- 13a slide 11: why a projection head (loss on z, downstream uses h); what an **augmented view** is (random transformation; two independent ones per image = positive pair).
+- 13a slide 12: NT-Xent as softmax cross-entropy over cosine similarities, 2B − 2 negatives; **negative = view of another image**, positives/negatives depend on the anchor; false negatives (two different cat photos).
+- 13b slide 1: explicit (density you can evaluate: GMM, GPT) vs implicit (only sampling: GAN). Slide 2 felt like "Chinese": trade-off table quality / speed / diversity, mode collapse (only 1s and 7s), "fooling the discriminator".
 
 ### 8.5 Starter theme vocabulary
 `ml-basics`, `linear-regression`, `loss-functions`, `convexity`, `optimization`, `gradient-descent`, `sgd`, `subgradients`, `constrained-optimization`, `least-squares`, `overfitting`, `polynomial-features`, `mle`, `probability`, `regularization`, `ridge`, `lasso`, `generalization`, `model-selection`, `cross-validation`, `bias-variance`. Extend as lectures progress (classification, logistic-regression, svm, knn, kernels, neural-nets, …).
@@ -629,6 +638,7 @@ Estimated sessions: **S1** = M0–M2, **S2** = M3, **S3** = M4, **S4** = M5, **S
 - [x] Week 7 (07a kernels, 07b NN structure / representation power) + 19 official questions — 2026-10-30
 - [x] Weeks 8–10 (08a/08b NN training & CNNs, 09a/09b transformers & adversarial, 10a/10b fairness & K-means/GMM) + 68 official questions — 2026-11-28
 - [x] Weeks 11–12 (11a EM, 11b matrix factorization, 12a text representation, 12b LLMs) + 43 official questions — 2026-12-15
+- [x] Week 13 (13a self-supervised, 13b GANs & diffusion) + 12 official questions — 2026-12-18 (13b written before its catch-up, by exception)
 
 ### M8 — Later / optional
 - [ ] Mock exam mode · [ ] exam-date mode · [ ] FSRS parameter optimization from the review log (`fsrs[optimizer]`, run on the Mac, store parameters in settings) once ≥ ~1000 reviews · [ ] open-question cards (self-graded, French answers allowed) if the student asks.
@@ -715,3 +725,17 @@ Estimated sessions: **S1** = M0–M2, **S2** = M3, **S3** = M4, **S4** = M5, **S
   matrix-factorization, text-representation, llm, post-training. Checks: `content check` 546 cards / 546 items, `check-math` 0 errors
   (2762 texts), 127 pytest green, Sheet `?check=1` at 375 px clean for 11a/11b/12a/12b after putting the 2024 Q12–14 choices in display math
   (products on two lines with `aligned`) and splitting the PPO objective of style-12b-ppo-ratio.
+- 2026-12-18 — **Week 13 content (13a self-supervised learning, 13b GANs & diffusion), local session — the last lectures of the semester.**
+  No open report on the VPS. **Exception to §8.1 decided by the student:** 13b had not been caught up (only slides 1–2); he will
+  catch it up during the revision period through these cards, so the 13b explanations teach the slide (what, why, which trap), not
+  only the answer. Own cards: 13a 15 (tf 3 T / 2 F), 13b 17 (tf 4 T / 4 F), each file headed by the "officials already cover" list;
+  §8.4 "Week 13" questions of the 13a catch-up covered (no causal mask, 15 % → 80/10/10 = 12 %, loss positions, [CLS], position
+  embeddings, collapse, BYOL EMA, projection head, 2B − 2 negatives, NT-Xent of a collapsed encoder, negatives = other images,
+  temperature; 13b explicit vs implicit, trade-off, mode collapse). 13b optional slides: only D* by hand (slide 28, asked in 2025).
+  **12 official questions** added (13a: 2025 Q30, 2024 Q21/Q28/Q35; 13b: 2025 Q28/Q36, 2024 Q22/Q33, 2022 Q10/Q29, 2021 Q20,
+  2020 Q20); answers from the ticked boxes. Flagged: 2024 Q22 official solution text is a slip (ticked box = "two separate models",
+  kept). Index: self-supervised → 13a, generative → 13b, BERT / masked-LM → 13a; the **11 PCA/SVD questions → `excluded`** (not in the
+  2026 slides; staff on Ed #286, 2026-12-15: only this year's materials). Open diffusion questions (2023 Q39–Q42, 2025 Q51) stay
+  open-excluded; their results are in style-13b cards. Pending left: 0. New themes self-supervised, generative, diffusion. Checks:
+  `content check` 590 cards / 590 items, `check-math` 0 errors (2975 texts), Sheet `?check=1` at 375 px clean for 13a and 13b after
+  splitting the 2025 Q28 three-line integral into six lines.
