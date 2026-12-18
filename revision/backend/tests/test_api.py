@@ -14,7 +14,10 @@ from .conftest import write_content
 
 @pytest.fixture
 def client(cfg, clock):
-    return TestClient(create_app(cfg, clock=clock))
+    """App with no reserved final, so every fixture card is visible (reservation: test_reserved_exams.py)."""
+    c = TestClient(create_app(cfg, clock=clock))
+    assert c.put("/api/settings", json={"reserved_exams": []}).status_code == 200
+    return c
 
 
 def answer_payload(card_detail: dict, correct: bool = True) -> dict:

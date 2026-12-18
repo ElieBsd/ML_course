@@ -10,10 +10,10 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 
 from revision import __version__
-from revision.api import router
+from revision.api import reserved_image, reserved_pdf, router
 from revision.config import Config, load_config
 from revision.content import load_content
-from revision.db import open_db, sync_items
+from revision.db import connect, open_db, sync_items
 from revision.sources import SourceError, resolve_allowed
 
 
@@ -39,6 +39,12 @@ def create_app(config: Config | None = None, clock: Callable[[], datetime] = utc
 
     @app.get("/files/{path:path}", include_in_schema=False)
     def raw_file(path: str):
+        conn = connect(cfg.db_path)
+        try:
+            if reserved_pdf(path, conn):
+                raise HTTPException(403, "this exam is reserved for a mock exam (lift it in Settings)")
+        finally:
+            conn.close()
         try:
             full = resolve_allowed(cfg.repo_root, path)
         except SourceError as e:
@@ -47,6 +53,12 @@ def create_app(config: Config | None = None, clock: Callable[[], datetime] = utc
 
     @app.get("/content-img/{path:path}", include_in_schema=False)
     def content_img(path: str):
+        conn = connect(cfg.db_path)
+        try:
+            if reserved_image(path, conn):
+                raise HTTPException(403, "this exam is reserved for a mock exam (lift it in Settings)")
+        finally:
+            conn.close()
         pp = PurePosixPath(path)
         full = (cfg.content_dir / path).resolve()
         if pp.is_absolute() or ".." in pp.parts or not path.startswith("img/") or not full.is_file():

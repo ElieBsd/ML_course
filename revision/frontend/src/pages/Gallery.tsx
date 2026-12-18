@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { api } from '../api/client'
 import type { CardDetail } from '../api/types'
 import { useApp } from '../AppContext'
+import { ReservedNote } from '../components/ReservedNote'
 import { CardHeader, CardImages, ChoiceList, Explanation, TrapNote } from '../components/CardParts'
 import { PageTitle } from '../components/Layout'
 import { Markdown } from '../components/Markdown'
@@ -47,6 +48,7 @@ export default function Gallery() {
   return (
     <div>
       <PageTitle right={cards && <span className="text-sm text-slate-500">{cards.length} cards</span>}>Sheet</PageTitle>
+      <ReservedNote />
       <div className="mb-4 flex gap-2 overflow-x-auto pb-1">
         {meta?.lectures.map((l) => (
           <Chip

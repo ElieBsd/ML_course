@@ -6,7 +6,7 @@ import json
 import sqlite3
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 class Settings(BaseModel):
@@ -26,6 +26,15 @@ class Settings(BaseModel):
     theme: Literal["system", "light", "dark"] = "system"
     font_size: Literal["sm", "md", "lg", "xl"] = "md"
     swipe: bool = False
+    # finals kept unseen for mock exams (SPEC §5.6): hidden everywhere until lifted in Settings
+    reserved_exams: list[int] = Field(default_factory=lambda: [2024, 2025])
+
+    @field_validator("reserved_exams")
+    @classmethod
+    def _years(cls, v: list[int]) -> list[int]:
+        if any(not 2000 <= y <= 2100 for y in v):
+            raise ValueError("years must be between 2000 and 2100")
+        return sorted(set(v))
 
 
 def load_settings(conn: sqlite3.Connection) -> Settings:

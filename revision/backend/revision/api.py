@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import sqlite3
 from collections.abc import Iterator
 from datetime import datetime
@@ -13,7 +14,7 @@ from pydantic import BaseModel, Field, ValidationError
 
 from revision import __version__, stats
 from revision import reports as rep
-from revision.content import Content, ContentError, exam_label, load_content
+from revision.content import Content, ContentError, exam_label, exam_year, final_exam_pdf_year, load_content
 from revision.db import connect, export_all, iso, orphan_items, sync_items
 from revision.grading import GradingError
 from revision.queue import Filters, QueueError, QueueRequest, next_item
@@ -47,17 +48,48 @@ def get_conn(request: Request) -> Iterator[sqlite3.Connection]:
         conn.close()
 
 
-def get_content(request: Request) -> Content:
+Conn = Annotated[sqlite3.Connection, Depends(get_conn)]
+
+
+def get_raw_content(request: Request) -> Content:
+    """All cards, reserved ones included: only for health, reload and the Settings year list."""
     return request.app.state.content
+
+
+def visible_content(state, years: list[int]) -> Content:
+    """The loaded content minus the reserved finals (SPEC §5.6), cached per (content, years)."""
+    raw = state.content
+    key = tuple(years)
+    cached = getattr(state, "visible_content", None)
+    if cached is not None and cached[0] is raw and cached[1] == key:
+        return cached[2]
+    view = raw.without_reserved(set(years))
+    state.visible_content = (raw, key, view)
+    return view
+
+
+def get_content(request: Request, conn: Conn) -> Content:
+    """What every student-facing route sees: reserved exam cards do not exist for them."""
+    return visible_content(request.app.state, load_settings(conn).reserved_exams)
 
 
 def get_now(request: Request) -> datetime:
     return request.app.state.clock()
 
 
-Conn = Annotated[sqlite3.Connection, Depends(get_conn)]
+RawContent = Annotated[Content, Depends(get_raw_content)]
 ContentDep = Annotated[Content, Depends(get_content)]
 Now = Annotated[datetime, Depends(get_now)]
+
+
+def reserved_pdf(pdf: str, conn: sqlite3.Connection) -> bool:
+    return final_exam_pdf_year(pdf) in load_settings(conn).reserved_exams
+
+
+def reserved_image(path: str, conn: sqlite3.Connection) -> bool:
+    """Figures of official questions are named img/exam-<year>-q<N>[...].png."""
+    m = re.match(r"^img/exam-(\d{4})-q", path)
+    return bool(m) and int(m.group(1)) in load_settings(conn).reserved_exams
 
 
 def _sched(conn: sqlite3.Connection) -> FsrsScheduler:
@@ -80,7 +112,7 @@ def _filters(weeks, lectures, themes, origins, types, core) -> Filters:
 
 
 @router.get("/health")
-def health(conn: Conn, content: ContentDep):
+def health(conn: Conn, content: RawContent):
     n_items = conn.execute("SELECT COUNT(*) FROM items").fetchone()[0]
     return {
         "status": "ok",
@@ -91,8 +123,14 @@ def health(conn: Conn, content: ContentDep):
     }
 
 
+def exam_years(raw: Content) -> list[dict]:
+    """Finals present in the content, with how many cards reserving each one would hide."""
+    years = sorted({y for lc in raw.cards if lc.card.id.startswith("exam-") and (y := exam_year(lc.card.id))})
+    return [{"year": y, "cards": sum(1 for lc in raw.cards if raw.is_reserved(lc.card, {y}))} for y in years]
+
+
 @router.get("/meta")
-def meta(conn: Conn, content: ContentDep):
+def meta(conn: Conn, content: ContentDep, raw: RawContent):
     per_lecture: dict[str, dict[str, int]] = {}
     for lc in content.cards:
         d = per_lecture.setdefault(lc.card.lecture, {"cards": 0, "items": 0, "exam_official": 0, "exam_style": 0})
@@ -109,6 +147,7 @@ def meta(conn: Conn, content: ContentDep):
         "timezone": course.timezone,
         "settings": load_settings(conn).model_dump(),
         "report_reasons": list(rep.REPORT_REASONS),
+        "exam_years": exam_years(raw),
     }
 
 
@@ -280,11 +319,17 @@ def list_cards(
 _HISTORY_FIELDS = ("id", "reviewed_utc", "rating", "auto_graded", "correct", "guessed", "duration_ms", "mode")
 
 
+def _not_found(kind: str, key: str, card_id: str, raw: Content) -> HTTPException:
+    if card_id in raw.by_id:
+        return HTTPException(404, f"{kind} '{key}' is reserved for a mock exam (lift the reserve in Settings)")
+    return HTTPException(404, f"unknown {kind} '{key}'")
+
+
 @router.get("/cards/{card_id}")
-def card_detail(card_id: str, conn: Conn, content: ContentDep, now: Now):
+def card_detail(card_id: str, conn: Conn, content: ContentDep, raw: RawContent, now: Now):
     lc = content.by_id.get(card_id)
     if lc is None:
-        raise HTTPException(404, f"unknown card '{card_id}'")
+        raise _not_found("card", card_id, card_id, raw)
     sched = _sched(conn)
     items = []
     for spec in lc.item_specs():
@@ -316,11 +361,11 @@ def card_detail(card_id: str, conn: Conn, content: ContentDep, now: Now):
 
 
 @router.get("/items/{item_id}")
-def get_item(item_id: str, conn: Conn, content: ContentDep, now: Now):
+def get_item(item_id: str, conn: Conn, content: ContentDep, raw: RawContent, now: Now):
     """Review view of one item (answers withheld), e.g. to show it again after an undo."""
     row = conn.execute("SELECT * FROM items WHERE item_id = ?", (item_id,)).fetchone()
     if row is None or item_id not in content.items:
-        raise HTTPException(404, f"unknown item '{item_id}'")
+        raise _not_found("item", item_id, item_id.split("::")[0], raw)
     return item_view(content, content.items[item_id][0], row, _sched(conn), now)
 
 
@@ -422,9 +467,15 @@ def stats_weakest(conn: Conn, content: ContentDep, now: Now, n: Annotated[int, Q
 
 @router.get("/source/page")
 def source_page(
-    request: Request, pdf: str, page: Annotated[int, Query(ge=1)], scale: Annotated[float, Query(ge=0.5, le=4.0)] = 2.0
+    request: Request,
+    conn: Conn,
+    pdf: str,
+    page: Annotated[int, Query(ge=1)],
+    scale: Annotated[float, Query(ge=0.5, le=4.0)] = 2.0,
 ):
     cfg = request.app.state.cfg
+    if reserved_pdf(pdf, conn):
+        raise HTTPException(403, "this exam is reserved for a mock exam (lift it in Settings)")
     try:
         path = render_page(cfg.repo_root, cfg.page_cache_dir, pdf, page, scale)
     except SourceError as e:

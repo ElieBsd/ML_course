@@ -35,6 +35,8 @@ BACK_WARN_CHARS = 300
 
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]*[a-z0-9]$")
 EXAM_FINAL_ID_RE = re.compile(r"^exam-(\d{4})-q(\d{1,2})$")
+EXAM_MENTION_RE = re.compile(r"\b(20\d\d)\s*Q\d")  # "Final 2024 Q45–46", "(2025 Q17)"
+FINAL_EXAM_PDF_RE = re.compile(r"^exam/final-exam-(\d{4})(?:-solutions)?\.pdf$")
 EXAM_MOCK_ID_RE = re.compile(r"^mock-(\d{4})-q(\d{1,2})([a-z]?)$")
 TODO_RE = re.compile(r"\bTODO\b")
 CONTROL_RE = re.compile(r"[\x00-\x09\x0b-\x1f\x7f]")  # anything but newline
@@ -263,6 +265,18 @@ def exam_year(card_id: str) -> int | None:
     return int(m.group(1)) if m else None
 
 
+def final_exam_pdf_year(pdf: str | None) -> int | None:
+    """'exam/final-exam-2025-solutions.pdf' -> 2025 (statement or solutions PDF of a final)."""
+    m = FINAL_EXAM_PDF_RE.match(pdf or "")
+    return int(m.group(1)) if m else None
+
+
+def mentioned_exam_years(card: Card) -> set[int]:
+    """Years of the exam questions a card's text refers to (front, back, choices, explanation, trap, notes)."""
+    texts = [card.front, card.back, card.explanation, card.trap, card.notes, *(card.choices or [])]
+    return {int(y) for t in texts if t for y in EXAM_MENTION_RE.findall(t)}
+
+
 def card_hash(card: Card) -> str:
     payload = json.dumps(card.model_dump(mode="json"), sort_keys=True, ensure_ascii=False)
     return hashlib.sha256(payload.encode()).hexdigest()[:12]
@@ -333,6 +347,24 @@ class Content:
 
     def is_active(self, card: Card) -> bool:
         return all(self.lectures[lid].active for lid in [card.lecture, *card.also_lectures])
+
+    def is_reserved(self, card: Card, years: set[int]) -> bool:
+        """Kept for a mock exam: an official question of a reserved final, a card citing that final's PDF,
+        or a card whose text mentions one of its questions ("Final 2024 Q45–46", "2025 Q17")."""
+        if not years:
+            return False
+        if (m := EXAM_FINAL_ID_RE.match(card.id)) and int(m.group(1)) in years:
+            return True
+        if any(final_exam_pdf_year(s.pdf) in years for s in card.sources):
+            return True
+        return bool(mentioned_exam_years(card) & years)
+
+    def without_reserved(self, years: set[int]) -> Content:
+        """The content as the student may see it: reserved cards removed (their DB items become orphans)."""
+        if not years:
+            return self
+        keep = [lc for lc in self.cards if not self.is_reserved(lc.card, years)]
+        return Content(self.course, keep, self.warnings, self.pdf_pages, self.exam_index)
 
     def week_of(self, card: Card) -> int:
         return self.lectures[card.lecture].week

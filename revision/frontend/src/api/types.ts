@@ -117,6 +117,7 @@ export interface Settings {
   theme: 'system' | 'light' | 'dark'
   font_size: 'sm' | 'md' | 'lg' | 'xl'
   swipe: boolean
+  reserved_exams: number[]
 }
 
 export interface Meta {
@@ -127,6 +128,7 @@ export interface Meta {
   timezone: string
   settings: Settings
   report_reasons: string[]
+  exam_years: { year: number; cards: number }[]
 }
 
 export interface Overview {

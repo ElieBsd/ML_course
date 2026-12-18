@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { api } from '../api/client'
 import type { CardSummary } from '../api/types'
 import { useApp } from '../AppContext'
+import { ReservedNote } from '../components/ReservedNote'
 import { PageTitle } from '../components/Layout'
 import { Chip, ErrorBox, OriginBadge, Panel, Spinner, Tag } from '../components/ui'
 import { useAsync } from '../hooks/useAsync'
@@ -60,6 +61,7 @@ export default function Browse() {
       >
         Browse
       </PageTitle>
+      <ReservedNote />
       <input
         type="search"
         value={q}

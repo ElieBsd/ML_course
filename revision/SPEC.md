@@ -299,6 +299,11 @@ All modes respect `active` lectures and suspended items. Reviews done in any mod
 - **Flag this card** (`R` key / ⚑ button): dialog with reason (`wrong`, `unclear`, `typo`, `too-long`, `duplicate`, `bad-source`, `other`) + free comment → `reports` table (status `open`). Reviewing continues.
 - Report circuit: `uv run revision reports list --open` (markdown to stdout; works locally and on the VPS over `ssh`) → Claude fixes the card in `content/` (new id if the answer changes) → `uv run revision reports resolve <id> --note "…"`. Reports page in the UI lists open/resolved reports with the card. **Every content session starts by processing open reports** (§9).
 
+### 5.6 Reserved finals (mock exams) — added 2026-12-18
+- Setting `reserved_exams` (list of years, default **[2024, 2025]**): finals kept unseen so they can be sat as timed mock exams in the revision period. A card is reserved when it is an official question of a reserved final (`exam-<year>-q<N>`) **or** cites that final's PDF in its sources (own cards turned from its open questions: 6 in 2025) **or** mentions one of its questions in its text (`<year> Q<N>` in front, back, choices, explanation, trap or notes: 16 own cards). Each card comes back when the year(s) it cites are lifted.
+- Reserved cards do not exist for any student-facing route: the API's `ContentDep` is `Content.without_reserved(years)` (cached per content + years), so every queue mode, Browse, Sheet, card / item pages, review, suspend and all stats skip them (their DB items keep their FSRS state and come back intact). `/api/source/page`, `/files/exam/final-exam-<year>*.pdf` and `/content-img/img/exam-<year>-q*` answer 403. `/api/health` and `/api/admin/reload` use the full content (reserved items are not counted as orphans); `/api/meta.exam_years` lists the finals with the number of cards each reservation hides.
+- UI: Settings → *Mock-exam reserve*, one toggle per final; lifting asks for confirmation. Browse and Sheet show a one-line reminder while something is reserved. Plan (`planning-revisions/planning.html`): lift 2024 after mock exam ML-11 (2027-01-05), 2025 after ML-12 (2027-01-08).
+
 ---
 
 ## 6. Data model (SQLite)
@@ -739,3 +744,13 @@ Estimated sessions: **S1** = M0–M2, **S2** = M3, **S3** = M4, **S4** = M5, **S
   open-excluded; their results are in style-13b cards. Pending left: 0. New themes self-supervised, generative, diffusion. Checks:
   `content check` 590 cards / 590 items, `check-math` 0 errors (2975 texts), Sheet `?check=1` at 375 px clean for 13a and 13b after
   splitting the 2025 Q28 three-line integral into six lines.
+- 2026-12-18 — **Mock-exam reserve (app change, local session; no content change).** New setting `reserved_exams` (default [2024, 2025],
+  §5.6) hides the finals kept for the mock exams of the revision plan everywhere: 80 official questions + 6 own cards citing the 2025 PDF
+  (style-02a-momentum-variance, style-03c-uniform-mle, style-03d-ridge-biased, style-12b-ppo-ratio / -kl / -beta) → 504 of 590 cards
+  visible; then also own cards that mention a reserved question in their text (16 more: 02a adam, 03a solve-cost, 05b odds-ratio,
+  06a hard-infeasible / c-vs-lambda, 07a shifted-square-invalid, 07b pwl-clamp / relu-identity / relu-max, 09b risk-order-equal-eps,
+  13a temperature, 13b ×5) → **488 of 590 visible** (534 once 2024 is lifted, 543 once 2025 is). Implemented as a filtered `Content` view behind the API dependency (queue in every mode, Browse, Sheet, card / item pages,
+  review, suspend, stats) + 403 on the reserved PDFs, page renders and figures; Settings → *Mock-exam reserve* toggles (confirmation to
+  lift), reminder line in Browse / Sheet. Checks: 139 pytest (12 new in `test_reserved_exams.py`; the old API tests run with no reserve)
+  + 23 vitest green (4 new), ruff / tsc clean, eslint 0 errors; local app on a test data dir: Sheet 03d and Browse "Official exam" (204 cards)
+  show no 2024/2025 question, lifting 2025 brings its 41 questions back. Not deployed (needs the student's go-ahead).

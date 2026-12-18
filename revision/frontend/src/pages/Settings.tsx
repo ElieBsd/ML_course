@@ -3,14 +3,30 @@ import type { Settings as S } from '../api/types'
 import { useApp } from '../AppContext'
 import { PageTitle } from '../components/Layout'
 import { Panel, SectionTitle, Segmented, Spinner, Toggle } from '../components/ui'
+import { toggleReserved } from '../lib/reserve'
 
 export default function Settings() {
-  const { settings, saveSettings, toast } = useApp()
+  const { meta, settings, saveSettings, reloadMeta, toast } = useApp()
   const [retention, setRetention] = useState<number | null>(null)
   useEffect(() => setRetention(settings?.desired_retention ?? null), [settings?.desired_retention])
   if (!settings || retention === null) return <Spinner />
 
   const save = (patch: Partial<S>) => saveSettings(patch).then(() => toast('Saved', 'success')).catch(() => {})
+  const setReserved = (year: number, on: boolean) => {
+    if (
+      !on &&
+      !window.confirm(
+        `Lift the reserve on Final ${year}? Its questions will appear in reviews, Browse and the Sheet. Do it only after your mock exam on it.`,
+      )
+    )
+      return
+    saveSettings({ reserved_exams: toggleReserved(settings.reserved_exams, year, on) })
+      .then(() => {
+        reloadMeta()
+        toast(on ? `Final ${year} reserved` : `Final ${year} unlocked`, 'success')
+      })
+      .catch(() => {})
+  }
 
   return (
     <div className="space-y-5">
@@ -69,6 +85,26 @@ export default function Settings() {
           </div>
           <NumberField label="Weak points session size" value={settings.weak_points_n} min={1} max={500} onSave={(v) => save({ weak_points_n: v })} />
           <NumberField label="Default drill size" value={settings.drill_n} min={1} max={500} onSave={(v) => save({ drill_n: v })} />
+        </div>
+      </Panel>
+
+      <Panel>
+        <SectionTitle>Mock-exam reserve</SectionTitle>
+        <p className="mb-3 text-sm text-slate-500 dark:text-slate-400">
+          A reserved final is hidden everywhere (reviews in every mode, Browse, Sheet, card pages, stats, its PDF), together
+          with the own cards built from it, so you can sit it as a mock exam without having seen it. Switch it off after the
+          mock exam.
+        </p>
+        <div className="space-y-1">
+          {(meta?.exam_years ?? []).map(({ year, cards }) => (
+            <Toggle
+              key={year}
+              checked={settings.reserved_exams.includes(year)}
+              onChange={(v) => setReserved(year, v)}
+              label={`Final ${year}`}
+              hint={`${cards} card${cards === 1 ? '' : 's'}`}
+            />
+          ))}
         </div>
       </Panel>
 
