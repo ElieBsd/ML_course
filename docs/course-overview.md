@@ -24,7 +24,7 @@ Semester: 2026-09-08 → 2026-12-17. Full week-by-week plan: `docs/schedule.md`.
 |---|---|---|
 | Project 1 | not graded (preparation for P2) | **2026-10-29** (website + slides). ⚠ Info sheet's Project 1 section says "Nov 1st" — inconsistent; treat 10-29 as the deadline until clarified. |
 | Project 2 | **30 %** | **2026-12-17** |
-| Final exam | **70 %** | TBD, January 2027 exam session, SwissTech Convention Center (STCC). Past years: mid-January, 15:15–18:15, 180 min. |
+| Final exam | **70 %** | **Mon 2027-01-11, 15:15–18:15** (IS-Academia, given by the student 2026-12-18); room **STCC – Garden Full** (IS-Academia, screenshot by Elie 2026-12-18). Past years at SwissTech Convention Center (STCC), 180 min. |
 
 Exam rules: closed book, **one A4 cheat sheet, both sides** allowed. No calculator, phone, laptop. Bring pen + white eraser. A sample exam is provided beforehand. See `docs/exams.md`.
 

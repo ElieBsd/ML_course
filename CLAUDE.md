@@ -5,6 +5,7 @@ Contains lecture PDFs, weekly labs (templates + solutions), projects (later), pa
 Owner: Elie Bsd, M1 student. Agents help with labs, theory, revision, and projects.
 
 ## Read this first
+- **Revision period 2026-12-19 → exam Mon 2027-01-11 15:15: the source of truth is `../planning-revisions/planning.html`** (day-by-day plan for all 3 S1 exams; data in `generate_planning.py`). Every ML session starts with today's ML tasks from it: how-to, milestones and open review points in `docs/revision-plan.md`. Change the plan only with Elie's go: edit `generate_planning.py`, then run it (it re-checks the rules and rewrites the HTML).
 - `docs/course-overview.md` — grading, deadlines, rooms, staff, links.
 - `docs/schedule.md` — week-by-week table with status. **Check here to know where we are in the semester.**
 - `docs/lectures/README.md` — index of lecture summary sheets (one per lecture PDF).
