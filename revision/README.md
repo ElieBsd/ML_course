@@ -31,6 +31,11 @@ ssh -t elie@ml-vps 'sudo systemctl start revision-backup'        # manual backup
 deploy/pull-backup.sh                                            # copy the latest backup into data/backups/
 ssh elie@ml-vps 'journalctl -u revision -n 100 --no-pager'       # logs
 ```
+**Is a device up to date?** (added 2026-12-19) The build writes `frontend/dist/version.json` (commit + build time) and bakes the
+same id into the bundle; `GET /api/version` returns the server's commit (code + cards, read at startup) and the served UI build.
+Home shows "✓ Up to date" when they match; otherwise every page shows an amber "Update now" banner (stale service-worker bundle).
+Details and "Force update + reload": Settings → Version. Check from the Mac: `ssh elie@ml-vps 'curl -s 127.0.0.1:8433/api/version'`.
+
 Restore a db (on the VPS): `sudo systemctl stop revision`, remove `/var/lib/revision/revision.db-wal` and `-shm`,
 `install -m 600 <file.db> /var/lib/revision/revision.db`, `sudo systemctl start revision`.
 

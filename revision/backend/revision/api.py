@@ -2,13 +2,14 @@
 
 from __future__ import annotations
 
+import json
 import re
 import sqlite3
 from collections.abc import Iterator
 from datetime import datetime
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field, ValidationError
 
@@ -121,6 +122,18 @@ def health(conn: Conn, content: RawContent):
         "items": n_items,
         "orphans": len(orphan_items(conn, content)),
     }
+
+
+@router.get("/version")
+def version(request: Request, response: Response, content: ContentDep):
+    """What the server runs and which UI build it serves, so a client can tell whether its cached bundle is stale."""
+    response.headers["Cache-Control"] = "no-store"
+    ui = None
+    try:
+        ui = json.loads((request.app.state.cfg.frontend_dist / "version.json").read_text())
+    except (OSError, ValueError):
+        pass
+    return {"server": getattr(request.app.state, "server_commit", None), "ui": ui, "cards": len(content.cards)}
 
 
 def exam_years(raw: Content) -> list[dict]:

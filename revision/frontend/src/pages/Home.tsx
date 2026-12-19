@@ -5,6 +5,7 @@ import type { Mastery } from '../api/types'
 import { useApp } from '../AppContext'
 import { ProgressLegend, ProgressStack } from '../components/charts'
 import { PageTitle } from '../components/Layout'
+import { VersionLine } from '../components/VersionBadge'
 import { Button, Chip, ErrorBox, Panel, SectionTitle, Spinner, Toggle } from '../components/ui'
 import { useAsync } from '../hooks/useAsync'
 import { emptySpec, specToSearch, type StudySpec } from '../lib/session'
@@ -49,6 +50,7 @@ export default function Home() {
         <span className="sm:hidden">CS-433 Review</span>
         <span className="hidden sm:inline">Today</span>
       </PageTitle>
+      <VersionLine />
 
       <Panel className="p-5 sm:p-6">
         {!o ? (

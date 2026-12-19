@@ -346,3 +346,15 @@ def test_cli_backup_export_resolve(cli_env, cfg, tmp_path):
     assert runner.invoke(cli_env, ["export", "-o", str(out)]).exit_code == 0 and out.exists()
     assert runner.invoke(cli_env, ["reports", "resolve", "99", "--note", "x"]).exit_code == 1
     assert "No reports" in runner.invoke(cli_env, ["reports", "list"]).output
+
+
+def test_version_reports_server_commit_and_served_ui_build(client, cfg):
+    v = client.get("/api/version")
+    assert v.headers["cache-control"] == "no-store"
+    body = v.json()
+    assert body["ui"] is None  # no dist in the test config
+    assert body["cards"] == 10
+    assert body["server"] is None or len(body["server"]["commit"]) == 7  # tmp repo is not a git checkout
+    cfg.frontend_dist.mkdir(parents=True)
+    (cfg.frontend_dist / "version.json").write_text('{"id": "abc1234-20261219T0900Z", "commit": "abc1234"}')
+    assert client.get("/api/version").json()["ui"]["id"] == "abc1234-20261219T0900Z"

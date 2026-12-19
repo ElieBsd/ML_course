@@ -12,6 +12,7 @@ import type {
   ReviewResult,
   SessionSummary,
   Settings,
+  VersionInfo,
   WeakItem,
 } from './types'
 
@@ -60,6 +61,7 @@ export function qs(params: Record<string, string | number | boolean | null | und
 
 export const api = {
   meta: () => request<Meta>('/api/meta'),
+  version: () => request<VersionInfo>('/api/version'),
   queue: (params: Record<string, string | number | boolean | undefined>) =>
     request<QueueResponse>(`/api/queue${qs(params)}`),
   item: (itemId: string) => request<ItemView>(`/api/items/${encodeURIComponent(itemId)}`),

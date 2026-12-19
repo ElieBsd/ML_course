@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import type { Settings as S } from '../api/types'
 import { useApp } from '../AppContext'
 import { PageTitle } from '../components/Layout'
+import { VersionDetails } from '../components/VersionBadge'
 import { Panel, SectionTitle, Segmented, Spinner, Toggle } from '../components/ui'
 import { toggleReserved } from '../lib/reserve'
 
@@ -145,6 +146,11 @@ export default function Settings() {
             hint="On a revealed Q→A or cloze card: swipe left = Again, right = Good."
           />
         </div>
+      </Panel>
+
+      <Panel>
+        <SectionTitle>Version</SectionTitle>
+        <VersionDetails />
       </Panel>
 
       <Panel>

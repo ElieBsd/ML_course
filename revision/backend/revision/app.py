@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import subprocess
 from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
@@ -21,6 +22,23 @@ def utcnow() -> datetime:
     return datetime.now(UTC)
 
 
+def git_commit(repo_root: Path) -> dict | None:
+    """The commit the server runs (code + content are loaded from it at startup); None outside a git checkout."""
+    try:
+        out = subprocess.run(
+            ["git", "-C", str(repo_root), "log", "-1", "--format=%H%n%cI%n%s"],
+            capture_output=True,
+            text=True,
+            timeout=5,
+            check=True,
+        ).stdout.splitlines()
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if len(out) < 3:
+        return None
+    return {"commit": out[0][:7], "date": out[1], "subject": out[2]}
+
+
 def create_app(config: Config | None = None, clock: Callable[[], datetime] = utcnow) -> FastAPI:
     cfg = config or load_config()
     cfg.ensure_dirs()
@@ -35,6 +53,7 @@ def create_app(config: Config | None = None, clock: Callable[[], datetime] = utc
     app.state.cfg = cfg
     app.state.content = content
     app.state.clock = clock
+    app.state.server_commit = git_commit(cfg.repo_root)
     app.include_router(router)
 
     @app.get("/files/{path:path}", include_in_schema=False)

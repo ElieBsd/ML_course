@@ -257,3 +257,15 @@ export interface Report {
   resolved_utc: string | null
   resolution_note: string | null
 }
+
+export interface UiBuild {
+  id: string
+  commit: string
+  built_at: string
+}
+
+export interface VersionInfo {
+  server: { commit: string; date: string; subject: string } | null
+  ui: UiBuild | null
+  cards: number
+}

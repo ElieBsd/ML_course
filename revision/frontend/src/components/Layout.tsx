@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
 import { useApp } from '../AppContext'
+import { StaleBanner } from './VersionBadge'
 
 const LINKS = [
   { to: '/', label: 'Home', icon: '⌂' },
@@ -37,6 +38,7 @@ export function Layout() {
           ))}
         </nav>
       </header>
+      <StaleBanner />
       {metaError && (
         <div className="bg-red-600 px-4 py-2 text-center text-sm text-white" role="alert">
           {metaError}{' '}
