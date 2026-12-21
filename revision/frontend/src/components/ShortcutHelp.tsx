@@ -10,7 +10,8 @@ const ROWS: [string, string][] = [
   ['E', 'Toggle "Too easy" (correct ⇒ Easy)'],
   ['U', 'Undo last review'],
   ['S', 'Show source (slide / exam page)'],
-  ['R', 'Flag this card'],
+  ['R', 'Flag this card (content error)'],
+  ['M  or  *', 'Star / unstar this card (personal bookmark)'],
   ['Esc', 'End session'],
   ['?', 'This help'],
 ]

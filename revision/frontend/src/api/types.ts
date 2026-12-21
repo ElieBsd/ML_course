@@ -4,7 +4,7 @@ export type CardType = 'basic' | 'cloze' | 'tf' | 'mcq'
 export type Origin = 'concept' | 'exam_official' | 'exam_style'
 export type Priority = 'core' | 'detail'
 export type ItemState = 'new' | 'learning' | 'review' | 'relearning'
-export type Mode = 'study' | 'exam' | 'weak' | 'drill'
+export type Mode = 'study' | 'exam' | 'weak' | 'drill' | 'starred'
 export type Answer = boolean | number[]
 
 export interface Source {
@@ -42,6 +42,8 @@ export interface ItemView {
   sources: Source[]
   state: ItemState
   is_new: boolean
+  /** personal bookmark (★), independent of the ⚑ content reports */
+  starred: boolean
   previews: Record<'1' | '2' | '3' | '4', number>
   hash: string
   answer?: Answer | null
@@ -136,6 +138,8 @@ export interface Overview {
   items: number
   by_state: Record<ItemState, number>
   suspended: number
+  /** starred items a Starred session would show (active, not suspended) */
+  starred: number
   due: StudyCounts
   today: { reviews: number; new: number; minutes: number; auto_graded: number; auto_correct: number }
   streak: number
@@ -188,7 +192,7 @@ export interface CardSummary {
   exam_label: string | null
   active: boolean
   file: string
-  items: { item_id: string; state: ItemState; due_utc: string | null; suspended: boolean }[]
+  items: { item_id: string; state: ItemState; due_utc: string | null; suspended: boolean; starred: boolean }[]
 }
 
 export interface ItemStateDetail {
@@ -204,6 +208,7 @@ export interface ItemStateDetail {
   last_review_utc: string | null
   suspended: number
   introduced_utc: string | null
+  starred_utc: string | null
   retrievability: number | null
 }
 

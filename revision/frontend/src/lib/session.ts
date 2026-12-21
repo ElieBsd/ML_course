@@ -35,7 +35,7 @@ export function specFromSearch(sp: URLSearchParams): StudySpec {
   const mode = (sp.get('mode') as Mode) || 'study'
   const limit = sp.get('limit')
   return {
-    mode: ['study', 'exam', 'weak', 'drill'].includes(mode) ? mode : 'study',
+    mode: ['study', 'exam', 'weak', 'drill', 'starred'].includes(mode) ? mode : 'study',
     weeks: list(sp.get('weeks')).map(Number).filter((n) => Number.isFinite(n)),
     lectures: list(sp.get('lectures')),
     themes: list(sp.get('themes')),
@@ -78,7 +78,9 @@ export function describeSpec(s: StudySpec): string {
         ? 'Weak points'
         : s.mode === 'drill'
           ? `Custom drill${s.limit ? ` · ${s.limit}` : ''}`
-          : 'Study'
+          : s.mode === 'starred'
+            ? 'Starred'
+            : 'Study'
   const parts: string[] = []
   if (s.weeks.length) parts.push(`week ${s.weeks.join(', ')}`)
   if (s.lectures.length) parts.push(s.lectures.join(', '))

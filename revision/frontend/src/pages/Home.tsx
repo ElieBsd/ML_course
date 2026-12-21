@@ -77,7 +77,7 @@ export default function Home() {
         )}
       </Panel>
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
         <QuickTile
           title="Exam mode"
           text="Due T/F & MCQ (official + unofficial)"
@@ -94,6 +94,21 @@ export default function Home() {
           onClick={() => go(emptySpec('weak'))}
         />
         <QuickTile title="Essentials only" text="Due core cards" onClick={() => go({ ...emptySpec(), core: true })} />
+        <QuickTile
+          className="col-span-2 lg:col-span-1"
+          title={
+            <>
+              <span className="text-amber-500 dark:text-amber-400" aria-hidden="true">
+                ★
+              </span>{' '}
+              Starred
+              {o && <span className="ml-1.5 font-normal text-slate-500 tabular-nums dark:text-slate-400">· {o.starred}</span>}
+            </>
+          }
+          text={o?.starred ? 'Your bookmarked cards, any due date' : 'Tap ☆ on a card (or press M) to bookmark it'}
+          disabled={!o?.starred}
+          onClick={() => go(emptySpec('starred'))}
+        />
       </div>
 
       <Panel>
@@ -247,12 +262,25 @@ function groupByWeek(rows: Mastery[]) {
   return [...map.values()].sort((a, b) => a.week - b.week)
 }
 
-function QuickTile({ title, text, onClick }: { title: string; text: string; onClick: () => void }) {
+function QuickTile({
+  title,
+  text,
+  onClick,
+  disabled = false,
+  className = '',
+}: {
+  title: React.ReactNode
+  text: string
+  onClick: () => void
+  disabled?: boolean
+  className?: string
+}) {
   return (
     <button
       type="button"
       onClick={onClick}
-      className="flex flex-col items-start justify-start rounded-2xl bg-white p-4 text-left shadow-sm ring-1 ring-slate-200 transition hover:ring-indigo-400 active:scale-[0.99] dark:bg-slate-900 dark:ring-slate-800 dark:hover:ring-indigo-500"
+      disabled={disabled}
+      className={`flex flex-col items-start justify-start rounded-2xl bg-white p-4 text-left shadow-sm ring-1 ring-slate-200 transition enabled:hover:ring-indigo-400 enabled:active:scale-[0.99] disabled:cursor-default dark:bg-slate-900 dark:ring-slate-800 dark:enabled:hover:ring-indigo-500 ${className}`}
     >
       <span className="block font-semibold">{title}</span>
       <span className="mt-1 block text-sm text-slate-500 dark:text-slate-400">{text}</span>

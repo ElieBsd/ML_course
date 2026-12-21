@@ -291,11 +291,13 @@ All modes respect `active` lectures and suspended items. Reviews done in any mod
 | **Exam mode** | Only `tf`/`mcq` items (`exam_official` + `exam_style`, toggles for each). Option "include not-yet-due" to drill all unlocked exam questions in random order. |
 | **Weak points** | Items ranked by a weakness score — e.g. `lapses × 2 + (1 − retrievability now) × 3 + difficulty/10 + (last rating was Again in last 7 days ? 2 : 0)` — top N (default 30), regardless of due date. Also shows the weakest lectures/themes. |
 | **Custom drill** | "Review N random items from <filter>" ignoring due dates (useful in the revision period). |
+| **Starred** (2026-12-21) | Every starred item (§5.5) of the filter, random order, ignoring due dates (`mode=starred`; drill counts `done/total`). |
 | *Mock exam* (stretch, §12 M8) | Timed exam simulation from official questions of active lectures, scored with real exam points (MC 2, T/F 1.5), results page; answers also applied as reviews. |
 | *Exam-date mode* (stretch) | When `exam_date` is set: in the last N weeks raise desired retention (e.g. 0.95) and offer "cram all cards with R < 0.9". |
 
-### 5.5 Suspend / reports
+### 5.5 Suspend / reports / stars
 - **Suspend** an item (excluded until unsuspended) from the review screen or Browse.
+- **Star** (personal bookmark, added 2026-12-21 at the student's request: "mark any card I choose, in one tap, to come back to it later, reachable from Home"). ☆/★ button on the card's top-right corner during review (`M` or `*`; `S` is Source and `B` a choice letter), on each Browse row and on the card page. Stored per item (`items.starred_utc`), survives restarts and content reloads; toggling never touches the FSRS state, the rating, the review phase or undo. Home tile **★ Starred · N** (N = starred items a session would show: active, not suspended, not reserved) opens the Starred mode (§5.4); Browse has a *Starred* filter chip. **Not the ⚑ Flag**: a star is private and never processed; a flag reports a content error.
 - **Flag this card** (`R` key / ⚑ button): dialog with reason (`wrong`, `unclear`, `typo`, `too-long`, `duplicate`, `bad-source`, `other`) + free comment → `reports` table (status `open`). Reviewing continues.
 - Report circuit: `uv run revision reports list --open` (markdown to stdout; works locally and on the VPS over `ssh`) → Claude fixes the card in `content/` (new id if the answer changes) → `uv run revision reports resolve <id> --note "…"`. Reports page in the UI lists open/resolved reports with the card. **Every content session starts by processing open reports** (§9).
 
@@ -316,6 +318,7 @@ review_log(id PK, item_id FK, card_id, reviewed_utc, rating 1–4, auto_graded I
            answer_json NULL, duration_ms, mode, session_id NULL, card_hash, prev_state, prev_item_json, fsrs_review_log_json)
 reports(id PK, card_id, item_id NULL, reason, comment, created_utc, status open|resolved, resolved_utc NULL, resolution_note NULL)
 settings(key PK, value_json)
+items.starred_utc NULL     # v2 (2026-12-21): when the item was starred; NULL = not starred (§5.5)
 mock_exams(...)            # stretch
 ```
 - *As implemented (S1):* `prev_item_json` stores the **whole previous item row** (FSRS card + reps/lapses/state/introduced), so undo restores it exactly and deletes the log row. `session_id` (client-generated) drives drill/weak sessions, interleaving and the session summary. Datetimes are fixed-width UTC strings `YYYY-MM-DDTHH:MM:SS.ffffffZ` (lexicographic = chronological).
@@ -339,9 +342,10 @@ mock_exams(...)            # stretch
 - `GET/PUT /api/settings` · `GET /api/export` · `GET /api/health`
 - *Added in S1:* `GET /api/session/{session_id}/summary`, `GET /api/stats/weakest`, `POST /api/admin/reload` (reload content + sync items; 422 with the error list if invalid, old content kept). Queue params: `mode=study|exam|weak|drill`, filters as comma lists (`weeks`, `lectures`, `themes`, `origins`, `types`) + `core`, `session_id`, `exclude`, `include_not_due`, `learn_ahead`, `ignore_limits`, `limit`. For tf/mcq the queue **withholds** `answer`, `explanation`, `trap`; they come back in the `POST /api/review` result. Cloze items arrive pre-rendered: the active deletion is wrapped in private-use markers `U+E000 … U+E001` (blank `[…]` / `[hint]` in `front`, the answer in `back`); the frontend turns that span into `<mark class="cloze-mark">` (S2 — `**bold**` was ambiguous with emphasis in the card text). `GET /api/items/{item_id}` (S2) returns one item's review view (used to show the card again after an undo); sources carry `page_count`.
 - `GET /content-img/{path}` → card images.
+- *Added 2026-12-21 (stars, §5.5):* `POST /api/items/{item_id}/star|unstar` (idempotent, 404 for unknown or reserved items); `starred` in every item view, in `/api/cards` items and as a `/api/cards?starred=true` filter; `starred_utc` in the card page item state; `starred` count in `/api/stats/overview`; queue and review accept `mode=starred`.
 
 ### 7.2 Pages
-- **Home**: big "Study now" with due counts; streak + today's count; quick-start tiles: *Exam mode*, *Weak points*, *Essentials only*; filter builder with chips (weeks, lectures with titles, themes); per-week progress bars (cards seen / mature).
+- **Home**: big "Study now" with due counts; streak + today's count; quick-start tiles: *Exam mode*, *Exam drill*, *Weak points*, *Essentials only*, *★ Starred · N* (2026-12-21); filter builder with chips (weeks, lectures with titles, themes); per-week progress bars (cards seen / mature).
 - **Review**: one card at a time; header shows lecture/theme chips, origin badge (**Official exam 2023 Q30** / **Unofficial — exam-style**), remaining counts; footer = action bar. Source button opens a **SourceViewer** sheet showing the rendered PDF page (pinch-zoom on phone, prev/next page, "open full PDF").
 - **Browse**: searchable, filterable card list; card detail with rendered content, sources, per-item state (due, stability, difficulty, retrievability, lapses), review history, suspend.
 - **Stats**: reviews per day (last 90 d) + calendar heatmap; true retention (last 7/30 d, self vs auto-graded); card counts by state; due forecast (next 30 d); mastery by lecture and by theme (mean retrievability, % mature = interval ≥ 21 d); exam stats (accuracy by year, by theme, official vs unofficial); weakest 20 cards; countdown to exam date if set.
@@ -350,7 +354,7 @@ mock_exams(...)            # stretch
 
 ### 7.3 UX requirements
 - **Mobile-first**, works from 360 px wide; no horizontal page scroll (long formulas scroll horizontally inside their own box); iPhone safe areas (`env(safe-area-inset-*)`); action buttons in the thumb zone, ≥ 44 px targets; tap anywhere on the card to reveal; optional swipe gestures (left = Again, right = Good on self-graded cards; off by default to avoid mis-grades).
-- **Desktop keyboard**: `Space`/`Enter` reveal → `Good`; `1–4` Again/Hard/Good/Easy; mcq `1–6` or `A–F` select, `Enter` check/continue; tf `T`/`F` (or `←`/`→`); `G` toggle "I guessed"; `U` undo; `S` source; `R` flag; `Esc` end session; `?` shortcut help overlay.
+- **Desktop keyboard**: `Space`/`Enter` reveal → `Good`; `1–4` Again/Hard/Good/Easy; mcq `1–6` or `A–F` select, `Enter` check/continue; tf `T`/`F` (or `←`/`→`); `G` toggle "I guessed"; `U` undo; `S` source; `R` flag; `M` or `*` star (2026-12-21); `Esc` end session; `?` shortcut help overlay.
 - Light/dark (follow system + manual), comfortable reading typography, KaTeX in display and inline mode, images responsive with tap-to-zoom.
 - **PWA**: manifest (name "CS-433 Review", standalone, theme color), icons incl. `apple-touch-icon`, service worker caching only the app shell (API = network-only; show an offline banner — offline reviewing is out of scope).
 - Session summary screen at the end (count, accuracy on auto-graded, time, items to come back to).
@@ -645,6 +649,10 @@ Estimated sessions: **S1** = M0–M2, **S2** = M3, **S3** = M4, **S4** = M5, **S
 - [x] Weeks 11–12 (11a EM, 11b matrix factorization, 12a text representation, 12b LLMs) + 43 official questions — 2026-12-15
 - [x] Week 13 (13a self-supervised, 13b GANs & diffusion) + 12 official questions — 2026-12-18 (13b written before its catch-up, by exception)
 
+### Revision-period app features
+- [x] Mock-exam reserve (§5.6) — 2026-12-18 · [x] version badge (README § Production) — 2026-12-19
+- [x] Personal stars / bookmarks (§5.5, Starred mode §5.4, schema v2) — 2026-12-21
+
 ### M8 — Later / optional
 - [ ] Mock exam mode · [ ] exam-date mode · [ ] FSRS parameter optimization from the review log (`fsrs[optimizer]`, run on the Mac, store parameters in settings) once ≥ ~1000 reviews · [ ] open-question cards (self-graded, French answers allowed) if the student asks.
 
@@ -754,3 +762,12 @@ Estimated sessions: **S1** = M0–M2, **S2** = M3, **S3** = M4, **S4** = M5, **S
   lift), reminder line in Browse / Sheet. Checks: 139 pytest (12 new in `test_reserved_exams.py`; the old API tests run with no reserve)
   + 23 vitest green (4 new), ruff / tsc clean, eslint 0 errors; local app on a test data dir: Sheet 03d and Browse "Official exam" (204 cards)
   show no 2024/2025 question, lifting 2025 brings its 41 questions back. Not deployed (needs the student's go-ahead).
+- 2026-12-21 — **Personal stars (app change, local session; no content change).** At the student's request: one-tap ☆/★ bookmark on any
+  card, reachable from Home. Migration v2 adds `items.starred_utc` (existing rows untouched; star survives reloads, independent of FSRS
+  and undo); `POST /api/items/{id}/star|unstar`, `mode=starred` (drill over every starred item of the filter, any due date),
+  `/api/cards?starred=true`, overview `starred` count. UI: star on the card's top-right corner (the review header had no room at
+  375 px: the title shrank to 35 px), `M` / `*` shortcut, Home tile *★ Starred · N* (disabled at 0), Browse *Starred* chip + star on
+  each row, star button on the card page; empty Starred session says how to star. Checks: 148 pytest (8 new in `test_stars.py`) +
+  24 vitest green (1 new), ruff / tsc clean, eslint no new warning, `content check` OK; tried at 375 px and desktop on the test data dir
+  (star by tap and `M` in question and graded phases with no effect on grading, Home count, Starred session to its summary, Browse
+  filter and row toggle, card page). Deploy needs a VPS DB backup first (schema change).

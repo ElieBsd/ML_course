@@ -11,13 +11,14 @@ Modes
           with `include_not_due`, a random drill over all unlocked exam items.
 - weak  : introduced items ranked by weakness score, top N per session.
 - drill : N random items from the filter, ignoring due dates.
+- starred: every starred item of the filter, random order, ignoring due dates (personal bookmarks).
 """
 
 from __future__ import annotations
 
 import hashlib
 import sqlite3
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime, timedelta
 from zoneinfo import ZoneInfo
 
@@ -26,7 +27,7 @@ from revision.db import iso, parse_iso
 from revision.scheduler import FsrsScheduler
 from revision.settings import Settings
 
-MODES = ("study", "exam", "weak", "drill")
+MODES = ("study", "exam", "weak", "drill", "starred")
 EXAM_ORIGINS = {"exam_official", "exam_style"}
 LEARNING_STATES = ("learning", "relearning")
 
@@ -43,6 +44,7 @@ class Filters:
     origins: set[str] = field(default_factory=set)
     types: set[str] = field(default_factory=set)
     core_only: bool = False
+    starred_only: bool = False  # needs the item row: applied in `eligible_rows`, not in `match`
 
     def match(self, lc: LoadedCard, content: Content) -> bool:
         c = lc.card
@@ -117,6 +119,8 @@ def eligible_rows(conn: sqlite3.Connection, content: Content, filters: Filters) 
         if entry is None:
             continue  # orphan
         lc = entry[0]
+        if filters.starred_only and row["starred_utc"] is None:
+            continue
         if content.is_active(lc.card) and filters.match(lc, content):
             out.append((row, lc))
     return out
@@ -142,6 +146,8 @@ def weakness_score(row: sqlite3.Row, retrievability: float | None, again_recent:
 def _effective(req: QueueRequest) -> QueueRequest:
     if req.mode not in MODES:
         raise QueueError(f"unknown mode '{req.mode}'")
+    if req.mode == "starred":
+        return QueueRequest(**{**req.__dict__, "filters": replace(req.filters, starred_only=True)})
     if req.mode != "exam":
         return req
     f = req.filters
@@ -149,7 +155,7 @@ def _effective(req: QueueRequest) -> QueueRequest:
     types = (f.types & {"tf", "mcq"}) if f.types else {"tf", "mcq"}
     if not origins or not types:
         raise QueueError("exam mode needs tf/mcq exam cards (official and/or unofficial)")
-    filters = Filters(f.weeks, f.lectures, f.themes, origins, types, f.core_only)
+    filters = Filters(f.weeks, f.lectures, f.themes, origins, types, f.core_only, f.starred_only)
     return QueueRequest(**{**req.__dict__, "filters": filters})
 
 
@@ -168,6 +174,8 @@ def next_item(
     rows = eligible_rows(conn, content, req.filters)
     if req.mode == "weak":
         return _weak(conn, rows, settings, sched, req, now)
+    if req.mode == "starred":
+        return _drill(conn, rows, req, req.limit)
     if req.mode == "drill" or (req.mode == "exam" and req.include_not_due):
         n = req.limit if req.limit is not None else (settings.drill_n if req.mode == "drill" else None)
         return _drill(conn, rows, req, n)

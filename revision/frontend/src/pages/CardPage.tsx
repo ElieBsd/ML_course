@@ -24,6 +24,17 @@ export default function CardPage() {
   if (!data) return <Spinner />
   const c = data.card
 
+  const starred = data.items.some((i) => i.view.starred)
+  const toggleStar = async () => {
+    try {
+      await Promise.all(data.items.map((i) => api.star(i.view.item_id, !starred)))
+      toast(starred ? 'Star removed' : '★ Starred — on Home under Starred')
+      reload()
+    } catch (e) {
+      toast((e as Error).message, 'error')
+    }
+  }
+
   const suspend = async (itemId: string, on: boolean) => {
     try {
       await api.suspend(itemId, on)
@@ -36,11 +47,17 @@ export default function CardPage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <Link to="/browse" className="text-sm text-indigo-600 hover:underline dark:text-indigo-400">
           ← Browse
         </Link>
         <div className="flex gap-2">
+          <Button onClick={toggleStar} aria-pressed={starred} title={starred ? 'Starred — tap to remove' : 'Star: bookmark this card'}>
+            <span aria-hidden="true" className={starred ? 'text-amber-500 dark:text-amber-400' : ''}>
+              {starred ? '★' : '☆'}
+            </span>
+            {starred ? 'Starred' : 'Star'}
+          </Button>
           <Button onClick={() => setSources(true)}>📄 Source</Button>
           <Button onClick={() => setReport(data.items[0]?.view.item_id ?? null)}>⚑ Flag</Button>
         </div>

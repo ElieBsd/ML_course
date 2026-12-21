@@ -47,6 +47,7 @@ def overview(conn: sqlite3.Connection, content: Content, settings: Settings, sch
     for r, _ in rows:
         by_state[r["state"]] += 1
     suspended = conn.execute("SELECT COUNT(*) FROM items WHERE suspended = 1").fetchone()[0]
+    starred = sum(1 for r, _ in rows if r["starred_utc"] is not None)  # = size of a Starred session
     queue = next_item(conn, content, settings, sched, QueueRequest(mode="study"), now)
     start, _ = day_bounds(now, content.course.timezone, content.course.day_rollover_hour)
     today = conn.execute(
@@ -68,6 +69,7 @@ def overview(conn: sqlite3.Connection, content: Content, settings: Settings, sch
         "items": len(rows),
         "by_state": {s: by_state.get(s, 0) for s in ("new", "learning", "review", "relearning")},
         "suspended": suspended,
+        "starred": starred,
         "due": queue.counts,
         "today": {
             "reviews": today["n"],

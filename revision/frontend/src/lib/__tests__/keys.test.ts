@@ -11,6 +11,15 @@ describe('reviewKeyAction', () => {
     expect(k('r', { phase: 'graded', cardType: 'tf' })).toEqual({ type: 'report' })
   })
 
+  it('star: M or * on any card on screen, never a choice letter', () => {
+    expect(k('m', { phase: 'question', cardType: 'tf' })).toEqual({ type: 'star' })
+    expect(k('M', { phase: 'graded', cardType: 'mcq', correct: true })).toEqual({ type: 'star' })
+    expect(k('*', { phase: 'revealed', cardType: 'basic' })).toEqual({ type: 'star' })
+    expect(k('m', { phase: 'question', cardType: 'mcq', nChoices: 10 })).toEqual({ type: 'star' })
+    expect(k('m', { phase: 'done' })).toBeNull()
+    expect(k('s', { phase: 'question', cardType: 'tf' })).toEqual({ type: 'source' }) // S stays Source
+  })
+
   it('self-graded: space reveals, then 1–4 / space grade', () => {
     expect(k(' ', { phase: 'question', cardType: 'cloze' })).toEqual({ type: 'reveal' })
     expect(k('3', { phase: 'question', cardType: 'cloze' })).toBeNull() // no grading before reveal

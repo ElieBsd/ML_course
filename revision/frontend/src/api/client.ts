@@ -84,6 +84,8 @@ export const api = {
     post<{ item_id: string; suspended: boolean }>(
       `/api/items/${encodeURIComponent(itemId)}/${on ? 'suspend' : 'unsuspend'}`,
     ),
+  star: (itemId: string, on: boolean) =>
+    post<{ item_id: string; starred: boolean }>(`/api/items/${encodeURIComponent(itemId)}/${on ? 'star' : 'unstar'}`),
   report: (body: { card_id: string; item_id?: string | null; reason: string; comment: string }) =>
     post<{ id: number }>('/api/reports', body),
   reports: (status?: 'open' | 'resolved') => request<{ reports: Report[] }>(`/api/reports${qs({ status })}`),

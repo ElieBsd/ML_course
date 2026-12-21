@@ -92,6 +92,10 @@ MIGRATIONS: list[str] = [
         value_json TEXT NOT NULL
     );
     """,
+    # v2 (2026-12-21): personal star / bookmark per item (SPEC §5.5); NULL = not starred
+    """
+    ALTER TABLE items ADD COLUMN starred_utc TEXT;
+    """,
 ]
 
 

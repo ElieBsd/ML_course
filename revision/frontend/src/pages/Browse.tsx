@@ -17,12 +17,13 @@ const STATE_STYLE: Record<string, string> = {
 }
 
 export default function Browse() {
-  const { meta } = useApp()
+  const { meta, toast } = useApp()
   const [sp, setSp] = useSearchParams()
   const [q, setQ] = useState(sp.get('q') ?? '')
   const lecture = sp.get('lecture') ?? ''
   const origin = sp.get('origin') ?? ''
   const type = sp.get('type') ?? ''
+  const starred = sp.get('starred') === '1'
 
   useEffect(() => {
     const t = setTimeout(() => {
@@ -35,10 +36,37 @@ export default function Browse() {
   }, [q]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const query = sp.get('q') ?? ''
-  const { data, error, loading, reload } = useAsync(
-    () => api.cards({ q: query || undefined, lectures: lecture || undefined, origins: origin || undefined, types: type || undefined }),
-    [query, lecture, origin, type],
+  const { data, error, loading, reload, setData } = useAsync(
+    () =>
+      api.cards({
+        q: query || undefined,
+        lectures: lecture || undefined,
+        origins: origin || undefined,
+        types: type || undefined,
+        starred: starred || undefined,
+      }),
+    [query, lecture, origin, type, starred],
   )
+
+  /** Star or unstar every item of a card (one item per card since the tf/mcq-only rules). The row stays
+   * listed until the next reload, so an unstar under the Starred filter can be undone with a second tap. */
+  const toggleStar = async (c: CardSummary) => {
+    const next = !c.items.some((i) => i.starred)
+    const patch = (on: boolean) =>
+      setData((d) =>
+        d && {
+          ...d,
+          cards: d.cards.map((x) => (x.id === c.id ? { ...x, items: x.items.map((i) => ({ ...i, starred: on })) } : x)),
+        },
+      )
+    patch(next)
+    try {
+      await Promise.all(c.items.map((i) => api.star(i.item_id, next)))
+    } catch (e) {
+      patch(!next)
+      toast((e as Error).message, 'error')
+    }
+  }
 
   const setParam = (k: string, v: string) => {
     const next = new URLSearchParams(sp)
@@ -78,6 +106,12 @@ export default function Browse() {
         ))}
       </div>
       <div className="mb-4 flex flex-wrap gap-2">
+        <Chip active={starred} onClick={() => setParam('starred', '1')}>
+          <span className={starred ? '' : 'text-amber-500 dark:text-amber-400'} aria-hidden="true">
+            ★
+          </span>{' '}
+          Starred
+        </Chip>
         {(
           [
             ['origin', 'concept', 'Concept'],
@@ -99,11 +133,13 @@ export default function Browse() {
       {data && (
         <ul className={`space-y-2 ${loading ? 'opacity-60' : ''}`}>
           {data.cards.map((c) => (
-            <CardRow key={c.id} c={c} />
+            <CardRow key={c.id} c={c} onStar={() => toggleStar(c)} />
           ))}
           {!data.cards.length && (
             <Panel>
-              <p className="text-slate-500">No card matches.</p>
+              <p className="text-slate-500">
+                {starred ? 'No starred card matches. Tap ☆ on a card (here or during a review) to bookmark it.' : 'No card matches.'}
+              </p>
             </Panel>
           )}
         </ul>
@@ -112,12 +148,13 @@ export default function Browse() {
   )
 }
 
-function CardRow({ c }: { c: CardSummary }) {
+function CardRow({ c, onStar }: { c: CardSummary; onStar: () => void }) {
+  const on = c.items.some((i) => i.starred)
   return (
-    <li>
+    <li className="relative">
       <Link
         to={`/browse/${c.id}`}
-        className={`block rounded-2xl bg-white p-3.5 shadow-sm ring-1 ring-slate-200 hover:ring-indigo-400 dark:bg-slate-900 dark:ring-slate-800 ${
+        className={`block rounded-2xl bg-white p-3.5 pr-14 shadow-sm ring-1 ring-slate-200 hover:ring-indigo-400 dark:bg-slate-900 dark:ring-slate-800 ${
           c.active ? '' : 'opacity-60'
         }`}
       >
@@ -139,6 +176,18 @@ function CardRow({ c }: { c: CardSummary }) {
         <p className="text-[0.95rem] text-slate-700 dark:text-slate-200">{previewText(c.front)}</p>
         <p className="mt-1 font-mono text-xs text-slate-400">{c.id}</p>
       </Link>
+      <button
+        type="button"
+        onClick={onStar}
+        aria-pressed={on}
+        aria-label={on ? `Remove star from ${c.id}` : `Star ${c.id}`}
+        title={on ? 'Starred — tap to remove' : 'Star: bookmark this card'}
+        className={`absolute right-1.5 bottom-1.5 flex h-11 w-11 items-center justify-center rounded-xl text-xl hover:bg-slate-100 dark:hover:bg-slate-800 ${
+          on ? 'text-amber-500 dark:text-amber-400' : 'text-slate-400 dark:text-slate-500'
+        }`}
+      >
+        <span aria-hidden="true">{on ? '★' : '☆'}</span>
+      </button>
     </li>
   )
 }

@@ -54,6 +54,9 @@ export default function Review() {
   const [sheet, setSheet] = useState<Sheet>(null)
   const [reviewedCount, setReviewedCount] = useState(0)
   const [ignoreLimits, setIgnoreLimits] = useState(false)
+  // stars toggled in this session (the item views keep the value they were loaded with)
+  const [starOverride, setStarOverride] = useState<Record<string, boolean>>({})
+  const starBusy = useRef(false)
   const shownAt = useRef(Date.now())
   const lastItem = useRef<string | undefined>(undefined)
   const durationOfGraded = useRef(0)
@@ -203,6 +206,26 @@ export default function Review() {
     [item, sessionId],
   )
 
+  const starred = item ? (starOverride[item.item_id] ?? item.starred) : false
+
+  /** Personal bookmark: one tap, optimistic, never touches the rating or the phase of the review. */
+  const toggleStar = async () => {
+    if (!item || starBusy.current) return
+    const id = item.item_id
+    const next = !starred
+    starBusy.current = true
+    setStarOverride((s) => ({ ...s, [id]: next }))
+    try {
+      await api.star(id, next)
+      toast(next ? '★ Starred — on Home under Starred' : 'Star removed')
+    } catch (e) {
+      setStarOverride((s) => ({ ...s, [id]: !next }))
+      toast((e as Error).message, 'error')
+    } finally {
+      starBusy.current = false
+    }
+  }
+
   const toggleChoice = (orig: number) => {
     if (!item) return
     setSelected((sel) => (item.multi ? (sel.includes(orig) ? sel.filter((x) => x !== orig) : [...sel, orig]) : [orig]))
@@ -230,6 +253,8 @@ export default function Review() {
         return setSheet('source')
       case 'report':
         return setSheet('report')
+      case 'star':
+        return toggleStar()
       case 'reveal':
         return reveal()
       case 'grade':
@@ -307,7 +332,9 @@ export default function Review() {
             </div>
           </CenterCard>
         )}
-        {phase.kind === 'done' && <Summary sessionId={sessionId} limitReached={limitReached} onMore={cont} />}
+        {phase.kind === 'done' && (
+          <Summary sessionId={sessionId} limitReached={limitReached} onMore={cont} starredMode={spec.mode === 'starred'} />
+        )}
 
         {item && (
           <article
@@ -316,9 +343,12 @@ export default function Review() {
             onClick={(e) => {
               if (phase.kind === 'question' && !isAuto(item) && !(e.target as HTMLElement).closest('button,a')) reveal()
             }}
-            className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-200 sm:p-7 dark:bg-slate-900 dark:ring-slate-800"
+            className="relative rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-200 sm:p-7 dark:bg-slate-900 dark:ring-slate-800"
           >
-            <CardHeader view={item} />
+            <StarButton on={starred} onClick={toggleStar} />
+            <div className="pr-9 sm:pr-7">
+              <CardHeader view={item} />
+            </div>
             <div className="mt-4 text-[1.05rem]">
               <Markdown>{item.type === 'cloze' && phase.kind === 'revealed' ? item.back ?? item.front : item.front}</Markdown>
             </div>
@@ -447,6 +477,24 @@ export default function Review() {
       )}
       <ShortcutHelp open={sheet === 'help'} onClose={() => setSheet(null)} />
     </div>
+  )
+}
+
+/** Personal bookmark on the card's top-right corner (not the ⚑ Flag, which reports a content error). */
+function StarButton({ on, onClick }: { on: boolean; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={on}
+      aria-label={on ? 'Remove star' : 'Star this card'}
+      title={on ? 'Starred — tap to remove (M)' : 'Star: bookmark this card for later (M)'}
+      className={`absolute top-2 right-2 flex h-11 w-11 items-center justify-center rounded-xl text-2xl leading-none transition-colors hover:bg-slate-100 sm:top-3 sm:right-3 dark:hover:bg-slate-800 ${
+        on ? 'text-amber-500 dark:text-amber-400' : 'text-slate-400 dark:text-slate-500'
+      }`}
+    >
+      <span aria-hidden="true">{on ? '★' : '☆'}</span>
+    </button>
   )
 }
 
@@ -617,7 +665,17 @@ function WaitingCard({ until, onContinue, onEnd }: { until: string; onContinue: 
   )
 }
 
-function Summary({ sessionId, limitReached, onMore }: { sessionId: string; limitReached: boolean; onMore: () => void }) {
+function Summary({
+  sessionId,
+  limitReached,
+  onMore,
+  starredMode,
+}: {
+  sessionId: string
+  limitReached: boolean
+  onMore: () => void
+  starredMode: boolean
+}) {
   const [s, setS] = useState<SessionSummary | null>(null)
   const [err, setErr] = useState<string | null>(null)
   useEffect(() => {
@@ -626,10 +684,14 @@ function Summary({ sessionId, limitReached, onMore }: { sessionId: string; limit
   if (err) return <ErrorBox message={err} />
   if (!s) return <Spinner />
   return (
-    <CenterCard title={s.reviews ? 'Session complete' : 'All caught up'}>
+    <CenterCard title={s.reviews ? 'Session complete' : starredMode ? 'No starred cards' : 'All caught up'}>
       {s.reviews === 0 ? (
         <p className="text-slate-600 dark:text-slate-300">
-          {limitReached ? 'Daily limits reached.' : 'Nothing is due for this selection. Come back later!'}
+          {starredMode
+            ? 'No starred card here yet. Tap ☆ (or press M) on a card during a review to bookmark it.'
+            : limitReached
+              ? 'Daily limits reached.'
+              : 'Nothing is due for this selection. Come back later!'}
         </p>
       ) : (
         <>

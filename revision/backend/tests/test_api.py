@@ -271,7 +271,7 @@ def test_stats_endpoints(client, clock):
 def test_export_and_backup(client, cfg, conn, clock):
     client.post("/api/review", json={"item_id": "04a-basic", "rating": 3})
     data = client.get("/api/export").json()
-    assert len(data["review_log"]) == 1 and len(data["items"]) == 11 and data["schema_version"] == 1
+    assert len(data["review_log"]) == 1 and len(data["items"]) == 11 and data["schema_version"] == 2
     from revision.db import backup
 
     out = backup(conn, cfg.backup_dir, clock(), keep=2)

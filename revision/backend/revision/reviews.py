@@ -151,6 +151,16 @@ def set_suspended(conn: sqlite3.Connection, content: Content, item_id: str, susp
     return {"item_id": item_id, "suspended": suspended}
 
 
+def set_starred(conn: sqlite3.Connection, content: Content, item_id: str, starred: bool, now: datetime) -> dict:
+    """Personal bookmark: a column of its own, never read by the scheduler nor restored by undo."""
+    _get_item(conn, content, item_id)
+    if starred:
+        conn.execute("UPDATE items SET starred_utc = COALESCE(starred_utc, ?) WHERE item_id = ?", (iso(now), item_id))
+    else:
+        conn.execute("UPDATE items SET starred_utc = NULL WHERE item_id = ?", (item_id,))
+    return {"item_id": item_id, "starred": starred}
+
+
 def session_summary(conn: sqlite3.Connection, session_id: str) -> dict:
     rows = conn.execute("SELECT * FROM review_log WHERE session_id = ? ORDER BY id", (session_id,)).fetchall()
     auto = [r for r in rows if r["auto_graded"]]
@@ -229,6 +239,7 @@ def item_view(
         "sources": [source_view(s, content) for s in c.sources],
         "state": row["state"],
         "is_new": row["state"] == "new",
+        "starred": row["starred_utc"] is not None,
         "previews": {str(k): v for k, v in sched.previews(row["fsrs_card_json"], now).items()},
         "hash": lc.hash,
     }

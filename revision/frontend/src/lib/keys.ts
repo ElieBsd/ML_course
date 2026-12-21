@@ -7,6 +7,7 @@ export type KeyAction =
   | { type: 'undo' }
   | { type: 'source' }
   | { type: 'report' }
+  | { type: 'star' }
   | { type: 'reveal' }
   | { type: 'grade'; rating: 1 | 2 | 3 | 4 }
   | { type: 'toggleGuessed' }
@@ -37,6 +38,8 @@ export function reviewKeyAction(key: string, c: KeyContext): KeyAction | null {
   if (is(key, 'u')) return { type: 'undo' }
   if (hasItem && is(key, 's')) return { type: 'source' }
   if (hasItem && is(key, 'r')) return { type: 'report' }
+  // M (mark) or *: not S, which is Source; not B, a multiple-choice letter
+  if (hasItem && (is(key, 'm') || key === '*')) return { type: 'star' }
 
   const auto = c.cardType === 'tf' || c.cardType === 'mcq'
   switch (c.phase) {

@@ -27,6 +27,7 @@ from revision.reviews import (
     item_state,
     item_view,
     session_summary,
+    set_starred,
     set_suspended,
     source_view,
     undo_last,
@@ -184,7 +185,7 @@ def queue(
     conn: Conn,
     content: ContentDep,
     now: Now,
-    mode: Literal["study", "exam", "weak", "drill"] = "study",
+    mode: Literal["study", "exam", "weak", "drill", "starred"] = "study",
     weeks: str | None = None,
     lectures: str | None = None,
     themes: str | None = None,
@@ -230,7 +231,7 @@ def queue(
 
 class ReviewBody(BaseModel):
     item_id: str
-    mode: Literal["study", "exam", "weak", "drill"] = "study"
+    mode: Literal["study", "exam", "weak", "drill", "starred"] = "study"
     session_id: str | None = Field(default=None, max_length=100)
     rating: int | None = Field(default=None, ge=1, le=4)
     answer: bool | list[int] | None = None
@@ -286,10 +287,12 @@ def list_cards(
     origins: str | None = None,
     types: str | None = None,
     core: bool = False,
+    starred: bool = False,
     include_inactive: bool = True,
 ):
     f = _filters(weeks, lectures, themes, origins, types, core)
     rows = {r["item_id"]: r for r in conn.execute("SELECT * FROM items")}
+    starred_ids = {i for i, r in rows.items() if r["starred_utc"] is not None}
     needle = (q or "").lower().strip()
     out = []
     for lc in content.cards:
@@ -299,8 +302,11 @@ def list_cards(
             continue
         if needle and needle not in _search_text(lc):
             continue
+        specs = lc.item_specs()
+        if starred and not any(spec.item_id in starred_ids for spec in specs):
+            continue
         items = []
-        for spec in lc.item_specs():
+        for spec in specs:
             r = rows.get(spec.item_id)
             items.append(
                 {
@@ -308,6 +314,7 @@ def list_cards(
                     "state": r["state"] if r else "new",
                     "due_utc": r["due_utc"] if r else None,
                     "suspended": bool(r["suspended"]) if r else False,
+                    "starred": spec.item_id in starred_ids,
                 }
             )
         out.append(
@@ -394,6 +401,22 @@ def suspend(item_id: str, conn: Conn, content: ContentDep):
 def unsuspend(item_id: str, conn: Conn, content: ContentDep):
     try:
         return set_suspended(conn, content, item_id, False)
+    except NotFound as e:
+        raise HTTPException(404, str(e)) from e
+
+
+@router.post("/items/{item_id}/star")
+def star(item_id: str, conn: Conn, content: ContentDep, now: Now):
+    try:
+        return set_starred(conn, content, item_id, True, now)
+    except NotFound as e:
+        raise HTTPException(404, str(e)) from e
+
+
+@router.post("/items/{item_id}/unstar")
+def unstar(item_id: str, conn: Conn, content: ContentDep, now: Now):
+    try:
+        return set_starred(conn, content, item_id, False, now)
     except NotFound as e:
         raise HTTPException(404, str(e)) from e
 
