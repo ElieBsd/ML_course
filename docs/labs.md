@@ -43,6 +43,70 @@ labs/exNN/
 
 Topics for ex02–ex13 are the 2025 ones (see `docs/history-2025.md`); confirm when each 2026 sheet is published. The 2025 policy of withholding ex02–ex07 solutions until the P1 deadline does **not** hold in 2026: the ex02 solution was pushed 2026-09-21 (4 days after the lab).
 
+## Lab triage for the final (ML-3, 2026-12-19)
+Every sheet ex01–ex13 and every theory solution (ex02, 03, 06, 07, 08, 09, 10) read in full. Rule: keep a theory part only if it matches an exam question type (open derivation types A–N in `docs/exams.md` § Open questions, or an MCQ/TF pattern); **all code parts are skipped** (coding questions "unlikely", Ed #251). Where it is done: the pass slot of the planning (ML-4 to ML-6) or the ML-9 derivation slot that uses it as a worked statement or twin. Elie did none of the labs, so times assume a first attempt, then the solution.
+
+| ex02 | Verdict | Matches | When | Time |
+|---|---|---|---|---|
+| Ex 1a MSE in matrix form with e = y − Xw | keep | warm-up for G (gradient of MSE), MCQ on ∇L | ML-4 (2026-12-20) | 5 min |
+| Ex 6a subgradient of MAE via chain rule | keep, read the solution only | N (2016 II, mocks 2017/2018 Q1), MCQ on subgradients | ML-4 | 10 min |
+| Ex 1–6 code (grid search, GD, SGD, outliers) | skip | code | — | — |
+
+| ex03 | Verdict | Matches | When | Time |
+|---|---|---|---|---|
+| Theory 1(a) sum of two convex functions is convex | keep | G (convexity from the definition) | ML-9 2027-01-02 (twin) | 10 min |
+| Theory 1(b) solving Ax = b, when impossible | keep | D (normal equations, uniqueness / rank), MCQ | ML-4 | 10 min |
+| Theory 1(c) complexity of grid search, GD step, SGD step | keep | MCQ/TF on costs (O(ND) per GD step, O(|B|D) per SGD step, O(|W|ᴰN) for grid search) | ML-4 | 10 min |
+| Theory 1(d) two samples, 400 → 401: ill-conditioning | keep | D (why ridge's eigenvalue lifting helps), MCQ on conditioning | ML-4 | 10 min |
+| Theory 2(b) gradient of the relative-error cost | keep | G (gradient of a weighted MSE: −(2/N)XᵀDe) | ML-9 2027-01-02 (twin) | 15 min |
+| Theory 2(a), (c), (d) behaviour, implementation, outliers | skip (2(d) read in 2 min) | no exam pattern beyond the MAE-vs-MSE robustness already in MCQs | — | — |
+| Exercises 1–3 code (least squares, polynomial basis, ridge) | skip | code | — | — |
+
+| ex01, ex04, ex05 | Verdict | Reason |
+|---|---|---|
+| all | skip | no theory section (ex05's Newton step and Hessian XᵀSX are code; the theory is on 05b p22–24, covered by derivation G) |
+
+| ex06 | Verdict | Matches | When | Time |
+|---|---|---|---|---|
+| Additional theory: convexity 1–5 (affine, sum, g∘f with g increasing, f(wᵀx + b), unique minimizer if strictly convex) | keep | G — worked statement | ML-9 2027-01-02 | 30 min |
+| Additional theory: multi-class softmax LR (log-likelihood, gradient, joint convexity) | keep (twin, if time) | G; = mock 2014 and mock 2015 Q4 | ML-9 2027-01-02 or 01-07 | 25 min |
+| Additional theory: mixture of linear regressions (r_nk, likelihood, marginal, NLL, non-convexity, non-identifiability) | keep | C (mixture likelihood, EM set-up); = mock 2015 mixture of linear regressions | ML-9 2027-01-03 (twin) | 25 min |
+| Problem 2.1–2.2 dual coordinate ascent (closed-form γ*, clip to [0, 1], O(D) w update) | skip | no open question on the SVM dual in 2016–2025; duality facts are MCQ-level and covered by 06a | — | — |
+| Problems 1, 2.3–2.4 code | skip | code | — | — |
+
+| ex07 | Verdict | Matches | When | Time |
+|---|---|---|---|---|
+| P1 kernels: f(k₁) with f a polynomial with positive coefficients; exp(k₁) via limits | keep | H — worked statement (sum, product, scaling proofs with explicit feature maps) | ML-9 2027-01-03 | 30 min |
+| P2.2 ∂H/∂x of softmax cross-entropy = z − y | keep | A (backprop through the output layer) | ML-9 2027-01-06 (twin) | 20 min |
+| P2.1 stable softmax (subtract max) | keep, read only | MCQ | ML-9 2027-01-06 | 5 min |
+| P2.3 minimizer / label smoothing | skip | never asked in 2016–2023 | — | — |
+| P3 PyTorch | skip | code | — | — |
+
+| ex08 | Verdict | Matches | When | Time |
+|---|---|---|---|---|
+| P1 compute and memory (inference nK²L, training 3nK²L, memory) | keep | MCQ/TF on NN cost | ML-6 (2027-01-02 afternoon) | 15 min |
+| P2 He init: Var[y] = dσ²/2 ⇒ σ = √(2/d) | keep | J (variance computation); 08a p22 refers to this exercise | ML-9 2027-01-06 (twin) | 20 min |
+| P3 Adam vs SGDM: memory; constant gradient unrolled | keep | J — worked statement (EMA unrolling) | ML-9 2027-01-06 | 20 min |
+| P4 conv output size, minimum input, receptive field | keep | MCQ/TF on CNNs | ML-6 (2027-01-02 afternoon) | 20 min |
+| P5 PyTorch (MLP vs CNN, ResNet) | skip | code | — | — |
+
+| ex09 | Verdict | Matches | When | Time |
+|---|---|---|---|---|
+| P1 adversarial training of a linear model: ℓ₂ closed form, hinge ↔ SVM, ℓ∞ ↔ FGSM | keep | MCQ/TF on adversarial ML (09b p12 has the closed form) | ML-6 (2027-01-04 morning) | 25 min |
+| P2 PyTorch (FGSM, adversarial training) | skip | code | — | — |
+
+| ex10 | Verdict | Matches | When | Time |
+|---|---|---|---|---|
+| 1 gradient and Hessian of xᵀAx + bᵀx + c | keep | G — worked statement | ML-9 2027-01-02 | 15 min |
+| 2 Gaussian MLE μ̂, σ̂², E[μ̂], E[σ̂²] = (N − 1)σ²/N | keep | F — worked statement | ML-9 2027-01-02 | 30 min |
+| k-means code (Old Faithful, image compression) | skip | code; the k-means steps are learned from 10b p16–20 and 2020 Q33–35 (derivation B) | — | — |
+
+| ex11, ex12, ex13 | Verdict | Reason |
+|---|---|---|
+| all | skip | notebooks only (MF by SGD/ALS, GPT on multiplication, GANs), no theory questions; the theory is in 11b, 12b, 13b |
+
+**Totals:** kept theory ≈ 5 h 50: ≈ 1 h 45 inside the pass slots (ML-4 2026-12-20: ex02 + ex03 1(b)–(d) ≈ 45 min; ML-6 2027-01-02: ex08 P1 + P4 ≈ 35 min; ML-6 2027-01-04: ex09 P1 ≈ 25 min) and ≈ 4 h 05 inside the four ML-9 derivation slots (they are the worked statements and twins of the ranked list). Nothing from labs in ML-5, ML-7, ML-8.
+
 ## ex01 — Efficient Python/NumPy programming (details)
 Sheet: `labs/ex01/exercise01.pdf`. Goal: vectorized NumPy instead of for-loops. Useful ops: `a*b` elementwise, `a.dot(b)`/`@`, `a.max(0)` per column, `np.sum(a, axis=k)`, `np.mean/np.std`, `a.shape`, `np.linalg.inv`.
 - **Task A `standardize(x)`** (x: (N,D)): `(x − x.mean(axis=0)) / x.std(axis=0)` — column-wise zero mean, unit variance. Not whitening (no decorrelation).

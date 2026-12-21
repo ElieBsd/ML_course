@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CS-433 : mes questions de révision</title>
+<!--
+  Journal des questions posées explicitement par Elie pendant les révisions ML (depuis 2026-12-19).
+  Une <section> par lecture, dans l'ordre du cours ; une <article class="q"> par question :
+  .ask = sa question (ses mots), .ans = la réponse de Claude, .fig = graphique interactif éventuel.
+  Scripts des graphiques : une IIFE par graphique, ids préfixés (sg-, sd-, ...) pour ne pas se marcher dessus.
+  Page autonome : aucune ressource externe (s'ouvre hors ligne). Mode sombre uniquement.
+-->
+<style>
+:root{--bg:#121212;--card:#1b1b1b;--card2:#232323;--text:#ececec;--muted:#a6a6a6;--line:rgba(255,255,255,.12);--line2:rgba(255,255,255,.28);--accent:#85b7eb;--accent-bg:#0c447c;--ok:#9fe1cb;--ok-bg:#085041;--bad:#f7c1c1;--bad-bg:#501313;--q:#f0997b;--q-bg:#3a1d12;--warn:#fac775;--warn-bg:#412402;--neutral-bg:#2a2a2a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:820px;margin:0 auto;padding:28px 18px 80px}
+h1{font-size:24px;font-weight:500;margin:0 0 4px}
+.sub{color:var(--muted);font-size:14px;margin:0 0 20px}
+nav{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:0 0 28px;font-size:14px}
+nav b{font-weight:500}
+nav a{color:var(--accent);text-decoration:none}
+nav ul{margin:6px 0 0;padding-left:18px}
+section>h2{font-size:19px;font-weight:500;margin:36px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+article.q{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:0 0 16px}
+.meta{font-size:12px;color:var(--muted);margin-bottom:8px}
+.ask{background:var(--q-bg);color:var(--q);border-radius:8px;padding:10px 14px;margin:0 0 12px;font-size:15px}
+.ask::before{content:"Ma question : ";font-weight:500}
+.ans p{margin:8px 0}
+.ans ul{margin:6px 0;padding-left:20px}
+.ans li{margin:3px 0}
+.rule{background:var(--card2);border-left:3px solid var(--accent);padding:8px 12px;margin:10px 0;border-radius:0}
+.trap{color:var(--bad)}
+code{font-family:ui-monospace,Menlo,monospace;font-size:13.5px;background:var(--card2);padding:1px 5px;border-radius:4px}
+table{border-collapse:collapse;margin:10px 0;font-size:14px;width:100%}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+th{font-weight:500;background:var(--card2)}
+.fig{background:#161616;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0}
+.figcap{font-size:13px;color:var(--muted);margin:0 0 8px}
+.ts{font-size:12px;fill:var(--muted)}
+button{font:inherit;font-size:13.5px;padding:5px 11px;border-radius:8px;border:1px solid var(--line2);background:transparent;color:var(--text);cursor:pointer}
+button.on{background:var(--accent-bg);color:#e6f1fb;border-color:#378add}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.row{display:flex;align-items:center;gap:12px;margin:8px 0;font-size:14px;color:var(--muted)}
+.row input[type=range]{flex:1;accent-color:#85b7eb}
+.val{min-width:48px;text-align:right;font-weight:500;color:var(--text)}
+.lab{min-width:130px}
+.verdict{margin:10px 0 4px;padding:9px 13px;border-radius:8px;font-size:14.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Mes questions de révision : CS-433</h1>
+<p class="sub">Les questions que j'ai posées pendant les révisions, avec les réponses et les graphiques. Ordre du cours. À relire avant les examens blancs (2027-01-05, 2027-01-08). Les cartes ratées ou devinées dans l'app sont dans <code>docs/explanations-log.md</code>.</p>
+
+<nav><b>Sommaire</b>
+<ul>
+  <li><a href="#l01a">01a · Introduction : gradient par rapport à un vecteur</a> (2 questions)</li>
+  <li><a href="#l01c">01c · Loss functions : MSE, convexité, outliers</a> (2 questions)</li>
+  <li><a href="#l02a">02a · Optimization : sous-gradients, saddle points</a> (7 questions)</li>
+  <li><a href="#l03a">03a · Least squares : Hessienne PSD vs PD, rang de X</a> (1 question)</li>
+  <li><a href="#l03c">03c · Maximum likelihood : ML vs MAP, probabilité d'erreur</a> (1 question)</li>
+  <li><a href="#l03d">03d · Ridge : λ vs λ′ = 2Nλ dans la solution</a> (1 question)</li>
+</ul>
+</nav>
+
+<!-- ===================================================== 01a -->
+<section id="l01a">
+<h2>01a · Introduction : gradient par rapport à un vecteur</h2>
+
+<article class="q" id="q-01a-1">
+<div class="meta">2026-12-19 · carte <code>exam-2016-q6</code> (Final 2016 Q6, j'avais répondu A = Wx ; réponse C = (W + Wᵀ)x)</div>
+<div class="ask">« What is the gradient of xᵀWx with respect to x ? » Je comprends qu'on doit dériver xᵀWx selon x, mais comment marche la dérivation avec des vecteurs ? Et pourquoi xᵀWx s'écrit Σᵢⱼ Wᵢⱼ xᵢ xⱼ ?</div>
+<div class="ans">
+<p><b>Dériver par rapport à un vecteur</b>, ce n'est rien de nouveau : x = (x₁, …, x_D) est juste une liste de D variables. f(x) = xᵀWx est un <b>nombre</b> qui dépend de ces D variables. Le gradient, c'est la liste des D dérivées partielles :</p>
+<div class="rule">∇f(x) = (∂f/∂x₁, ∂f/∂x₂, …, ∂f/∂x_D) : on dérive par rapport à une coordonnée à la fois, en traitant les autres comme des constantes.</div>
+<p><b>Pourquoi xᵀWx = Σᵢ Σⱼ Wᵢⱼ xᵢ xⱼ</b> : on calcule en deux temps.</p>
+<ul>
+  <li>Wx est un vecteur, dont la ligne i vaut (Wx)ᵢ = Σⱼ Wᵢⱼ xⱼ (ligne i de W fois x).</li>
+  <li>xᵀ(Wx) est un produit scalaire : Σᵢ xᵢ (Wx)ᵢ = Σᵢ xᵢ Σⱼ Wᵢⱼ xⱼ = Σᵢ Σⱼ Wᵢⱼ xᵢ xⱼ.</li>
+</ul>
+<p>Concrètement, en 2D, avec W = [[a, b], [c, d]] :</p>
+<div class="rule">Wx = (a x₁ + b x₂,  c x₁ + d x₂)<br>xᵀWx = x₁(a x₁ + b x₂) + x₂(c x₁ + d x₂) = a x₁² + b x₁x₂ + c x₂x₁ + d x₂² = a x₁² + <b>(b + c)</b> x₁x₂ + d x₂²</div>
+<p>Chaque case Wᵢⱼ de la matrice donne un terme Wᵢⱼ xᵢ xⱼ : c'est la double somme.</p>
+<p><b>On dérive chaque coordonnée</b>, comme d'habitude :</p>
+<ul>
+  <li>∂f/∂x₁ = 2a x₁ + (b + c) x₂</li>
+  <li>∂f/∂x₂ = (b + c) x₁ + 2d x₂</li>
+</ul>
+<p>On empile, puis on reconnaît une matrice fois x :</p>
+<div class="rule">∇f = [[2a, b + c], [b + c, 2d]] x = ([[a, b], [c, d]] + [[a, c], [b, d]]) x = <b>(W + Wᵀ) x</b></div>
+<p><b>Pourquoi deux termes ?</b> x apparaît <b>deux fois</b> dans xᵀWx, à gauche et à droite. Comme pour un produit u·v, la règle du produit donne deux morceaux : en dérivant le x de droite, on obtient Wx ; en dérivant le x de gauche, on obtient Wᵀx. En général, ∂/∂x_k de Σᵢⱼ Wᵢⱼ xᵢ xⱼ = Σⱼ W_kj xⱼ (termes où i = k) + Σᵢ W_ik xᵢ (termes où j = k) = (Wx)_k + (Wᵀx)_k.</p>
+<p><b>Vérification en 1D</b> (D = 1, W = w un nombre) : xᵀWx = w x², dont la dérivée est 2wx. La formule donne (w + w)x = 2wx. ✓ C'est l'analogue de « la dérivée de w x² est 2wx » : (W + Wᵀ) joue le rôle du 2w.</p>
+<ul>
+  <li><b>Cas symétrique</b> (Wᵀ = W) : ∇ = 2Wx. C'est le cas qu'on rencontre tout le temps dans le cours : moindres carrés avec XᵀX symétrique, ridge avec λ‖w‖² = λ wᵀIw, dont le gradient vaut 2λw.</li>
+  <li><b>Wx (ma réponse A) n'est jamais le gradient</b> (sauf si W = 0). Même quand W est symétrique, il manque un facteur 2.</li>
+</ul>
+<p class="trap"><b>Erreur dans la carte :</b> son explication dit « Wx alone is only correct when W is symmetric (and then the answer is 2Wx) ». C'est contradictoire : si W est symétrique, le gradient vaut 2Wx, donc Wx reste faux. Cette phrase n'est pas dans la solution officielle. À signaler avec ⚑ dans l'app. <b>Question sœur, Final 2016 Q5 :</b> le gradient de xᵀWx par rapport à W (une matrice) vaut xxᵀ, puisque ∂/∂Wᵢⱼ (Σ Wᵢⱼ xᵢ xⱼ) = xᵢ xⱼ.</p>
+<div class="fig">
+<p class="figcap">f(x) = xᵀWx pour une matrice 2×2 W réglable. Clique pour placer x. Vert = le vrai gradient (W + Wᵀ)x, perpendiculaire à la ligne de niveau (pointillés). Violet pointillé = Wx, pour comparer. Mets b = c (W symétrique) : Wx a alors la bonne direction, mais il est 2× trop court.</p>
+<div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start">
+  <div style="flex:0 0 330px">
+    <canvas id="qf-c" width="660" height="660" style="width:330px;height:330px;border-radius:8px;cursor:crosshair;display:block"></canvas>
+    <div style="font-size:12px;color:var(--muted);margin-top:4px">Clique pour placer x · bandes = lignes de niveau de f</div>
+  </div>
+  <div style="flex:1;min-width:260px">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 14px">
+      <div class="row"><span>a = W₁₁</span><input type="range" id="qf-a" min="-2" max="2" step="0.5" value="1"><span class="val" id="qf-av"></span></div>
+      <div class="row"><span>b = W₁₂</span><input type="range" id="qf-b" min="-2" max="2" step="0.5" value="1.5"><span class="val" id="qf-bv"></span></div>
+      <div class="row"><span>c = W₂₁</span><input type="range" id="qf-cc" min="-2" max="2" step="0.5" value="-0.5"><span class="val" id="qf-cv"></span></div>
+      <div class="row"><span>d = W₂₂</span><input type="range" id="qf-d" min="-2" max="2" step="0.5" value="1"><span class="val" id="qf-dv"></span></div>
+    </div>
+    <div id="qf-calc" style="font-size:14px;line-height:1.75"></div>
+  </div>
+</div>
+</div>
+<div class="rule">À retenir : gradient par rapport à un vecteur = la liste des dérivées partielles. ∇ₓ(xᵀWx) = (W + Wᵀ)x, qui vaut 2Wx si W est symétrique (l'analogue de (wx²)′ = 2wx). Par rapport à W : xxᵀ.</div>
+</div>
+</article>
+
+<article class="q" id="q-01a-2">
+<div class="meta">2026-12-19 · carte <code>exam-2017-q7</code> (Final 2017 Q7, j'avais répondu D = 2WWᵀx ; réponse E = 2WᵀWx)</div>
+<div class="ask">« What is the gradient of xᵀWᵀWx with respect to x ? » Comment on sait que A = WᵀW est symétrique ? Moi je trouve WᵀWx + WWᵀx.</div>
+<div class="ans">
+<p>La formule (A + Aᵀ)x est la bonne, avec A = WᵀW. L'erreur est dans le calcul de Aᵀ : transposer un produit <b>inverse l'ordre ET transpose chaque facteur</b>.</p>
+<div class="rule">(MN)ᵀ = NᵀMᵀ, et (Mᵀ)ᵀ = M</div>
+<p>Donc Aᵀ = (WᵀW)ᵀ = Wᵀ(Wᵀ)ᵀ = WᵀW = A. A est symétrique, et ∇ = (A + Aᵀ)x = 2Ax = <b>2WᵀWx</b>.</p>
+<p>WWᵀ, c'est seulement l'ordre inversé sans transposer les facteurs : ce n'est pas la transposée, c'est une autre matrice. Exemple, W = [[1, 2], [0, 1]] : WᵀW = [[1, 2], [2, 5]], mais WWᵀ = [[5, 2], [2, 1]].</p>
+<p><b>Test de dimensions</b> (il marche à tous les coups) : si W est k × D, alors x est de taille D, WᵀW est D × D, mais WWᵀ est k × k. WWᵀx n'a même pas de sens si k ≠ D. La réponse D est donc impossible en général.</p>
+<p><b>Autre route :</b> xᵀWᵀWx = (Wx)ᵀ(Wx) = ‖Wx‖². C'est le même calcul que le gradient des moindres carrés : ∇ ‖Wx‖² = 2Wᵀ(Wx).</p>
+<div class="rule">À retenir : toute matrice de la forme MᵀM (ou MMᵀ) est symétrique, et même semi-définie positive. Exemple clé du cours : XᵀX dans les moindres carrés (03a). Donc ∇ₓ(xᵀMᵀMx) = 2MᵀMx.</div>
+<p class="trap"><b>Piège :</b> « transposer un produit » ≠ « inverser l'ordre ». Vérifie avec les dimensions dès qu'un QCM propose MMᵀ et MᵀM côte à côte.</p>
+</div>
+</article>
+</section>
+
+<!-- ===================================================== 01c -->
+<section id="l01c">
+<h2>01c · Loss functions : MSE, convexité, outliers</h2>
+
+<article class="q" id="q-01c-1">
+<div class="meta">2026-12-19 · carte <code>exam-2020-q18</code> (Final 2020 Q18, QCM ; j'avais répondu C) · 01c slides 6–9 (outliers, MAE), 11–12 (convexité)</div>
+<div class="ask">« Which statement is true for the MSE loss MSE(x, y) := (f_w(x) − y)², with f_w a model parametrized by the weights w ? » Je ne comprends pas celle-là. Réponse : A « MSE is not necessarily convex with respect to the weights w » ; piège : « convex in the prediction ≠ convex in the parameters ».</div>
+<div class="ans">
+<p><b>A est vraie : c'est le piège principal.</b> La MSE est convexe <i>en la prédiction</i> ŷ : (ŷ − y)² est une parabole en ŷ. Mais on n'optimise pas ŷ, on optimise <b>w</b>, et ŷ = f_w(x). La question est donc de savoir si w ↦ (f_w(x) − y)² est convexe, et ça dépend du modèle :</p>
+<ul>
+  <li><b>Modèle linéaire</b> f_w(x) = xᵀw : la MSE est convexe en w. C'est exactement ce que dit la slide 12 (« MSE combined with a linear model is convex in w »). Avec x = 1 et y = 1 : (w − 1)², une parabole.</li>
+  <li><b>Modèle non linéaire</b> (par exemple un réseau de neurones) : la MSE n'est plus forcément convexe. Exemple minimal f_w(x) = w²·x, avec x = 1 et y = 1 : (w² − 1)². Cette courbe a deux minima (w = ±1) et une bosse en w = 0. La corde entre w = −1 et w = 1 passe <i>sous</i> la bosse, ce qui viole la définition de la slide 11.</li>
+</ul>
+<p>D'où le « not <i>necessarily</i> » : c'est convexe pour certains modèles, pas pour tous.</p>
+<p><b>C est fausse : c'est l'inverse.</b> La MSE <b>élève l'erreur au carré</b>, donc une donnée très loin pèse énormément. Slide 7 : « MSE is not a good loss function when outliers are present ». La MAE (|erreur|) est plus robuste. L'exercice des slides 6 et 9 le montre : avec y = 1, 2, 3, 4, 20 et un modèle constant f = w, la MSE est minimisée par la <b>moyenne</b> (6, tirée par l'outlier 20), alors que la MAE est minimisée par la <b>médiane</b> (3, qui ne bouge pas).</p>
+<p><b>B est fausse :</b> aucune loss n'est « prouvablement la meilleure pour toute tâche ». La loss n'est qu'un proxy, et la bonne dépend des données et de l'application. Slide 14 : c'est un compromis entre de bonnes propriétés statistiques (MAE) et de bonnes propriétés de calcul (MSE).</p>
+<div class="fig">
+<p class="figcap">Graphique 1 : MSE(w) pour un modèle linéaire ou non linéaire. Place les points a et b. Si la corde passe sous la courbe (zone rouge), la fonction n'est pas convexe. Essaie le modèle non linéaire avec a = −1 et b = 1.</p>
+<div class="seg" id="cv-m"><button class="on" data-m="lin">modèle linéaire f_w(x) = w·x</button><button data-m="nl">modèle non linéaire f_w(x) = w²·x</button></div>
+<svg width="100%" viewBox="0 0 680 270" role="img"><title>MSE(w)</title>
+  <g id="cv-ax"></g>
+  <path id="cv-bad" fill="#E24B4A" opacity="0.28"/>
+  <path id="cv-curve" fill="none" stroke="#ececec" stroke-width="2.5"/>
+  <line id="cv-chord" stroke-width="2.5"/>
+  <circle id="cv-pa" r="5"/><circle id="cv-pb" r="5"/>
+  <text class="ts" x="626" y="256" text-anchor="end">w</text>
+</svg>
+<div class="row"><span class="lab">Point a</span><input type="range" id="cv-a" min="-1.6" max="1.6" step="0.05" value="-1"><span class="val" id="cv-av"></span></div>
+<div class="row"><span class="lab">Point b</span><input type="range" id="cv-b" min="-1.6" max="1.6" step="0.05" value="1"><span class="val" id="cv-bv"></span></div>
+<div class="verdict" id="cv-out"></div>
+</div>
+<div class="fig">
+<p class="figcap">Graphique 2 : données des slides 6 et 9 (y = 1, 2, 3, 4 + un outlier en rouge), modèle constant f = w. Déplace l'outlier : le minimum de la MSE (la moyenne) le suit, celui de la MAE (la médiane) reste à 3.</p>
+<svg width="100%" viewBox="0 0 680 260" role="img"><title>MSE et MAE en fonction de w</title>
+  <g id="ol-ax"></g>
+  <path id="ol-mse" fill="none" stroke="#F0997B" stroke-width="2.5"/>
+  <path id="ol-mae" fill="none" stroke="#85B7EB" stroke-width="2.5"/>
+  <g id="ol-pts"></g>
+  <line id="ol-mean" stroke="#F0997B" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <line id="ol-med" stroke="#85B7EB" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <line x1="70" y1="246" x2="94" y2="246" stroke="#F0997B" stroke-width="3"/><text class="ts" x="100" y="250">MSE(w) (mise à l'échelle) · min = moyenne</text>
+  <line x1="380" y1="246" x2="404" y2="246" stroke="#85B7EB" stroke-width="3"/><text class="ts" x="410" y="250">MAE(w) (mise à l'échelle) · min = médiane</text>
+</svg>
+<div class="row"><span class="lab">Valeur de l'outlier y₅</span><input type="range" id="ol-y" min="5" max="40" step="1" value="20"><span class="val" id="ol-yv"></span></div>
+<div id="ol-out" style="font-size:14px;color:var(--muted);margin:6px 0 4px"></div>
+</div>
+<div class="rule">À retenir : la MSE est convexe en la prédiction, mais pas forcément en les poids. Elle est convexe en w pour un modèle linéaire (slide 12), pas en général (réseaux de neurones). La MSE est <b>moins</b> robuste aux outliers que la MAE, à cause du carré : son minimum est la moyenne, celui de la MAE est la médiane.</div>
+<p class="trap"><b>Pièges :</b> « convex in the prediction ≠ convex in the parameters » ; « MSE plus robuste que MAE » est toujours faux ; « provably the best for any task » est toujours faux.</p>
+</div>
+</article>
+
+<article class="q" id="q-01c-2">
+<div class="meta">2026-12-19 · suite de <code>exam-2020-q18</code> · 01c slides 11–12</div>
+<div class="ask">Je ne comprends pas la différence entre « convex in the model's output » et « convex in the weights ».</div>
+<div class="ans">
+<p>La loss se calcule <b>en deux étapes</b>, et il y a deux variables différentes :</p>
+<div class="rule">w (les poids, ce qu'on optimise)  →  ŷ = f_w(x) (la sortie du modèle)  →  loss = (ŷ − y)²</div>
+<ul>
+  <li><b>« Convex in the output »</b> : on regarde la loss en fonction de <b>ŷ</b>, sans se soucier de la façon dont ŷ a été produit. (ŷ − y)² est une parabole en ŷ, donc toujours convexe, quel que soit le modèle. C'est le panneau 2 du graphique, qui ne change jamais.</li>
+  <li><b>« Convex in the weights »</b> : on regarde la loss en fonction de <b>w</b>, la fonction composée w ↦ (f_w(x) − y)². C'est elle que la descente de gradient minimise, puisqu'on bouge w et pas ŷ. Sa forme dépend de la façon dont w produit ŷ (panneau 1).</li>
+</ul>
+<p><b>Image mentale :</b> la loss en ŷ est un bol. Changer w, c'est se promener sur l'axe ŷ, et le modèle f_w décide comment on se promène.</p>
+<ul>
+  <li><b>Linéaire</b> (ŷ = w, ou xᵀw en général) : quand w avance, ŷ avance en ligne droite. On parcourt le bol une fois, sans le déformer, donc la loss en w reste un bol : convexe. Par le calcul : (xᵀw − y)² est un polynôme de degré 2 en w, avec un terme (xᵀw)² ≥ 0. C'est la slide 12 : « MSE combined with a linear model is convex in w ».</li>
+  <li><b>ŷ = w²</b> : quand w va de −1,5 à 1,5, ŷ descend jusqu'à 0 puis remonte. On traverse le bol, puis on <b>revient en arrière</b>. La loss en w a deux creux (w = ±1) et une bosse en 0 : pas convexe. Par le calcul : (w² − 1)² = w⁴ − 2w² + 1, et c'est le −2w² qui crée la bosse.</li>
+  <li><b>Neurone</b> ŷ = 2σ(3w) : ŷ ne revient jamais en arrière, mais il <b>s'écrase</b> aux extrémités (σ sature). Les bouts de la loss en w deviennent des plateaux, qui sont concaves : pas convexe non plus. C'est le cas des réseaux de neurones.</li>
+</ul>
+<div class="fig">
+<p class="figcap">Les trois panneaux sont liés : w → ŷ → loss, avec y = 1. Bouge w, ou clique « Balayer w », et regarde le point se déplacer sur les trois courbes. La bande verte claire du panneau 2 montre la partie du bol réellement parcourue. Change de modèle : le panneau 2 ne change jamais, seul le panneau 3 se déforme.</p>
+<div class="seg" id="oc-m" style="margin-bottom:6px">
+  <button class="on" data-m="lin">linéaire : ŷ = w</button>
+  <button data-m="sq">non linéaire : ŷ = w²</button>
+  <button data-m="sig">neurone : ŷ = 2·σ(3w)</button>
+</div>
+<svg width="100%" viewBox="0 0 680 300" role="img"><title>Modèle, loss en la sortie, loss en les poids</title>
+  <g id="oc-frames"></g>
+  <path id="oc-p1" fill="none" stroke="#AFA9EC" stroke-width="2.5"/>
+  <path id="oc-p2" fill="none" stroke="#5DCAA5" stroke-width="2.5"/>
+  <path id="oc-p2s" fill="none" stroke="#5DCAA5" stroke-width="6" opacity="0.35"/>
+  <path id="oc-p3" fill="none" stroke="#F0997B" stroke-width="2.5"/>
+  <circle id="oc-d1" r="5.5" fill="#ececec"/><circle id="oc-d2" r="5.5" fill="#ececec"/><circle id="oc-d3" r="5.5" fill="#ececec"/>
+</svg>
+<div class="row"><span style="min-width:90px">Poids w</span><input type="range" id="oc-w" min="-1.5" max="1.5" step="0.02" value="-1.5"><span class="val" id="oc-wv"></span><button id="oc-play">Balayer w</button></div>
+<div id="oc-out" style="font-size:14px;color:var(--muted);margin:6px 0 4px"></div>
+</div>
+<div class="rule">À retenir : « convexe en la sortie » est une propriété de la loss seule ; « convexe en les poids » est une propriété de loss ∘ modèle. Convexe ∘ linéaire = convexe. Convexe ∘ non linéaire = pas forcément convexe (w², sigmoïde, réseaux de neurones). C'est pour ça que la MSE est convexe en w pour la régression linéaire, mais pas pour un réseau de neurones.</div>
+</div>
+</article>
+</section>
+
+<!-- ===================================================== 02a -->
+<section id="l02a">
+<h2>02a · Optimization : sous-gradients, saddle points</h2>
+
+<article class="q" id="q-02a-1">
+<div class="meta">2026-12-19 · carte <code>style-02a-subgradient-differentiable</code> (« a convex function differentiable at w can have several subgradients at w », réponse False) · slide 32</div>
+<div class="ask">C'est quoi déjà des subgradients ? (puis : « je comprends pas trop, fais-moi un graphique »)</div>
+<div class="ans">
+<p><b>Définition</b> (02a slide 32) : g ∈ ℝᴰ est un sous-gradient de L en w si</p>
+<div class="rule">L(u) ≥ L(w) + gᵀ(u − w)   pour tout u</div>
+<p>Autrement dit, la droite (un hyperplan en dimension D) de pente g qui passe par (w, L(w)) reste <b>partout sous le graphe</b>. L'ensemble de ces g est la sous-différentielle, notée ∂L(w).</p>
+<ul>
+  <li>|e| : en e &gt; 0, ∂ = {+1} ; en e &lt; 0, ∂ = {−1} ; en e = 0 (coin), ∂ = [−1, 1].</li>
+  <li><b>Pourquoi la carte est False :</b> si L est convexe et dérivable en w, la tangente est la seule droite qui touche le graphe en w sans passer au-dessus. Donc ∂L(w) = {∇L(w)}, un seul sous-gradient.</li>
+  <li><b>À quoi ça sert :</b> la descente de sous-gradient (slide 33) est une descente de gradient avec g à la place de ∇L. Pour la MAE (slide 34, lab 2) : g = −(1/N) Xᵀ sign(e), avec e = y − Xw.</li>
+  <li class="trap"><b>Pièges d'examen :</b> Final 2022 Q24 (|x − 2023| en 2023 : un sous-gradient existe mais il n'est PAS unique) ; Final 2020 Q6 (−x² en 0 : dérivable mais AUCUN sous-gradient, car concave).</li>
+</ul>
+<div class="fig">
+<p class="figcap">Choisis f et le point w, puis fais pivoter la droite de pente g autour de (w, f(w)). Verte = sous-gradient ; zone rouge = la droite passe au-dessus du graphe. Sur l'axe des pentes, en vert : ∂f(w).</p>
+<div class="seg" id="sg-fn" style="margin-bottom:8px">
+  <button class="on" data-f="abs">f(u) = |u|  (coin en 0)</button>
+  <button data-f="sq">f(u) = u²  (lisse, convexe)</button>
+  <button data-f="nsq">f(u) = −u²  (concave)</button>
+</div>
+<svg width="100%" viewBox="0 0 680 380" role="img"><title>Graphe de f et droite candidate</title>
+  <defs><clipPath id="sg-clip"><rect x="60" y="20" width="560" height="300"/></clipPath></defs>
+  <g id="sg-axes"></g>
+  <g clip-path="url(#sg-clip)"><path id="sg-bad" fill="#E24B4A" opacity="0.25" stroke="none"/><path id="sg-curve" fill="none" stroke="#ececec" stroke-width="2.5"/><line id="sg-ln" stroke-width="2.5" stroke-linecap="round"/></g>
+  <circle id="sg-pt" r="5" fill="#ececec"/>
+  <text class="ts" id="sg-ptlab" text-anchor="middle"></text>
+  <text class="ts" x="626" y="356" text-anchor="end">u</text>
+</svg>
+<div class="row"><span class="lab">Point w</span><input type="range" id="sg-w" min="-2" max="2" step="0.1" value="0"><span class="val" id="sg-wv">0.0</span></div>
+<div class="row"><span class="lab">Pente g</span><input type="range" id="sg-g" min="-3" max="3" step="0.05" value="0.5"><span class="val" id="sg-gv">0.50</span></div>
+<div class="verdict" id="sg-verdict"></div>
+<div id="sg-set" style="font-size:14px;color:var(--muted);margin:4px 0 8px"></div>
+<svg width="100%" viewBox="0 0 680 70" role="img"><title>Axe des pentes</title>
+  <line x1="60" y1="30" x2="620" y2="30" stroke="rgba(255,255,255,.4)" stroke-width="1"/>
+  <g id="sg-ticks"></g>
+  <rect id="sg-setbar" y="24" height="12" rx="3" fill="#1D9E75" opacity="0.9"/>
+  <circle id="sg-setdot" cy="30" r="7" fill="#1D9E75"/>
+  <path id="sg-gmark" fill="#ececec"/>
+  <text class="ts" x="60" y="64">axe des pentes g : en vert = toutes les pentes autorisées = ∂f(w)</text>
+</svg>
+</div>
+<p>À essayer : (1) |u| en w = 0, g entre −1 et +1 : la droite reste verte ; (2) u² en w = 1 : seule g = 2 (la tangente) est verte ; (3) −u² : il reste toujours du rouge, même avec la tangente.</p>
+</div>
+</article>
+
+<article class="q" id="q-02a-2">
+<div class="meta">2026-12-19 · même carte</div>
+<div class="ask">Mets en relation les explications de la question avec ce graphique.</div>
+<div class="ans">
+<p>L'explication de la carte tient en trois phrases, et chacune correspond à un mode du graphique :</p>
+<ul>
+  <li><b>« Convex + differentiable at w ⇒ ∂L(w) = {∇L(w)} : the tangent plane is the only linear lower bound touching the graph. »</b> La <i>linear lower bound</i>, c'est la droite verte ; la sous-différentielle, c'est le vert sur l'axe des pentes. Mode u², w = 1 : un seul point vert, g = 2 = f′(1). Même chose avec |u| en w = 1 : un seul point, g = 1.</li>
+  <li><b>« Several subgradients appear only at kinks (∂|e| at 0 is [−1, 1]). »</b> Mode |u|, w = 0 : une barre verte de −1 à +1.</li>
+  <li><b>« For a non-convex function, a subgradient may not exist even where it is differentiable (−x² at 0, Final 2020 Q6). »</b> Mode −u², w = 0 : rien de vert, même la tangente horizontale est rouge. « Dérivable » ne suffit pas : il faut aussi « convexe ».</li>
+</ul>
+<table>
+<tr><th>Situation en w</th><th>Axe des pentes</th><th>∂f(w)</th></tr>
+<tr><td>convexe, lisse</td><td>un point vert</td><td>{∇f(w)}</td></tr>
+<tr><td>convexe, coin</td><td>une barre verte</td><td>un intervalle</td></tr>
+<tr><td>non convexe</td><td>parfois rien</td><td>peut être ∅</td></tr>
+</table>
+</div>
+</article>
+
+<article class="q" id="q-02a-3">
+<div class="meta">2026-12-19</div>
+<div class="ask">Dans le cas |u| on a plusieurs subgradients, et la fonction est convexe. Ce qui fait qu'on en a plusieurs, c'est que |u| n'est pas dérivable partout ?</div>
+<div class="ans">
+<p>Presque : ce qui compte, c'est la dérivabilité <b>au point w</b>, pas partout. Le sous-gradient est une notion <b>locale</b>, qui se regarde point par point.</p>
+<ul>
+  <li>|u| en w = 0 (coin) : ∂ = [−1, 1], il y en a plusieurs.</li>
+  <li>|u| en w = 1 : f est dérivable <i>en ce point</i>, donc ∂ = {1}, il n'y en a qu'un, même si |u| a un coin ailleurs.</li>
+</ul>
+<div class="rule">Pour f convexe : f dérivable en w ⇔ ∂f(w) a exactement un élément (∇f(w)) ; coin en w ⇔ plusieurs.</div>
+<p class="trap">Final 2022 Q24 pose la question pile sur le coin (x = 2023). En x = 2024, il n'y aurait qu'un sous-gradient (+1).</p>
+</div>
+</article>
+
+<article class="q" id="q-02a-4">
+<div class="meta">2026-12-19</div>
+<div class="ask">Pourquoi |u| n'est pas dérivable en 0 ?</div>
+<div class="ans">
+<p>La dérivée en 0 est la limite du taux d'accroissement (f(0 + h) − f(0)) / h = |h| / h quand h → 0 :</p>
+<ul>
+  <li>h &gt; 0 : |h| / h = <b>+1</b> (pente de la branche de droite) ;</li>
+  <li>h &lt; 0 : |h| / h = <b>−1</b> (pente de la branche de gauche).</li>
+</ul>
+<p>La limite à gauche (−1) n'est pas égale à la limite à droite (+1), donc il n'y a pas de limite, donc pas de dérivée. Géométriquement, deux branches de pentes différentes se rejoignent en pointe : il n'y a pas une tangente unique.</p>
+<div class="rule">En 1D, pour f convexe : ∂f(w) = [f′₋(w), f′₊(w)], de la dérivée à gauche à la dérivée à droite. C'est un seul point ⇔ les deux sont égales ⇔ f est dérivable en w. Pour |u| en 0 : [−1, 1].</div>
+</div>
+</article>
+
+<article class="q" id="q-02a-5">
+<div class="meta">2026-12-19 · slides 33 (subgradient descent) et 36 (step size, stopping)</div>
+<div class="ask">Concrètement, quelle est la conséquence ? La loss peut-elle ne pas ajuster ces points dans la bonne direction, ou du moins moins vite, vu qu'il y a plusieurs gradients ? Lequel elle prend ?</div>
+<div class="ans">
+<p><b>Lequel elle prend :</b> n'importe lequel de ∂L(w) ; la théorie marche avec n'importe quel choix. En pratique, c'est la convention du code qui décide. Dans le lab 2 (MAE), la solution écrit <code>-tx.T @ np.sign(err) / N</code>, et <code>np.sign(0) = 0</code> : elle prend donc g = 0 au coin. PyTorch fait pareil pour |x| et ReLU en 0. <i>(Ce dernier point vient de moi, pas des slides.)</i></p>
+<p><b>Est-ce que ça compte ?</b> Rarement : avec des flottants, on ne tombe presque jamais <i>pile</i> sur un coin. Le vrai problème n'est pas le choix, c'est le coin lui-même :</p>
+<ul>
+  <li><b>Tu as raison sur la mauvaise direction :</b> −g n'est pas toujours une direction de descente, et un pas peut faire <i>monter</i> la loss. En 1D : au minimum w = 0 de |w|, si on prend g = +1, on s'éloigne de l'optimum. En 2D : f(x, y) = |x| + 2|y| au point (1, 0), avec g = (1, 2) ∈ ∂f, on a f((1, 0) − t·g) = 1 + 3t &gt; 1 pour tout t &gt; 0. La méthode du sous-gradient n'est donc pas une « méthode de descente » ; en pratique on garde le meilleur w vu.</li>
+  <li><b>Et aussi sur le « moins vite » :</b> pour une fonction lisse, ∇L → 0 près de l'optimum, donc les pas rétrécissent tout seuls. Pour |w|, |g| = 1 même tout près de 0. Avec un pas γ constant, on zigzague autour de l'optimum à une distance ≈ γ, sans jamais converger. Il faut un pas décroissant : c'est le sens de la slide 36 (« convergence guaranteed only when γ follows a schedule becoming small enough »), et la convergence est plus lente.</li>
+  <li><b>Le critère d'arrêt « ∇L ≈ 0 » (slide 36) ne marche plus :</b> près de l'optimum, ‖g‖ ne tend pas vers 0. La condition d'optimalité devient 0 ∈ ∂L(w), la généralisation de ∇L = 0 <i>(hors slides)</i>. Pour |w| en 0 : 0 ∈ [−1, 1], donc c'est bien le minimum.</li>
+</ul>
+<div class="fig">
+<p class="figcap">w_t de la descente de sous-gradient sur |w| (orange), comparée à la descente de gradient sur ½w² (vert, pointillé). Essaie : pas constant + « g = +1 » (oscillation entre 0 et −γ), puis « g = 0 » (reste à 0), puis w₀ = 1.3 (ne tombe jamais sur le coin, oscille quand même), puis pas décroissant.</p>
+<svg width="100%" viewBox="0 0 680 320" role="img"><title>w_t en fonction de t</title>
+  <g id="sd-axes"></g>
+  <path id="sd-gd" fill="none" stroke="#5DCAA5" stroke-width="2" stroke-dasharray="6 3"/>
+  <path id="sd-sg" fill="none" stroke="#F0997B" stroke-width="2"/>
+  <g id="sd-dots"></g>
+  <line x1="70" y1="296" x2="96" y2="296" stroke="#F0997B" stroke-width="2.5"/><text class="ts" x="102" y="300">sous-gradient sur |w|</text>
+  <line x1="290" y1="296" x2="316" y2="296" stroke="#5DCAA5" stroke-width="2.5" stroke-dasharray="6 3"/><text class="ts" x="322" y="300">gradient sur ½w² (lisse)</text>
+  <text class="ts" x="626" y="276" text-anchor="end">itération t</text>
+</svg>
+<div class="row"><span class="lab">Pas γ</span><div class="seg" id="sd-sched"><button data-v="const" class="on">constant</button><button data-v="dec">décroissant γ/√(t+1)</button></div></div>
+<div class="row"><span class="lab">Choix au coin w = 0</span><div class="seg" id="sd-kink"><button data-v="zero" class="on">g = 0 (np.sign)</button><button data-v="one">g = +1</button><button data-v="rand">au hasard dans [−1, 1]</button></div></div>
+<div class="row"><span class="lab">Départ w₀</span><input type="range" id="sd-w0" min="-2" max="2" step="0.1" value="1.2"><span class="val" id="sd-w0v">1.2</span></div>
+<div class="row"><span class="lab">γ</span><input type="range" id="sd-g" min="0.05" max="0.8" step="0.05" value="0.3"><span class="val" id="sd-gv">0.30</span></div>
+<div id="sd-out" style="font-size:14px;color:var(--muted);margin:10px 0 4px"></div>
+</div>
+<div class="rule">À retenir : le choix du sous-gradient au coin importe peu en pratique. Ce qui change vraiment par rapport au cas lisse : un pas peut faire monter la loss, ‖g‖ ne s'annule pas près de l'optimum, il faut donc un pas décroissant (convergence plus lente) et un autre critère d'arrêt.</div>
+</div>
+</article>
+
+<article class="q" id="q-02a-6">
+<div class="meta">2026-12-19 · 02a slides 38–39 (optimality conditions, Hessian) ; même forme en 06a p. 22–23 (dualité)</div>
+<div class="ask">C'est quoi un saddle point ?</div>
+<div class="ans">
+<p>Un <b>point selle</b> (saddle point), c'est un <b>point critique</b> (∇L(w) = 0) qui n'est <b>ni un minimum ni un maximum</b> : dans une direction la fonction monte, dans une autre elle descend. Imagine une selle de cheval, ou un col de montagne : c'est le point le plus bas de la crête et le point le plus haut du passage.</p>
+<p><b>Exemple type :</b> f(w₁, w₂) = w₁² − w₂² en (0, 0). On a ∇f = (2w₁, −2w₂) = 0. Selon w₁ (avec w₂ = 0), f = w₁², donc c'est un minimum. Selon w₂ (avec w₁ = 0), f = −w₂², donc c'est un maximum.</p>
+<p><b>Ce que disent les slides :</b></p>
+<ul>
+  <li>Slide 38 : ∇L = 0 est une condition <i>nécessaire</i> d'optimum, et les points où ∇L = 0 s'appellent des points critiques. Un point critique peut donc être un min, un max ou un point selle : ∇L = 0 seul ne permet pas de les distinguer.</li>
+  <li>Slide 39 : pour vérifier qu'un point est un minimum local « (not a local maximum or saddle-point) », on regarde la Hessienne. Si ∇L(w) = 0 et ∇²L(w) ≻ 0 (définie positive), c'est un minimum local.</li>
+</ul>
+<table>
+<tr><th>En un point où ∇L = 0</th><th>Valeurs propres de ∇²L</th><th>Nature</th></tr>
+<tr><td>bol</td><td>toutes &gt; 0 (∇²L ≻ 0)</td><td>minimum local</td></tr>
+<tr><td>dôme</td><td>toutes &lt; 0</td><td>maximum local</td></tr>
+<tr><td>selle</td><td>des &gt; 0 <b>et</b> des &lt; 0 (indéfinie)</td><td>point selle</td></tr>
+<tr><td>plat dans une direction</td><td>certaines = 0</td><td>le test ne conclut pas</td></tr>
+</table>
+<ul>
+  <li><b>Fonction convexe ⇒ pas de point selle :</b> la Hessienne est PSD partout (slide 39), et tout point critique est un minimum global (slide 38). Les points selle n'apparaissent que dans les problèmes non convexes (slide 41), comme les réseaux de neurones.</li>
+  <li><b>Pourquoi ça gêne la descente de gradient</b> <i>(hors slides, mais c'est la raison pour laquelle on en parle)</i> : près d'un point selle, ∇L ≈ 0, donc GD avance très lentement et le critère d'arrêt « ∇L ≈ 0 » de la slide 36 peut se déclencher, alors qu'on n'est pas à un minimum. GD finit par s'échapper selon la direction qui descend, mais ça peut prendre beaucoup de pas.</li>
+  <li><b>Deuxième sens (06a, dualité SVM) :</b> G(w, α) convexe en w et concave en α a la même forme de selle, un minimum selon w et un maximum selon α. C'est exactement le cas où max_α min_w G = min_w max_α G (06a p. 22–23).</li>
+</ul>
+<p class="trap"><b>Examen :</b> Final 2023 Q23 : G linéaire en w et en α (donc convexe en w et concave en α), domaines convexes et compacts ⇒ max min = min max. Réponse <b>True</b> (« the saddle point is the same as the min-max »). Pour le premier sens, le piège classique est de penser que ∇L = 0 suffit à garantir un minimum.</p>
+<div class="fig">
+<p class="figcap">Surface f(w) = ½(λ₁w₁² + λ₂w₂²), avec ∇²f = diag(λ₁, λ₂). Change les deux courbures pour passer du bol (min) au dôme (max) ou à la selle. Fais tourner la surface. Avec λ₁ = 1 et λ₂ = −1, lance GD : il descend vers le point selle, y stagne avec ∇f ≈ 0, puis s'échappe selon w₂.</p>
+<svg width="100%" viewBox="0 0 680 400" role="img"><title>Surface f(w1, w2)</title>
+  <g id="sp-mesh"></g>
+  <path id="sp-c1" fill="none" stroke="#5DCAA5" stroke-width="3"/>
+  <path id="sp-c2" fill="none" stroke="#AFA9EC" stroke-width="3"/>
+  <path id="sp-gd" fill="none" stroke="#EF9F27" stroke-width="2"/>
+  <g id="sp-gdd"></g>
+  <circle id="sp-o" r="5" fill="#ececec"/>
+  <line x1="40" y1="380" x2="64" y2="380" stroke="#5DCAA5" stroke-width="3"/><text class="ts" x="70" y="384">coupe selon w₁ (courbure λ₁)</text>
+  <line x1="270" y1="380" x2="294" y2="380" stroke="#AFA9EC" stroke-width="3"/><text class="ts" x="300" y="384">coupe selon w₂ (courbure λ₂)</text>
+  <line x1="500" y1="380" x2="524" y2="380" stroke="#EF9F27" stroke-width="3"/><text class="ts" x="530" y="384">descente de gradient</text>
+</svg>
+<div class="verdict" id="sp-verdict"></div>
+<div class="row"><span class="lab">λ₁ (courbure selon w₁)</span><input type="range" id="sp-l1" min="-2" max="2" step="0.25" value="1"><span class="val" id="sp-l1v">1.00</span></div>
+<div class="row"><span class="lab">λ₂ (courbure selon w₂)</span><input type="range" id="sp-l2" min="-2" max="2" step="0.25" value="-1"><span class="val" id="sp-l2v">-1.00</span></div>
+<div class="row"><span class="lab">Rotation</span><input type="range" id="sp-rot" min="0" max="360" step="5" value="35"><span class="val" id="sp-rotv">35°</span></div>
+<div class="row"><span class="lab">Descente de gradient</span><button id="sp-run">Lancer depuis (1.9, 0.001)</button><button id="sp-clear">Effacer</button></div>
+<div id="sp-out" style="font-size:14px;color:var(--muted);margin:6px 0 4px"></div>
+</div>
+<div class="rule">À retenir : point selle = ∇L = 0 mais la Hessienne a des valeurs propres de signes opposés (ça monte dans une direction, ça descend dans l'autre). ∇L = 0 ne suffit pas pour un minimum : il faut aussi ∇²L ≻ 0 (slide 39). Pas de point selle si la fonction est convexe.</div>
+</div>
+</article>
+
+<article class="q" id="q-02a-7">
+<div class="meta">2026-12-20 · carte <code>exam-2020-q6</code> (Final 2020 Q6 : sous-gradients de f(x) = −x² en 0 ; ma réponse C « existe mais pas unique », bonne réponse D) · 02a slide 32</div>
+<div class="ask">Je ne comprends pas pourquoi on dit qu'un sous-gradient n'existe pas alors que f est dérivable.</div>
+<div class="ans">
+<p>Parce que <b>gradient et sous-gradient ne posent pas la même question</b> :</p>
+<table>
+<tr><th></th><th>Ce qu'on demande à la droite qui passe par (w, f(w))</th><th>Portée</th></tr>
+<tr><td><b>gradient</b> f′(w)</td><td>coller à la courbe <i>près de w</i> (la tangente)</td><td>locale</td></tr>
+<tr><td><b>sous-gradient</b> g</td><td>rester <b>sous le graphe partout</b> : f(u) ≥ f(w) + g(u − w) pour tout u</td><td><b>globale</b></td></tr>
+</table>
+<p>« Sous » = en dessous. Dérivable garantit une tangente, mais rien ne garantit qu'elle reste en dessous de la courbe loin de w.</p>
+<ul>
+  <li><b>−u² en 0 :</b> la tangente est la droite horizontale y = 0 (f′(0) = 0). Mais −u² ≤ 0 partout : la courbe est <i>sous</i> la tangente, c'est l'inverse de ce qu'on veut. Toute autre pente g échoue aussi : il faudrait −u² ≥ g·u pour tout u, faux dès que u est grand (le −u² finit toujours par passer sous la droite). Donc ∂f(0) = ∅.</li>
+  <li><b>u² en 0 (convexe) :</b> la courbe est au-dessus de sa tangente partout (slide 30, caractérisation de la convexité), donc la tangente <i>est</i> un sous-gradient, et c'est le seul.</li>
+</ul>
+<div class="rule">Convexe + dérivable en w ⇒ ∂f(w) = {∇f(w)} (un seul). Non convexe : ∂f(w) peut être vide, même là où f est dérivable. C'est la convexité qui donne le sous-gradient, pas la dérivabilité.</div>
+<p class="trap"><b>Pourquoi C est faux :</b> « plusieurs sous-gradients » n'arrive qu'à un coin d'une fonction convexe (|x| en 0, Final 2022 Q24). Ici, pas de coin et pas de convexité. <b>B</b> est aussi un piège : elle dit qu'il n'existe pas « parce que » f est dérivable, ce qui est le mauvais raisonnement.</p>
+<p>Pour le voir : graphique de la question 1 ci-dessus, mode « f(u) = −u² » : quelle que soit la pente, il reste du rouge.</p>
+</div>
+</article>
+</section>
+
+<!-- ===================================================== 03a -->
+<section id="l03a">
+<h2>03a · Least squares : Hessienne PSD vs PD, rang de X</h2>
+
+<article class="q" id="q-03a-1">
+<div class="meta">2026-12-21 · carte <code>style-03a-gram-pd</code> (V/F : « la Hessienne (1/N)X⊤X est définie positive ssi X est de rang plein en colonnes », réponse Vrai ; ratée le 2026-12-20, juste le 2026-12-21 avec un raisonnement incertain) · 03a slides 6, 10, 11</div>
+<div class="ask">J'ai dit Vrai en me disant : rank(X) = min(D, N), si D &lt; N alors rank(X) = D donc solution unique, et une solution unique veut dire qu'on est convexe donc la Hessienne est PSD. Est-ce que ça tient ?</div>
+<div class="ans">
+<p>La réponse est bonne, mais le raisonnement a trois trous :</p>
+<ul>
+  <li><b>« rank(X) = min(D, N) » est faux.</b> On a seulement rank(X) ≤ min(D, N). Si deux colonnes sont égales (feature dupliquée), rank(X) &lt; D même avec N ≫ D (slide 11, 2e point).</li>
+  <li><b>« D &lt; N ⇒ solution unique » est faux</b> pour la même raison. Ce qui est vrai : D &gt; N ⇒ jamais unique (slide 11, 1er point) ; D ≤ N ⇒ unique <i>ssi</i> les colonnes sont indépendantes. Contre-exemple officiel : Final 2021 Q28, X carrée 3×3 avec deux colonnes égales, deux w différents donnent le même Xw.</li>
+  <li><b>« unique ⇒ convexe ⇒ PSD » conclut la mauvaise chose.</b> La question porte sur <i>définie</i> positive (PD), pas semi-définie (PSD). Et PSD est vrai <i>toujours</i>, unicité ou pas (slide 6) : ce n'est pas l'unicité qui donne la convexité. L'unicité correspond à la <i>stricte</i> convexité, donc à PD.</li>
+</ul>
+<p><b>Le bon raisonnement tient en une ligne :</b> vᵀX⊤Xv = ‖Xv‖² ≥ 0 pour tout v (donc toujours PSD), et = 0 exactement quand Xv = 0. Donc PD ⇔ (Xv = 0 seulement pour v = 0) ⇔ colonnes indépendantes ⇔ rank(X) = D.</p>
+<p><b>L'intuition :</b> si Xv = 0 avec v ≠ 0, bouger w dans la direction v ne change pas les prédictions Xw, donc pas le coût. Le coût est plat dans cette direction : la Hessienne a une valeur propre 0 selon v, le bol devient une vallée et il y a une droite entière de minima.</p>
+<div class="fig">
+<p class="figcap">Courbes de niveau du coût. Gauche : X de rang plein (bol, un seul w★). Droite : une colonne redondante (vallée, une droite de w★ en vert).</p>
+<svg width="100%" viewBox="0 0 680 300" role="img" aria-label="PD contre PSD">
+<text x="170" y="24" text-anchor="middle" fill="#ececec" font-size="14">rank(X) = D : PD</text>
+<text x="510" y="24" text-anchor="middle" fill="#ececec" font-size="14">rank(X) &lt; D : seulement PSD</text>
+<rect x="40" y="40" width="260" height="220" rx="8" fill="none" stroke="rgba(255,255,255,.2)"/>
+<rect x="380" y="40" width="260" height="220" rx="8" fill="none" stroke="rgba(255,255,255,.2)"/>
+<g fill="none" stroke="#85b7eb"><ellipse cx="170" cy="150" rx="110" ry="70" transform="rotate(-25 170 150)" opacity=".35"/><ellipse cx="170" cy="150" rx="78" ry="50" transform="rotate(-25 170 150)" opacity=".55"/><ellipse cx="170" cy="150" rx="48" ry="30" transform="rotate(-25 170 150)" opacity=".75"/><ellipse cx="170" cy="150" rx="20" ry="12" transform="rotate(-25 170 150)"/></g>
+<circle cx="170" cy="150" r="4" fill="#5dcaa5"/>
+<g stroke="#85b7eb"><line x1="390" y1="170" x2="600" y2="50" opacity=".35"/><line x1="420" y1="260" x2="630" y2="140" opacity=".35"/><line x1="390" y1="150" x2="570" y2="50" opacity=".6"/><line x1="450" y1="260" x2="630" y2="160" opacity=".6"/></g>
+<line x1="400" y1="244" x2="620" y2="74" stroke="#5dcaa5" stroke-width="3"/>
+<text class="ts" x="170" y="284" text-anchor="middle">courbé dans toutes les directions</text>
+<text class="ts" x="510" y="284" text-anchor="middle">plat le long de v (Xv = 0)</text>
+</svg>
+</div>
+<div class="rule">rank(X) = D ⇔ X⊤X inversible ⇔ X⊤X PD ⇔ coût strictement convexe ⇔ w★ unique. X⊤X est <i>toujours</i> PSD (coût toujours convexe), quel que soit le rang.</div>
+<p><b>Suite : « d'où sort vᵀX⊤Xv ? Pourquoi ‖Xv‖² ≥ 0 donne PSD ? »</b></p>
+<ul>
+  <li><b>C'est la définition.</b> Une matrice symétrique A est PSD si vᵀAv ≥ 0 pour tout v, et PD si vᵀAv &gt; 0 pour tout v ≠ 0. La slide 6 dit « toutes les valeurs propres ≥ 0 » : c'est équivalent, car pour un vecteur propre v de valeur propre λ, vᵀAv = λ‖v‖².</li>
+  <li><b>Ce que ça mesure :</b> vᵀHv est la courbure du coût dans la direction v. Pour les moindres carrés, c'est même exact : L(w + v) = L(w) + ∇L(w)ᵀv + (1/2N)‖Xv‖². PSD = le coût ne se courbe jamais vers le bas ; PD = il se courbe strictement vers le haut dans toutes les directions.</li>
+  <li><b>Le calcul :</b> avec A = X⊤X, vᵀX⊤Xv = (Xv)ᵀ(Xv), car (Xv)ᵀ = vᵀX⊤. Et uᵀu = u₁² + … + u_N² = ‖u‖², une somme de carrés, donc ≥ 0. Ça vaut 0 seulement si tous les uₙ sont nuls, c'est-à-dire Xv = 0. C'est l'argument de la preuve de la slide 10.</li>
+  <li><b>Exemples :</b> X = [[1,1],[2,2],[3,3]] (colonne dupliquée), v = (1, −1) : Xv = 0, donc vᵀX⊤Xv = 0 avec v ≠ 0 : PSD, pas PD. X = [[1,0],[0,1],[1,1]], v = (a, b) : Xv = (a, b, a+b), ‖Xv‖² = a² + b² + (a+b)² &gt; 0 dès que v ≠ 0 : PD.</li>
+</ul>
+<p class="trap"><b>Pièges :</b> « N ≥ D suffit pour l'unicité » (faux : features colinéaires ou dupliquées) ; confondre convexe (PSD, toujours vrai ici) et strictement convexe (PD, seulement si rang plein).</p>
+</div>
+</article>
+</section>
+
+<!-- ===================================================== 03c -->
+<section id="l03c">
+<h2>03c · Maximum likelihood : ML vs MAP, probabilité d'erreur</h2>
+
+<article class="q" id="q-03c-1">
+<div class="meta">2026-12-21 · carte <code>exam-2019-q20</code> (Final 2019 Q20, V/F : « l'estimateur ML argmaxₓ p(Y = y | X = x) minimise la probabilité d'erreur », avec X ∈ {0, 1}, p(X = 0) = 1/3, Y = X + Z, Z ~ N(0, 1) ; réponse Faux) · 05a slides 24–25 (classifieur de Bayes) ; 03c ne parle pas du prior</div>
+<div class="ask">Pas compris.</div>
+<div class="ans">
+<p><b>Deux questions différentes :</b></p>
+<ul>
+  <li><b>ML</b> : « quel x rend le y observé le plus probable ? » → argmaxₓ p(y | x). Ne regarde que la vraisemblance.</li>
+  <li><b>Minimiser l'erreur</b> : « quel x est le plus probable <i>sachant</i> y ? » → argmaxₓ p(x | y). Si je réponds x, je me trompe avec probabilité 1 − p(X = x | y), donc il faut prendre le x de plus grande probabilité <i>a posteriori</i>. C'est le MAP, et c'est exactement le classifieur de Bayes (05a slides 24–25).</li>
+</ul>
+<p>Par Bayes, p(x | y) ∝ p(x)·p(y | x). Le MAP multiplie donc la vraisemblance par le prior ; le ML l'oublie. Les deux coïncident seulement si le prior est uniforme (p(X = 0) = p(X = 1) = 1/2).</p>
+<p><b>Les seuils :</b></p>
+<ul>
+  <li>ML : choisir 1 si y est plus proche de 1 que de 0, soit y &gt; 1/2.</li>
+  <li>MAP : choisir 1 si (2/3)·e^(−(y−1)²/2) &gt; (1/3)·e^(−y²/2). En prenant le log : ln 2 + (2y − 1)/2 &gt; 0, soit y &gt; 1/2 − ln 2 ≈ −0,19.</li>
+</ul>
+<p><b>Exemple :</b> y = 0,2. Le ML dit 0 (0,2 est plus proche de 0). Mais p(X = 1 | y = 0,2) ∝ (2/3)·e^(−0,32) ≈ 0,48 et p(X = 0 | y = 0,2) ∝ (1/3)·e^(−0,02) ≈ 0,33, donc X = 1 avec probabilité ≈ 0,60. Le ML se trompe 60 % du temps sur ces y : il perd sur toute la zone y ∈ (−0,19 ; 0,5).</p>
+<div class="fig">
+<p class="figcap">Orange : X = 0 ; vert : X = 1. Pointillés : p(y | x) (ML). Trait plein : p(x)·p(y | x) (MAP). Zone grisée : ML et MAP ne répondent pas pareil. Le curseur change p(X = 0).</p>
+<div class="row"><span class="lab">p(X = 0)</span><input type="range" id="mm-pi" min="0.05" max="0.95" step="0.01" value="0.33"><span class="val" id="mm-piv">1/3</span></div>
+<svg id="mm-g" width="100%" viewBox="0 0 680 270"></svg>
+<p class="figcap" id="mm-out"></p>
+<script>
+(function(){
+const svg=document.getElementById('mm-g'),NS='http://www.w3.org/2000/svg';
+const X0=-2.5,X1=3.5,L=40,R=640,T=15,B=235,YM=0.42;
+const sx=v=>L+(v-X0)/(X1-X0)*(R-L), sy=v=>B-v/YM*(B-T);
+const phi=(y,m)=>Math.exp(-(y-m)*(y-m)/2)/Math.sqrt(2*Math.PI);
+function el(t,a,txt){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!==undefined)e.textContent=txt;svg.appendChild(e);return e;}
+function path(f){let d='';for(let i=0;i<=300;i++){const y=X0+(X1-X0)*i/300;d+=(i?'L':'M')+sx(y).toFixed(1)+' '+sy(f(y)).toFixed(1);}return d;}
+function draw(){
+ const p0=+document.getElementById('mm-pi').value,p1=1-p0;
+ document.getElementById('mm-piv').textContent=Math.abs(p0-1/3)<0.006?'1/3':p0.toFixed(2);
+ while(svg.firstChild)svg.removeChild(svg.firstChild);
+ const tML=0.5,tMAP=0.5+Math.log(p0/p1);
+ const a=Math.max(X0,Math.min(tML,tMAP)),b=Math.min(X1,Math.max(tML,tMAP));
+ if(b>a) el('rect',{x:sx(a),y:T,width:sx(b)-sx(a),height:B-T,fill:'#2a2a2a'});
+ el('line',{x1:L,y1:B,x2:R,y2:B,stroke:'#666'});
+ for(let k=-2;k<=3;k++){el('text',{x:sx(k),y:B+18,'text-anchor':'middle',class:'ts'},k);}
+ el('path',{d:path(y=>phi(y,0)),fill:'none',stroke:'#f0997b','stroke-dasharray':'4 4',opacity:0.6});
+ el('path',{d:path(y=>phi(y,1)),fill:'none',stroke:'#5dcaa5','stroke-dasharray':'4 4',opacity:0.6});
+ el('path',{d:path(y=>p0*phi(y,0)),fill:'none',stroke:'#f0997b','stroke-width':2.5});
+ el('path',{d:path(y=>p1*phi(y,1)),fill:'none',stroke:'#5dcaa5','stroke-width':2.5});
+ el('line',{x1:sx(tML),y1:T,x2:sx(tML),y2:B,stroke:'#a6a6a6','stroke-width':1.5,'stroke-dasharray':'2 3'});
+ el('text',{x:sx(tML)+4,y:T+12,class:'ts'},'ML');
+ if(tMAP>X0&&tMAP<X1){el('line',{x1:sx(tMAP),y1:T,x2:sx(tMAP),y2:B,stroke:'#ececec','stroke-width':1.5});
+  el('text',{x:sx(tMAP)+(tMAP<tML?-4:4),y:T+30,'text-anchor':tMAP<tML?'end':'start',fill:'#ececec','font-size':13},'MAP');}
+ document.getElementById('mm-out').textContent='Seuil ML = 0,50 ; seuil MAP = '+tMAP.toFixed(2)+' (= 1/2 + ln(p(X=0)/p(X=1))).';
+}
+document.getElementById('mm-pi').addEventListener('input',draw);draw();
+})();
+</script>
+</div>
+<div class="rule">Minimiser la probabilité d'erreur = maximiser le posterior p(x | y) ∝ p(x)·p(y | x) (MAP, classifieur de Bayes). ML = argmax p(y | x) ignore le prior ; ML = MAP seulement avec un prior uniforme.</div>
+<p class="trap"><b>Piège :</b> « maximum de vraisemblance » sonne comme « le plus probable », mais c'est y qui est le plus probable sachant x, pas x sachant y. Avec un prior déséquilibré, le ML se fait avoir près de la frontière.</p>
+</div>
+</article>
+</section>
+
+<!-- ===================================================== 03d -->
+<section id="l03d">
+<h2>03d · Ridge : λ vs λ′ = 2Nλ dans la solution</h2>
+
+<article class="q" id="q-03d-1">
+<div class="meta">2026-12-21 · carte <code>style-03d-ridge-factor</code> (MCQ : minimiseur de (1/2N)‖y − Xw‖² + λ‖w‖² ; ma réponse B (X⊤X + λI)⁻¹X⊤y, bonne réponse D (X⊤X + 2NλI)⁻¹X⊤y) · 03d slide 6</div>
+<div class="ask">Mais pourquoi la slide 6 de 03d dit que c'est la réponse que j'ai choisie ? C'est quoi la différence ?</div>
+<div class="ans">
+<p>La slide 6 écrit <b>λ′</b> (lambda prime), pas λ : w★ = (X⊤X + λ′I)⁻¹X⊤y, avec la note en petit en dessous « λ′ / 2N = λ », c'est-à-dire <b>λ′ = 2Nλ</b>. La réponse B est exactement la slide sans le prime : c'est le piège.</p>
+<p><b>D'où sort 2N</b> (annotations du prof sur la slide) :</p>
+<ul>
+  <li>∇ de (1/2N)‖y − Xw‖² = −(1/N)X⊤(y − Xw) : le 2 du carré mange le ½, il reste 1/N.</li>
+  <li>∇ de λ‖w‖² = 2λw : le 2 du carré reste, et il n'y a pas de 1/N devant la pénalité.</li>
+  <li>Somme = 0, puis multiplier par N : X⊤Xw + 2Nλw = X⊤y ⇒ (X⊤X + 2NλI)w = X⊤y.</li>
+</ul>
+<div class="rule">Coût a‖y − Xw‖² + b‖w‖² ⇒ w★ = (X⊤X + (b/a)·I)⁻¹X⊤y. Ici a = 1/(2N), b = λ ⇒ b/a = 2Nλ. Contrôle : ½‖y − Xw‖² + (λ/2)‖w‖² ⇒ b/a = λ (c'est la forme où B serait juste).</div>
+<p class="trap"><b>Pièges :</b> B = oublier le prime ; A = λ/(2N), le rapport à l'envers (a/b au lieu de b/a) ; C = Nλ, oublier le 2 du gradient de ‖w‖². À l'examen, regarder d'abord les constantes devant les deux termes du coût.</p>
+</div>
+</article>
+</section>
+
+<!-- Nouvelle lecture : copier une <section id="lNNx"> + l'ajouter au sommaire. -->
+
+</div>
+
+<script>
+(function(){
+const X0=-2.5,X1=2.5,Y0=-4.5,Y1=5;
+const px=x=>60+(x-X0)/(X1-X0)*560, py=y=>20+(Y1-y)/(Y1-Y0)*300;
+const F={abs:u=>Math.abs(u),sq:u=>u*u,nsq:u=>-u*u};
+const $=id=>document.getElementById(id);
+let fn='abs';
+$('sg-axes').innerHTML=`<line x1="60" y1="${py(0)}" x2="620" y2="${py(0)}" stroke="rgba(255,255,255,.28)"/><line x1="${px(0)}" y1="20" x2="${px(0)}" y2="320" stroke="rgba(255,255,255,.28)"/>`+
+[-2,-1,1,2].map(v=>`<text class="ts" x="${px(v)}" y="${py(0)+16}" text-anchor="middle">${v}</text>`).join('');
+const gx=g=>60+(g+3)/6*560;
+$('sg-ticks').innerHTML=[-3,-2,-1,0,1,2,3].map(v=>`<line x1="${gx(v)}" y1="26" x2="${gx(v)}" y2="34" stroke="rgba(255,255,255,.4)"/><text class="ts" x="${gx(v)}" y="52" text-anchor="middle">${v}</text>`).join('');
+function subdiff(w){
+  if(fn==='abs'){ if(Math.abs(w)<1e-9) return {lo:-1,hi:1,txt:'∂f(0) = [−1, 1] : une infinité de sous-gradients (coin : dérivée à gauche −1, à droite +1)'}; const s=w>0?1:-1; return {lo:s,hi:s,txt:`∂f(${w.toFixed(1)}) = {${s}} : f est dérivable ici, un seul sous-gradient = f′(w)`}; }
+  if(fn==='sq'){ const d=Math.round(2*w*100)/100; return {lo:d,hi:d,txt:`∂f(${w.toFixed(1)}) = {${d.toFixed(1)}} : f convexe et dérivable → seul sous-gradient = la tangente, pente 2w`}; }
+  return null;
+}
+function draw(){
+  const w=Math.round(+$('sg-w').value*10)/10, g=Math.round(+$('sg-g').value*100)/100;
+  $('sg-wv').textContent=w.toFixed(1); $('sg-gv').textContent=g.toFixed(2);
+  const f=F[fn], fw=f(w), L=u=>fw+g*(u-w), N=500;
+  let c=''; for(let i=0;i<=N;i++){const u=X0+(X1-X0)*i/N; c+=(i?'L':'M')+px(u).toFixed(1)+' '+py(f(u)).toFixed(1);}
+  $('sg-curve').setAttribute('d',c);
+  let bad='',run=[];
+  const flush=()=>{ if(run.length>1){ bad+='M'+run.map(u=>px(u).toFixed(1)+' '+py(L(u)).toFixed(1)).join('L')+'L'+run.slice().reverse().map(u=>px(u).toFixed(1)+' '+py(f(u)).toFixed(1)).join('L')+'Z'; } run=[]; };
+  for(let i=0;i<=N;i++){const u=X0+(X1-X0)*i/N; if(L(u)>f(u)+1e-9) run.push(u); else flush();}
+  flush(); $('sg-bad').setAttribute('d',bad);
+  const sd=subdiff(w), ok= sd ? (g>=sd.lo-1e-6 && g<=sd.hi+1e-6) : false;
+  const ln=$('sg-ln'); ln.setAttribute('x1',px(X0));ln.setAttribute('y1',py(L(X0)));ln.setAttribute('x2',px(X1));ln.setAttribute('y2',py(L(X1)));ln.setAttribute('stroke',ok?'#5DCAA5':'#E24B4A');
+  $('sg-pt').setAttribute('cx',px(w)); $('sg-pt').setAttribute('cy',py(fw));
+  const pl=$('sg-ptlab'); pl.setAttribute('x',px(w)); pl.setAttribute('y',py(fw)+(fn==='nsq'?22:-12)); pl.textContent='(w, f(w))';
+  const v=$('sg-verdict'); v.style.background=ok?'var(--ok-bg)':'var(--bad-bg)'; v.style.color=ok?'var(--ok)':'var(--bad)';
+  v.textContent= ok ? `g = ${g.toFixed(2)} est un sous-gradient : la droite reste partout SOUS le graphe.` : (fn==='nsq' ? 'Aucune pente ne marche : la parabole concave finit toujours par passer sous la droite (zone rouge).' : `g = ${g.toFixed(2)} n'est pas un sous-gradient : la droite passe AU-DESSUS du graphe dans la zone rouge.`);
+  $('sg-set').textContent= sd ? sd.txt : '∂f(w) = ∅ : pas de sous-gradient, même là où f est dérivable (piège Final 2020 Q6).';
+  const bar=$('sg-setbar'), dot=$('sg-setdot');
+  if(!sd){bar.setAttribute('width',0);dot.setAttribute('r',0);}
+  else if(sd.hi-sd.lo>1e-6){bar.setAttribute('x',gx(sd.lo));bar.setAttribute('width',gx(sd.hi)-gx(sd.lo));dot.setAttribute('r',0);}
+  else {bar.setAttribute('width',0);dot.setAttribute('cx',gx(Math.max(-3,Math.min(3,sd.lo))));dot.setAttribute('r',7);}
+  const m=gx(g); $('sg-gmark').setAttribute('d',`M${m} 22 L${m-6} 10 L${m+6} 10 Z`);
+}
+document.querySelectorAll('#sg-fn button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#sg-fn button').forEach(x=>x.classList.remove('on'));b.classList.add('on');fn=b.dataset.f;draw();});
+$('sg-w').oninput=draw; $('sg-g').oninput=draw; draw();
+})();
+
+(function(){
+const T=40, X=t=>70+t/T*550, Y=w=>20+(2-w)/4*240, $=id=>document.getElementById(id);
+let sched='const', kink='zero';
+$('sd-axes').innerHTML=`<line x1="70" y1="${Y(0)}" x2="620" y2="${Y(0)}" stroke="rgba(255,255,255,.28)"/><line x1="70" y1="20" x2="70" y2="260" stroke="rgba(255,255,255,.28)"/>`+
+[-2,-1,0,1,2].map(v=>`<text class="ts" x="62" y="${Y(v)+4}" text-anchor="end">${v}</text>`).join('')+
+[0,10,20,30,40].map(v=>`<text class="ts" x="${X(v)}" y="276" text-anchor="middle">${v}</text>`).join('')+`<text class="ts" x="78" y="16">w_t</text>`;
+const r9=x=>Math.round(x*1e9)/1e9;
+function run(){
+  const w0=Math.round(+$('sd-w0').value*10)/10, g0=Math.round(+$('sd-g').value*100)/100;
+  $('sd-w0v').textContent=w0.toFixed(1); $('sd-gv').textContent=g0.toFixed(2);
+  let w=w0, v=w0, sg=[w], gd=[v], hits=0, ups=0, best=Math.abs(w);
+  for(let t=0;t<T;t++){
+    const gam= sched==='const'? g0 : g0/Math.sqrt(t+1);
+    let g; if(w>0) g=1; else if(w<0) g=-1; else { hits++; g= kink==='zero'?0 : kink==='one'?1 : (Math.random()*2-1); }
+    const nw=r9(w-gam*g); if(Math.abs(nw)>Math.abs(w)+1e-12) ups++; w=nw; best=Math.min(best,Math.abs(w));
+    v=r9(v-gam*v); sg.push(w); gd.push(v);
+  }
+  const clip=w=>Math.max(-2,Math.min(2,w));
+  const path=a=>a.map((w,t)=>(t?'L':'M')+X(t).toFixed(1)+' '+Y(clip(w)).toFixed(1)).join('');
+  $('sd-sg').setAttribute('d',path(sg)); $('sd-gd').setAttribute('d',path(gd));
+  $('sd-dots').innerHTML=sg.map((w,t)=>`<circle cx="${X(t).toFixed(1)}" cy="${Y(clip(w)).toFixed(1)}" r="2.5" fill="#F0997B"/>`).join('');
+  $('sd-out').innerHTML=`Sous-gradient, 6 derniers w_t : ${sg.slice(-6).map(x=>x.toFixed(2)).join(', ')}<br>`+
+   `Tombé pile sur le coin : ${hits} fois · pas où f a augmenté : ${ups} · meilleur |w| atteint : ${best.toFixed(3)}<br>`+
+   `Gradient (lisse), w_40 = ${gd[T].toExponential(1)} : les pas rétrécissent tout seuls car ∇ = w → 0. Pour |w|, |g| reste à 1 jusqu'au bout.`;
+}
+function seg(id,set){document.querySelectorAll('#'+id+' button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#'+id+' button').forEach(x=>x.classList.remove('on'));b.classList.add('on');set(b.dataset.v);run();});}
+seg('sd-sched',v=>sched=v); seg('sd-kink',v=>kink=v);
+$('sd-w0').oninput=run; $('sd-g').oninput=run; run();
+})();
+
+(function(){
+const $=id=>document.getElementById(id);
+let gdPts=null;
+const S=60, CX=340, CY=195, KZ=0.6, ZC=3;
+function proj(x,y,z,th){const xr=x*Math.cos(th)-y*Math.sin(th), yr=x*Math.sin(th)+y*Math.cos(th); z=Math.max(-ZC,Math.min(ZC,z)); return [CX+S*xr, CY+S*0.5*yr-S*0.87*KZ*z];}
+const line=pts=>'M'+pts.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L');
+function draw(){
+  const l1=+$('sp-l1').value, l2=+$('sp-l2').value, deg=+$('sp-rot').value, th=deg*Math.PI/180;
+  $('sp-l1v').textContent=l1.toFixed(2); $('sp-l2v').textContent=l2.toFixed(2); $('sp-rotv').textContent=deg+'°';
+  const f=(x,y)=>0.5*(l1*x*x+l2*y*y);
+  let m='';
+  for(let i=0;i<=12;i++){const a=-2+i/3, p1=[], p2=[]; for(let j=0;j<=40;j++){const b=-2+j/10; p1.push(proj(a,b,f(a,b),th)); p2.push(proj(b,a,f(b,a),th));}
+    m+=`<path d="${line(p1)}" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="0.7"/><path d="${line(p2)}" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="0.7"/>`;}
+  $('sp-mesh').innerHTML=m;
+  const c1=[],c2=[]; for(let j=0;j<=40;j++){const b=-2+j/10; c1.push(proj(b,0,f(b,0),th)); c2.push(proj(0,b,f(0,b),th));}
+  $('sp-c1').setAttribute('d',line(c1)); $('sp-c2').setAttribute('d',line(c2));
+  const o=proj(0,0,0,th); $('sp-o').setAttribute('cx',o[0]); $('sp-o').setAttribute('cy',o[1]);
+  let kind,txt,bg,fg;
+  if(l1>0&&l2>0){kind='Minimum local';txt='∇²f ≻ 0 (les deux courbures > 0) : un bol, ça monte dans toutes les directions.';bg='var(--ok-bg)';fg='var(--ok)';}
+  else if(l1<0&&l2<0){kind='Maximum local';txt='∇²f ≺ 0 (les deux courbures < 0) : un dôme.';bg='var(--neutral-bg)';fg='var(--text)';}
+  else if(l1*l2<0){kind='Point selle (saddle point)';txt='∇f = 0 mais ∇²f a une valeur propre > 0 et une < 0 : ça monte dans une direction, ça descend dans l\'autre.';bg='var(--warn-bg)';fg='var(--warn)';}
+  else {kind='Cas dégénéré';txt='une courbure vaut 0 : le test de la Hessienne ne conclut pas.';bg='var(--neutral-bg)';fg='var(--text)';}
+  const v=$('sp-verdict'); v.style.background=bg; v.style.color=fg; v.textContent=`En (0, 0), ∇f = 0. ${kind} : ${txt}`;
+  if(gdPts){const P=gdPts.map(p=>proj(p[0],p[1],f(p[0],p[1]),th)); $('sp-gd').setAttribute('d',line(P)); $('sp-gdd').innerHTML=P.map(p=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2.2" fill="#EF9F27"/>`).join('');}
+  else {$('sp-gd').setAttribute('d',''); $('sp-gdd').innerHTML='';}
+}
+function runGD(){
+  const l1=+$('sp-l1').value, l2=+$('sp-l2').value, g=0.1;
+  let w=[1.9,0.001], slow=0; gdPts=[w.slice()];
+  for(let t=0;t<110;t++){const gr=[l1*w[0],l2*w[1]]; if(Math.hypot(gr[0],gr[1])<0.1) slow++;
+    w=[w[0]-g*gr[0], w[1]-g*gr[1]]; if(Math.abs(w[0])>2.2||Math.abs(w[1])>2.2) break; gdPts.push(w.slice());}
+  $('sp-out').textContent=(l1>0&&l2<0) ? `${slow} pas avec ‖∇f‖ < 0,1 près du point selle : GD semble arrêté (le critère d'arrêt « ∇L ≈ 0 » se déclencherait), puis il s'échappe selon w₂, la direction qui descend.` : `${gdPts.length-1} pas affichés, dont ${slow} avec ‖∇f‖ < 0,1.`;
+  draw();
+}
+['sp-l1','sp-l2','sp-rot'].forEach(id=>$(id).oninput=()=>{if(id!=='sp-rot'){gdPts=null;$('sp-out').textContent='';} draw();});
+$('sp-run').onclick=runGD; $('sp-clear').onclick=()=>{gdPts=null;$('sp-out').textContent='';draw();};
+draw();
+})();
+
+(function(){
+const $=id=>document.getElementById(id);
+let mdl='lin';
+const W0=-1.7,W1=1.7,L1=3.2, X=w=>70+(w-W0)/(W1-W0)*550, Y=l=>20+(L1-l)/L1*220;
+const loss=w=>mdl==='lin'?(w-1)**2:(w*w-1)**2, cl=l=>Math.min(L1,l);
+$('cv-ax').innerHTML=`<line x1="70" y1="${Y(0)}" x2="620" y2="${Y(0)}" stroke="rgba(255,255,255,.28)"/><line x1="${X(0)}" y1="20" x2="${X(0)}" y2="240" stroke="rgba(255,255,255,.28)"/>`+[-1.5,-1,-0.5,0.5,1,1.5].map(v=>`<text class="ts" x="${X(v)}" y="${Y(0)+16}" text-anchor="middle">${v}</text>`).join('')+`<text class="ts" x="${X(0)+8}" y="30">MSE(w)</text>`;
+function cv(){
+  const a=+$('cv-a').value, b=+$('cv-b').value; $('cv-av').textContent=a.toFixed(2); $('cv-bv').textContent=b.toFixed(2);
+  let d=''; for(let i=0;i<=300;i++){const w=W0+(W1-W0)*i/300; d+=(i?'L':'M')+X(w).toFixed(1)+' '+Y(cl(loss(w))).toFixed(1);}
+  $('cv-curve').setAttribute('d',d);
+  const lo=Math.min(a,b), hi=Math.max(a,b), la=loss(a), lb=loss(b), ch=w=>la+(lb-la)*(w-a)/((b-a)||1e-9);
+  let bad='', run=[], viol=false; const flush=()=>{if(run.length>1){bad+='M'+run.map(w=>X(w).toFixed(1)+' '+Y(cl(loss(w))).toFixed(1)).join('L')+'L'+run.slice().reverse().map(w=>X(w).toFixed(1)+' '+Y(cl(ch(w))).toFixed(1)).join('L')+'Z';} run=[];};
+  for(let i=0;i<=200;i++){const w=lo+(hi-lo)*i/200; if(loss(w)>ch(w)+1e-9){run.push(w);viol=true;} else flush();} flush();
+  $('cv-bad').setAttribute('d',bad);
+  const col=viol?'#E24B4A':'#5DCAA5', c=$('cv-chord');
+  c.setAttribute('x1',X(a));c.setAttribute('y1',Y(cl(la)));c.setAttribute('x2',X(b));c.setAttribute('y2',Y(cl(lb)));c.setAttribute('stroke',col);
+  [['cv-pa',a,la],['cv-pb',b,lb]].forEach(([id,w,l])=>{$(id).setAttribute('cx',X(w));$(id).setAttribute('cy',Y(cl(l)));$(id).setAttribute('fill',col);});
+  const o=$('cv-out'); o.style.background=viol?'var(--bad-bg)':'var(--ok-bg)'; o.style.color=viol?'var(--bad)':'var(--ok)';
+  o.textContent = mdl==='lin' ? 'Corde toujours au-dessus de la courbe : (w − 1)² est convexe en w. Quel que soit le choix de a et b, la corde reste verte.' :
+   (viol ? 'La corde passe SOUS la courbe (zone rouge) : (w² − 1)² n\'est PAS convexe en w. Deux minima (w = ±1) et une bosse en w = 0.' : 'Ici la corde reste au-dessus… essaie a = −1 et b = 1 : la bosse en w = 0 passe au-dessus de la corde.');
+}
+document.querySelectorAll('#cv-m button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#cv-m button').forEach(x=>x.classList.remove('on'));b.classList.add('on');mdl=b.dataset.m;cv();});
+$('cv-a').oninput=cv; $('cv-b').oninput=cv; cv();
+
+const V0=0,V1=24, XX=w=>70+(w-V0)/(V1-V0)*550, YY=v=>20+(1-v)*190;
+$('ol-ax').innerHTML=`<line x1="70" y1="210" x2="620" y2="210" stroke="rgba(255,255,255,.28)"/>`+[0,4,8,12,16,20,24].map(v=>`<text class="ts" x="${XX(v)}" y="226" text-anchor="middle">${v}</text>`).join('')+`<text class="ts" x="626" y="226" text-anchor="end">w</text>`;
+function ol(){
+  const y5=+$('ol-y').value; $('ol-yv').textContent=y5;
+  const ys=[1,2,3,4,y5], mse=w=>ys.reduce((s,y)=>s+(y-w)**2,0), mae=w=>ys.reduce((s,y)=>s+Math.abs(y-w),0);
+  const ws=[...Array(241).keys()].map(i=>V0+(V1-V0)*i/240);
+  const mM=Math.max(...ws.map(mse)), mA=Math.max(...ws.map(mae)), nM=Math.min(...ws.map(mse)), nA=Math.min(...ws.map(mae));
+  const p=(fn,mx,mn)=>ws.map((w,i)=>(i?'L':'M')+XX(w).toFixed(1)+' '+YY((fn(w)-mn)/(mx-mn)*0.95).toFixed(1)).join('');
+  $('ol-mse').setAttribute('d',p(mse,mM,nM)); $('ol-mae').setAttribute('d',p(mae,mA,nA));
+  const mean=ys.reduce((a,b)=>a+b)/5, med=3;
+  $('ol-pts').innerHTML=ys.map((y,i)=>`<circle cx="${XX(Math.min(y,24)).toFixed(1)}" cy="210" r="${i===4?6:5}" fill="${i===4?'#E24B4A':'#ececec'}"/>`).join('')+(y5>24?`<text class="ts" x="612" y="200" text-anchor="end">outlier à ${y5} →</text>`:'');
+  [['ol-mean',mean],['ol-med',med]].forEach(([id,v])=>{const l=$(id);l.setAttribute('x1',XX(Math.min(v,24)));l.setAttribute('x2',XX(Math.min(v,24)));l.setAttribute('y1',20);l.setAttribute('y2',210);});
+  $('ol-out').innerHTML=`Minimum de la MSE = moyenne = <b>${mean.toFixed(1)}</b> (tiré vers l'outlier) · minimum de la MAE = médiane = <b>3</b> (ne bouge pas).<br>L'outlier pèse (${y5} − w)² dans la MSE, contre seulement |${y5} − w| dans la MAE : le carré lui donne un poids énorme.`;
+}
+$('ol-y').oninput=ol; ol();
+})();
+
+(function(){
+const $=id=>document.getElementById(id);
+let m='lin', anim=null;
+const F={lin:w=>w, sq:w=>w*w, sig:w=>2/(1+Math.exp(-3*w))};
+const Y=1, W0=-1.5, W1=1.5, H0=-1.5, H1=2.5, L1=4;
+const P=[{x:20,w:200},{x:240,w:200},{x:460,w:200}], T=40, Hh=200;
+const sx=(k,v,a,b)=>P[k].x+(v-a)/(b-a)*P[k].w, sy=(v,a,b)=>T+Hh-(v-a)/(b-a)*Hh, cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+const titles=['1 · le modèle : ŷ = f_w(x)','2 · loss en ŷ : (ŷ − 1)²','3 · loss en w : (f_w(x) − 1)²'], xl=['w','ŷ (sortie du modèle)','w'];
+$('oc-frames').innerHTML=P.map((p,k)=>`<rect x="${p.x}" y="${T}" width="${p.w}" height="${Hh}" rx="6" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="0.7"/><text class="ts" style="font-size:13px;fill:#ececec" x="${p.x}" y="${T-14}">${titles[k]}</text><text class="ts" x="${p.x+p.w}" y="${T+Hh+18}" text-anchor="end">${xl[k]}</text>`).join('');
+function curves(){
+  const f=F[m]; let a='',b='',c='',s='';
+  for(let i=0;i<=200;i++){const w=W0+(W1-W0)*i/200; a+=(i?'L':'M')+sx(0,w,W0,W1).toFixed(1)+' '+sy(cl(f(w),H0,H1),H0,H1).toFixed(1); c+=(i?'L':'M')+sx(2,w,W0,W1).toFixed(1)+' '+sy(cl((f(w)-Y)**2,0,L1),0,L1).toFixed(1);}
+  for(let i=0;i<=200;i++){const h=H0+(H1-H0)*i/200; b+=(i?'L':'M')+sx(1,h,H0,H1).toFixed(1)+' '+sy(cl((h-Y)**2,0,L1),0,L1).toFixed(1);}
+  const ys=[...Array(201).keys()].map(i=>f(W0+(W1-W0)*i/200)), lo=Math.min(...ys), hi=Math.max(...ys);
+  for(let i=0;i<=100;i++){const h=lo+(hi-lo)*i/100; s+=(i?'L':'M')+sx(1,cl(h,H0,H1),H0,H1).toFixed(1)+' '+sy(cl((h-Y)**2,0,L1),0,L1).toFixed(1);}
+  $('oc-p1').setAttribute('d',a); $('oc-p2').setAttribute('d',b); $('oc-p3').setAttribute('d',c); $('oc-p2s').setAttribute('d',s);
+}
+function marks(){
+  const w=+$('oc-w').value, f=F[m], h=f(w), L=(h-Y)**2; $('oc-wv').textContent=w.toFixed(2);
+  const set=(id,x,y)=>{$(id).setAttribute('cx',x);$(id).setAttribute('cy',y);};
+  set('oc-d1',sx(0,w,W0,W1),sy(cl(h,H0,H1),H0,H1)); set('oc-d2',sx(1,cl(h,H0,H1),H0,H1),sy(cl(L,0,L1),0,L1)); set('oc-d3',sx(2,w,W0,W1),sy(cl(L,0,L1),0,L1));
+  const msg={lin:'ŷ = w : quand w avance, ŷ avance en ligne droite. On parcourt le bol (2) une seule fois, sans le déformer : la loss en w (3) est le même bol. Convexe en w.',
+   sq:'ŷ = w² : quand w va de −1,5 à 1,5, ŷ descend jusqu\'à 0 puis remonte. On parcourt le bol (2) dans un sens, puis on revient. La loss en w (3) a deux creux (w = ±1) et une bosse : pas convexe en w, alors que (2) est toujours le même bol.',
+   sig:'ŷ = 2σ(3w) : ŷ ne revient pas en arrière, mais il s\'écrase aux extrémités (la courbe 1 s\'aplatit). Les deux bouts de la loss en w deviennent des plateaux : (3) n\'est pas convexe non plus.'};
+  $('oc-out').textContent=msg[m]+` · Ici : w = ${w.toFixed(2)} → ŷ = ${h.toFixed(2)} → loss = ${L.toFixed(2)}.`;
+}
+function all(){curves();marks();}
+document.querySelectorAll('#oc-m button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#oc-m button').forEach(x=>x.classList.remove('on'));b.classList.add('on');m=b.dataset.m;all();});
+$('oc-w').oninput=marks;
+$('oc-play').onclick=()=>{ if(anim){clearInterval(anim);anim=null;return;} let w=W0; $('oc-w').value=w; anim=setInterval(()=>{w+=0.03; if(w>W1){clearInterval(anim);anim=null;return;} $('oc-w').value=w; marks();},40); };
+all();
+})();
+
+(function(){
+const $=id=>document.getElementById(id), cv=$('qf-c'), ctx=cv.getContext('2d'), N=660, R=2;
+let x=[1,0.5];
+const toPx=v=>(v+R)/(2*R)*N, toPy=v=>N-(v+R)/(2*R)*N, fromPx=p=>p/N*2*R-R, fromPy=p=>(N-p)/N*2*R-R;
+const fmt=v=>(Math.abs(v)<1e-9?0:v).toFixed(2).replace(/\.00$/,'').replace(/(\.\d)0$/,'$1');
+function arrow(x0,y0,x1,y1,col,dash){ctx.save();ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=5;ctx.setLineDash(dash?[14,10]:[]);ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();ctx.setLineDash([]);const an=Math.atan2(y1-y0,x1-x0);ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x1-26*Math.cos(an-0.4),y1-26*Math.sin(an-0.4));ctx.lineTo(x1-26*Math.cos(an+0.4),y1-26*Math.sin(an+0.4));ctx.closePath();ctx.fill();ctx.restore();}
+function draw(){
+  const a=+$('qf-a').value,b=+$('qf-b').value,c=+$('qf-cc').value,d=+$('qf-d').value;
+  $('qf-av').textContent=a;$('qf-bv').textContent=b;$('qf-cv').textContent=c;$('qf-dv').textContent=d;
+  const f=(u,v)=>a*u*u+(b+c)*u*v+d*v*v, img=ctx.createImageData(N,N), step=0.5;
+  for(let py=0;py<N;py+=2)for(let px=0;px<N;px+=2){const u=fromPx(px),v=fromPy(py),val=f(u,v),band=Math.floor(val/step),odd=((band%2)+2)%2;
+    let col; if(val>=0){const t=Math.min(1,val/8); col=odd?[216-60*t,90+20*(1-t),48+30*(1-t)]:[240-40*t,153-40*t,123-50*t];} else {const t=Math.min(1,-val/8); col=odd?[55,138-30*t,221-40*t]:[133-50*t,183-50*t,235-40*t];}
+    for(let dy=0;dy<2;dy++)for(let dx=0;dx<2;dx++){const i=((py+dy)*N+px+dx)*4;img.data[i]=col[0];img.data[i+1]=col[1];img.data[i+2]=col[2];img.data[i+3]=255;}}
+  ctx.putImageData(img,0,0);
+  ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,N/2);ctx.lineTo(N,N/2);ctx.moveTo(N/2,0);ctx.lineTo(N/2,N);ctx.stroke();
+  const g=[2*a*x[0]+(b+c)*x[1],(b+c)*x[0]+2*d*x[1]], wx=[a*x[0]+b*x[1],c*x[0]+d*x[1]], s=0.22, X0=toPx(x[0]), Y0=toPy(x[1]);
+  const gn=Math.hypot(g[0],g[1]); if(gn>1e-9){const tx=-g[1]/gn,ty=g[0]/gn; ctx.save();ctx.strokeStyle='rgba(0,0,0,.6)';ctx.lineWidth=2;ctx.setLineDash([8,8]);ctx.beginPath();ctx.moveTo(toPx(x[0]-0.8*tx),toPy(x[1]-0.8*ty));ctx.lineTo(toPx(x[0]+0.8*tx),toPy(x[1]+0.8*ty));ctx.stroke();ctx.restore();}
+  arrow(X0,Y0,toPx(x[0]+s*wx[0]),toPy(x[1]+s*wx[1]),'#3C3489',true);
+  arrow(X0,Y0,toPx(x[0]+s*g[0]),toPy(x[1]+s*g[1]),'#0F6E56',false);
+  ctx.fillStyle='#111';ctx.beginPath();ctx.arc(X0,Y0,10,0,7);ctx.fill();
+  const h=1e-5, fd=[(f(x[0]+h,x[1])-f(x[0]-h,x[1]))/(2*h),(f(x[0],x[1]+h)-f(x[0],x[1]-h))/(2*h)], sym=b===c, M='color:var(--muted)';
+  $('qf-calc').innerHTML=
+   `<div style="margin-top:6px"><b>1 · Développer</b> <span style="${M}">(W = [[${a}, ${b}], [${c}, ${d}]])</span><br>xᵀWx = a·x₁² + b·x₁x₂ + c·x₂x₁ + d·x₂²<br>= ${a}·x₁² + (${b} + ${c})·x₁x₂ + ${d}·x₂²</div>`+
+   `<div style="margin-top:6px"><b>2 · Dériver chaque coordonnée</b><br>∂f/∂x₁ = 2a·x₁ + (b + c)·x₂ = <b>${fmt(g[0])}</b><br>∂f/∂x₂ = (b + c)·x₁ + 2d·x₂ = <b>${fmt(g[1])}</b></div>`+
+   `<div style="margin-top:6px"><b>3 · Empiler</b> <span style="${M}">en x = (${fmt(x[0])}, ${fmt(x[1])})</span><br><span style="color:#5DCAA5">■</span> ∇f = (W + Wᵀ)x = (${fmt(g[0])}, ${fmt(g[1])})<br><span style="color:#AFA9EC">■</span> Wx = (${fmt(wx[0])}, ${fmt(wx[1])}) ${sym?'= la moitié du gradient (W symétrique)':'≠ gradient'}<br><span style="${M}">Vérif. numérique (différences finies) : (${fmt(fd[0])}, ${fmt(fd[1])})</span></div>`+
+   `<div style="margin-top:6px;${M}">La flèche verte foncée (le vrai gradient) est perpendiculaire à la ligne de niveau (pointillés noirs). La flèche violette Wx ne l'est pas${sym?' : ici elle pointe dans la bonne direction mais elle est 2× trop courte':''}.</div>`;
+}
+cv.onclick=e=>{const r=cv.getBoundingClientRect(); x=[fromPx((e.clientX-r.left)/r.width*N),fromPy((e.clientY-r.top)/r.height*N)].map(v=>Math.round(v*10)/10); draw();};
+['qf-a','qf-b','qf-cc','qf-d'].forEach(id=>$(id).oninput=draw);
+draw();
+})();
+</script>
+</body>
+</html>
