@@ -146,7 +146,7 @@
   origin: exam_style
   lecture: "03d"
   themes: [lasso, constrained-optimization]
-  priority: core
+  priority: detail
   front: "*(Lasso as a constraint)* The lasso is similar to $\\min_\\mathbf{w} \\mathcal{L}(\\mathbf{w})$ s.t. $\\|\\mathbf{w}\\|_1 \\le \\tau$, where a larger penalty $\\lambda$ corresponds to a smaller budget $\\tau$."
   answer: true
   explanation: |
