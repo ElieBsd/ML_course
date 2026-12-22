@@ -1,5 +1,7 @@
 # Lecture 01 — Introduction, Regression, Loss Functions
 
+> ⚠ **Mock-exam guard:** some lines below cite finals **2024** (closed until 2027-01-05) and **2025** (closed until 2027-01-08). Skip them until the mock is sat (`docs/revision-plan.md`).
+
 Sources: `lectures/01/lecture01a_intro.pdf` (53 p.), `lectures/01/lecture01b_regression.pdf` (20 p.), `lectures/01/lecture01c_loss_functions.pdf` (16 p.). Dates 2026-09-08/09. Lecturer: Martin Jaggi (credits Emtiyaz Khan).
 Annotated versions (prof's handwriting, 2026-09-15): `lecture01b_regression_annotated.pdf`, `lecture01c_loss_functions_annotated.pdf`. Handwriting is not extractable with pdftotext — render pages with `pdftoppm -r 45 -png` and view the images.
 

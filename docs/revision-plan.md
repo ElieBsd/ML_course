@@ -25,30 +25,33 @@ Changing the plan (moving or adding a block, the outcome of a weekly "Bilan"): o
   PY
   ```
 - Record progress in `docs/schedule.md` / `docs/exams.md` as usual; the checkboxes live in the student's browser only.
-- **Finals 2024 and 2025 stay closed** until their mock (ML-11 on 2027-01-05, ML-12 on 2027-01-08). Never show their statements or solutions earlier.
+- **Mock-exam guard (Elie, 2026-12-22): finals 2024 and 2025 stay closed until their mock** (ML-11 on 2027-01-05, ML-12 on 2027-01-08 at 15:15; if the planning moves a mock, the date moves with it). They are the two most recent finals in `exam/`.
+  - Before that: no statement, solution, result or hint from them, in explanations, drills, card discussions or the cheat sheet. Our lecture sheets do cite them (« Exam-relevant points »): skip those citations and use 2016–2023 or the mock midterms instead.
+  - They are guarded, not hidden: nothing is removed from the docs, the files stay where they are, the app hides the cards with a toggle per year (Settings). If Elie explicitly asks for one, remind once, then do it.
+  - Labs and course sheets are always workable, even when they resemble a guarded question. The guard on a year ends once its mock is sat.
 
-## ML milestones in the plan (regenerated 2026-12-19)
+## ML milestones in the plan (checked against `planning.html` 2026-12-22)
 | Date | ML block |
 |---|---|
 | Sat 12-19 | ML-0 reload the app on the iPhone · ML-3 open-question inventory + lab triage (fills the TODO in `docs/exams.md`) · ML-2 catch up 13b (GANs + diffusion) |
 | Sun 12-20 / Mon 12-21 | ML-4 pass weeks 1–4 (12-20: 01a → 03b; **12-21 afternoon: 03c + 03d + 04a**, course order restored 2026-12-21) · **12-21 evening: 04b** |
 | 12-22 → 01-01 | app every day + **ML-16 evenings 19:30–20:30, one first pass each, in course order (re-plan of 2026-12-21): 12-21 04b, 12-22 05a, 12-23 05b, 12-28 06a, 12-29 06b, 12-30 07a**; **12-31 08:00–11:00: 07b + whatever slipped** (replaces ALG-5, moved to 01-21 11:15–12:30, short version); card explanations only if time is left, else at the start of the next app session; otherwise CompSec + Algebra; 12-25 and 01-01 off |
-| Sat 01-02 → Mon 01-04 | ML-9 derivations 1/3–2/3 · ML-6 NN week 8 (01-02) and week 9 (01-04) · ML-7 weeks 10–11 (01-03) · ML-8 weeks 12–13 (01-04) · timed MCQ/TF series 1 |
+| Sat 01-02 → Mon 01-04 | ML-9 derivations 1/4 (01-02) and 2/4 (01-03) · ML-6 NN week 8 (01-02) and week 9 (01-04) · ML-7 weeks 10–11 (01-03) · ML-8 weeks 12–13 (01-04) · timed MCQ/TF series 1 |
 | Tue 01-05 | **ML-11 mock = Final 2024** (8:00–11:00) + correction; then lift the 2024 reserve in the app |
-| Wed 01-06 / Thu 01-07 | ML-9 derivations 3/3 + consolidation · series 2 and 3 · cheat sheet v1 and v2 |
+| Wed 01-06 / Thu 01-07 | ML-9 derivations 3/4 (01-06) and 4/4 + consolidation (01-07) · series 2 and 3 · cheat sheet v1 and v2 |
 | Fri 01-08 | 09:30–11:30 targeted pass on the weeks 1–7 errors of the 2024 mock (ML-14) · **ML-12 mock = Final 2025 at the real time (15:15–18:15)**, ignore Q41 (PCA) |
 | Sat 01-09 | correction 2025 · cheat sheet final, **printed** (deadline) · nothing new after this evening |
 | Sun 01-10 | light day, ends 17:00 |
 | Mon 01-11 | light morning, no sport, exam 15:15 |
 
-Totals: ≈ 88 h of ML (≈ 14 h on weeks 1–7 passes + evenings) (app ≈ 17 h, derivations ≈ 13 h, cheat sheet ≈ 8 h, the two mocks ≈ 11 h). App = one session every worked day, new cards capped at 30/day.
+Totals: ≈ 92 h of ML (≈ 14 h on weeks 1–7 passes + evenings) (app ≈ 17 h, derivations ≈ 13 h, cheat sheet ≈ 8 h, the two mocks ≈ 11 h). App = one session every worked day, new cards capped at 30/day.
 
 ## Review of the plan (2026-12-19, after the student's answers)
 - **Weeks 1–7 are not solid** (student, 2026-12-19): studied in depth in Sept–Oct, but only by reading and detailing the slides, and largely forgotten since. Brief § 3.3 ("plutôt solides") is wrong on this point. Consequence: the plan's order is right after all. Passes 1–7 on 12-20/12-21 match the app's course-order cards for weeks 1–7 (≈ 12-19 → 12-28); the NN and weeks 10–13 passes on 01-02 → 01-04 match the cards for weeks 8–13 (≈ 12-28 → 01-06). **Keep course order and keep ML-6 in January**, even though brief § 1.5 put it before 2027-01-01.
 - New cards are all introduced by ≈ 01-06 (≈ 510 visible cards at 30/day). The student is fine with that: cards first seen 01-06 still get ≈ 3 reviews before the exam. The cost is the January load (≈ 30 new + 60–100 due per day, so more than 1 h).
 - Small tweak: the 21 cards of 13b can be pulled on 12-19 right after ML-2 (Filtered → lecture 13b), instead of arriving around 01-06.
 - **Weeks 1–7 are under-budgeted** (agreed with the student, 2026-12-19). They get 7 h of passes for 16 lectures (≈ 25 min each), against ≈ 15 h for the 12 lectures of weeks 8–13, yet they hold ≈ 52 % of the app cards (265 of 510). **Reinforcement applied in the planning on 2026-12-19** (student's go; new block ML-16, rule checks OK), +7 h without touching CompSec/Algebra:
-  - 5 evenings of 1 h, 19:30–20:30, on 12-22, 12-23, 12-28, 12-29, 12-30. Each one: Claude explains the day's wrong or guessed cards (the protocol below needs this time, which the plan does not budget), then a deep reread of the lectures whose cards arrived that day. Order: 03d + 04a → 04b + 05a → 05b + 06a → 06b + 07a → 07b.
+  - (⚠ dates and order superseded on 2026-12-21: see the milestones table) 5 evenings of 1 h, 19:30–20:30, on 12-22, 12-23, 12-28, 12-29, 12-30. Each one: Claude explains the day's wrong or guessed cards (the protocol below needs this time, which the plan does not budget), then a deep reread of the lectures whose cards arrived that day. Order: 03d + 04a → 04b + 05a → 05b + 06a → 06b + 07a → 07b.
   - 01-08, 09:30–11:30: the "jour J rehearsal" becomes a targeted pass on the weeks 1–7 errors of the 2024 mock (the rehearsal itself stays on 01-10/01-11).
   - These evenings are "light" (reading + explanations, nothing new to produce), but they are not bonus: skip one only if the day was really bad.
 - 01-02 → 01-09 is dense (6–8 h of ML per day) with thin margins. If a day is lost, apply the planning's sacrifice rules: bonus blocks and passes go first, never the app, 13b, the two mocks or the cheat sheet.

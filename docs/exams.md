@@ -33,7 +33,7 @@ Known slips in official solutions: 2025 Q5 solution text says "(b)" but the tick
 ## 2027 exam (this edition)
 - **Mon 2027-01-11, 15:15–18:15** (IS-Academia, given by the student 2026-12-18). Room: **STCC – Garden Full** (IS-Academia, screenshot by Elie 2026-12-18). First of his three S1 exams (CompSec 2027-01-18, Algebra 2027-01-25).
 - Sample exam 2026 promised by the info sheet: TODO — not yet published (as of 2026-12-18).
-- **Finals 2024 and 2025 are reserved as blank mock exams** (student's decision, 2026-12-18): suspend their 80 official cards in the revision app (2024: 39, 2025: 41) and do not show their statements before the mock. Score 2025 without Q41 (PCA, out of scope).
+- **Finals 2024 and 2025 are the two real-condition mocks** (student's decision, 2026-12-18; guard confirmed 2026-12-22): 2024 on 2027-01-05, 2025 on 2027-01-08 at 15:15. Until each is sat, never show, quote or use its content (rule: `docs/revision-plan.md` § How to use it). Their official cards are hidden in the revision app (2024: 39, 2025: 41), one toggle per year in Settings. Score 2025 without Q41 (PCA, out of scope).
 - Revision-app usage as of 2026-12-18: 136 reviews on 51 cards (last 2026-11-14), ~540 cards still new. Revision plan: **`/Users/eliebsd/EPFL/Master/M1/S1/planning-revisions/planning.html` is the source of truth** (student, 2026-12-19; ML blocks detailed in `brief.md` § 3 next to it); how to use it: `docs/revision-plan.md`. Mocks: Final 2024 on 2027-01-05, Final 2025 on 2027-01-08 at 15:15.
 
 ## Current format (2019–2025, expected for Jan 2027)
@@ -128,12 +128,12 @@ Score = average open points per exam 2019–2025 (incl. 2024/2025 counts) ÷ lea
 | 7 | **EMA / variance computations** (J): unroll a momentum / Adam moving average as a weighted sum of past gradients and compute a variance with independence. | 3 pts, 1 of 7 | ex08 P3 (constant gradient) | ex08 P2 (He init, Var[y] = dσ²/2) | 30 min | 0.9 |
 | 8 | **Gradient, Hessian, convexity** (G): gradient and Hessian of MSE / logistic / quadratic forms, convexity via Hessian psd or via preserving operations. Lowest score but scheduled first: prerequisite for 2, 5, 6 and high MCQ/TF yield. | 6 pts, 1–2 of 7 + 4 mocks | ex06 extra theory convexity 1–5 + ex10 1 + 05b p18–22 | ex03 T1a, T2 · mock 2015 Q4 or ex06 softmax LR | 1 h 15 | 0.7 |
 
-Total ≈ 9 h 45 of learning + ≈ 2 h of timed consolidation = the four ML-9 slots (2027-01-02, 01-03, 01-06, 01-07; proposal sent to Elie, planning not yet changed).
+Total ≈ 9 h 45 of learning + ≈ 2 h of timed consolidation = the four ML-9 slots (2027-01-02, 01-03, 01-06, 01-07; in `planning.html` as derivations 1/4 to 4/4).
 Not retained: K Bayes risk (6 pts, one year; good bonus if time), L PPO (optional material), M matrix factorization (2016 only, cold start absent), N MAE subgradient (no open question since 2016).
 
 ## Revision advice
 - The exam is **theory-heavy** (lab 1 sheet explicitly warns about this): do the theory questions in every lab sheet, derive gradients/updates by hand.
-- Work through 2023–2025 in exam conditions (they match the current syllabus best), then 2020–2022; older ones for extra derivation practice.
+- **2024 and 2025 = the two mocks in exam conditions, on their planned day only.** Practice before that: 2019–2023 (same format, 2023 first), then 2016–2018 for extra derivations.
 - The cheat sheet makes rote formula recall low-value: the revision app trains recognition (MC/TF, traps, mini-computations), not fill-in-the-blank (decision 2026-10-11, `revision/SPEC.md` §8.2).
 - Build the A4 cheat sheet progressively from `docs/lectures/*.md` + `docs/glossary.md`.
 - No negative marking ⇒ answer every MC/TF question.

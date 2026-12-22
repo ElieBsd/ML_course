@@ -1,5 +1,7 @@
 # Lecture 11 — Expectation-Maximization (EM); Matrix Factorizations
 
+> ⚠ **Mock-exam guard:** some lines below cite finals **2024** (closed until 2027-01-05) and **2025** (closed until 2027-01-08). Skip them until the mock is sat (`docs/revision-plan.md`).
+
 Sources (lecturer **Martin Jaggi**; pulled 2026-11-28, sheet written 2026-12-03):
 - §A `lectures/11/lecture11a.pdf` (36 p., Tue 2026-11-24) — GMM recap, MLE with latent variables, hard EM (↔ K-means), soft EM for GMMs, EM vs K-means, anomaly detection, general EM (ELBO / KL decomposition, coordinate ascent), convergence, choosing K, initialization
 - §B `lectures/11/lecture11b.pdf` (15 p., Wed 2026-11-25, credits M. E. Khan) — matrix factorization for recommender systems (Netflix prize): objective, regularization, SGD, ALS

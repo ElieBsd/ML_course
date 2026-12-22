@@ -1,5 +1,7 @@
 # Lecture 06 — Support Vector Machines; Nearest Neighbors & Curse of Dimensionality
 
+> ⚠ **Mock-exam guard:** some lines below cite finals **2024** (closed until 2027-01-05) and **2025** (closed until 2027-01-08). Skip them until the mock is sat (`docs/revision-plan.md`).
+
 Sources (lecturer 2026: **Martin Jaggi**, slide credits Nicolas Flammarion; pulled 2026-10-13):
 - §A `lectures/06/lecture06a.pdf` (28 p., 2026-10-13) — Support Vector Machines
 - §B `lectures/06/lecture06b.pdf` (48 p., 2026-10-14) — Nearest-neighbor classifiers and the curse of dimensionality

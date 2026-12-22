@@ -1,5 +1,7 @@
 # Lecture 04 — Generalization, Model Selection & Validation; Bias–Variance Decomposition
 
+> ⚠ **Mock-exam guard:** some lines below cite finals **2024** (closed until 2027-01-05) and **2025** (closed until 2027-01-08). Skip them until the mock is sat (`docs/revision-plan.md`).
+
 Sources (lecturer: Nicolas Flammarion; pulled 2026-10-01; no annotated version — Flammarion does not annotate his slides (confirmed 2026-10-08)):
 - §A `lectures/04/lecture04a.pdf` (27 p., 2026-09-29) — Generalization, model selection, validation
 - §B `lectures/04/lecture04b.pdf` (34 p., 2026-09-30) — Bias–variance decomposition

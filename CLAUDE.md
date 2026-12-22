@@ -6,11 +6,12 @@ Owner: Elie Bsd, M1 student. Agents help with labs, theory, revision, and projec
 
 ## Read this first
 - **Revision period 2026-12-19 → exam Mon 2027-01-11 15:15: the source of truth is `../planning-revisions/planning.html`** (day-by-day plan for all 3 S1 exams; data in `generate_planning.py`). Every ML session starts with today's ML tasks from it: how-to, milestones and open review points in `docs/revision-plan.md`. Change the plan only with Elie's go: edit `generate_planning.py`, then run it (it re-checks the rules and rewrites the HTML).
+- **Mock-exam guard (Elie, 2026-12-22):** final **2024** (opens 2027-01-05, ML-11) and final **2025** (opens 2027-01-08, ML-12) = the two most recent finals we have, sat in real conditions. Until each one is sat: never show, quote, hint at or reuse its questions, answers or grading remarks, even where our own sheets cite them (say “reserved for the mock” and take another year); open the files only to prepare the mock itself. Guarded, not hidden: if Elie explicitly asks, remind once, then do it. Labs and course sheets stay workable even if they resemble a guarded question. All other years are free practice. Details: `docs/revision-plan.md`.
 - `docs/course-overview.md` — grading, deadlines, rooms, staff, links.
 - `docs/schedule.md` — week-by-week table with status. **Check here to know where we are in the semester.**
 - `docs/lectures/README.md` — index of lecture summary sheets (one per lecture PDF).
 - `docs/labs.md` — lab structure, how to run/test, per-lab status.
-- `docs/projects.md` — Project 1 / Project 2 info (mostly TODO until published).
+- `docs/projects.md` — Project 1 / Project 2 info (both descriptions published: deadlines, deliverables, grading).
 - `docs/exams.md` — exam inventory, format, grading scales, recurring topics, revision advice. **Exam strategy: MCQ/TF first** (they alone pass the final; § Exam strategy).
 - `docs/glossary.md` — course notation (N, D, X, w, L(w), …) and acronyms.
 - `docs/history-2025.md` — **the whole 2025 edition is in git history** (`git show '48f3822^:<path>'`): look ahead at labs, lectures, solutions, project descriptions.

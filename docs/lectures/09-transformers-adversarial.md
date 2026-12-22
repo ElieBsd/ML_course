@@ -1,5 +1,7 @@
 # Lecture 09 — Transformers; Adversarial Machine Learning
 
+> ⚠ **Mock-exam guard:** some lines below cite finals **2024** (closed until 2027-01-05) and **2025** (closed until 2027-01-08). Skip them until the mock is sat (`docs/revision-plan.md`).
+
 Sources (lecturer **Nicolas Flammarion**; pulled 2026-11-16):
 - §A `lectures/09/lecture09a.pdf` (51 p., Tue 2026-11-10) — Transformers
 - §B `lectures/09/lecture09b.pdf` (32 p., Wed 2026-11-11) — Adversarial machine learning

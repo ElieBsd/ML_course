@@ -1,5 +1,7 @@
 # Lecture 02a — Optimization
 
+> ⚠ **Mock-exam guard:** some lines below cite finals **2024** (closed until 2027-01-05) and **2025** (closed until 2027-01-08). Skip them until the mock is sat (`docs/revision-plan.md`).
+
 Source: `lectures/02/lecture02a_optimization.pdf` (56 p.), dated 2026-09-09 + 09-15 (+ 09-16). Lecturer: Martin Jaggi. Annotated version `lecture02a_optimization_annotated.pdf` (2026-09-16) integrated below as **[annot]**.
 Sections: learning as optimization → grid search → landscapes → smooth optimization (GD, SGD, variants) → non-smooth (subgradients) → implementation issues → optimality conditions → non-convex → constrained.
 

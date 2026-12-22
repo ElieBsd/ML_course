@@ -1,5 +1,7 @@
 # Lecture 05 — Classification; Logistic Regression
 
+> ⚠ **Mock-exam guard:** some lines below cite finals **2024** (closed until 2027-01-05) and **2025** (closed until 2027-01-08). Skip them until the mock is sat (`docs/revision-plan.md`).
+
 Sources (lecturer: Nicolas Flammarion; pulled 2026-10-08):
 - §A `lectures/05/lecture05a.pdf` (33 p., 2026-10-06) — Classification
 - §B `lectures/05/lecture05b.pdf` (26 p., 2026-10-07) — Logistic regression

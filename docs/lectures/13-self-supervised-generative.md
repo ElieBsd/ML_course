@@ -1,5 +1,7 @@
 # Lecture 13 — Self-supervised Learning; Generative Models (GANs, Diffusion)
 
+> ⚠ **Mock-exam guard:** some lines below cite finals **2024** (closed until 2027-01-05) and **2025** (closed until 2027-01-08). Skip them until the mock is sat (`docs/revision-plan.md`).
+
 Sources (lecturer **Martin Jaggi**; pulled 2026-12-10):
 - §A `lectures/13/lecture13a_self_supervised.pdf` (19 p., Tue 2026-12-08, credits R. West, A. Kosson, O. K. Yüksel) — pretext tasks, masked language modelling / BERT, joint-embedding methods (collapse, BYOL), contrastive learning (SimCLR loss, temperature, augmentations), CLIP
 - §B `lectures/13/lecture13b_generative.pdf` (41 p., Wed 2026-12-09, credits T. Chavdarova, F. D'Angelo, L. Orlandic) — generative-model trade-offs, GANs (minimax game, alternating training, conditional GANs, DCGAN), diffusion models (forward/backward Markov chains, score, denoising score matching, noise prediction, training/sampling), optional: KL/JS, optimal discriminator, Wasserstein GAN, optimal transport

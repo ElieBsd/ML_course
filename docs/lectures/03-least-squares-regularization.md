@@ -1,5 +1,7 @@
 # Lecture 03 — Least Squares, Overfitting, Maximum Likelihood, Ridge & Lasso
 
+> ⚠ **Mock-exam guard:** some lines below cite finals **2024** (closed until 2027-01-05) and **2025** (closed until 2027-01-08). Skip them until the mock is sat (`docs/revision-plan.md`).
+
 Sources (lecturer: Martin Jaggi; pulled 2026-09-24; annotated versions `*_annotated.pdf` pulled 2026-09-25 and integrated in § Annotations below):
 - §A `lectures/03/lecture03a_least_squares.pdf` (15 p., 2026-09-22)
 - §B `lectures/03/lecture03b_overfitting.pdf` (10 p., 2026-09-22)

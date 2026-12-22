@@ -1,5 +1,7 @@
 # Lecture 10 — Ethics & Fairness in ML; Unsupervised Learning, K-Means, GMMs
 
+> ⚠ **Mock-exam guard:** some lines below cite finals **2024** (closed until 2027-01-05) and **2025** (closed until 2027-01-08). Skip them until the mock is sat (`docs/revision-plan.md`).
+
 Sources (lecturer **Nicolas Flammarion**; pulled 2026-11-16):
 - §A `lectures/10/lecture10a.pdf` (37 p., Tue 2026-11-17; **updated upstream 2026-11-28**: 2 slides added, p. 29–30) — Ethics and fairness in ML (fairness through unawareness, independence / separation / sufficiency)
 - §B `lectures/10/lecture10b.pdf` (37 p., Wed 2026-11-18) — Unsupervised learning, clustering, K-means (+ K-means++), probabilistic view, Gaussian mixture models

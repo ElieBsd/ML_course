@@ -1,5 +1,7 @@
 # Lecture 07 — Kernel Ridge Regression & the Kernel Trick; Neural Networks: Basic Structure, Representation Power
 
+> ⚠ **Mock-exam guard:** some lines below cite finals **2024** (closed until 2027-01-05) and **2025** (closed until 2027-01-08). Skip them until the mock is sat (`docs/revision-plan.md`).
+
 Sources (lecturer **Nicolas Flammarion**; pulled 2026-10-28):
 - §A `lectures/07/lecture07a.pdf` (23 p., Tue 2026-10-27) — Kernel ridge regression and the kernel trick
 - §B `lectures/07/lecture07b.pdf` (46 p., Wed 2026-10-28) — Neural networks: basic structure, representation power

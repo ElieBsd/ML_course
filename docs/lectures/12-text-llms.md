@@ -1,5 +1,7 @@
 # Lecture 12 — Text Representation Learning; Large Language Models
 
+> ⚠ **Mock-exam guard:** some lines below cite finals **2024** (closed until 2027-01-05) and **2025** (closed until 2027-01-08). Skip them until the mock is sat (`docs/revision-plan.md`).
+
 Sources (lecturer **Martin Jaggi**; pulled 2026-12-03):
 - §A `lectures/12/lecture12a_text.pdf` (13 p., Tue 2026-12-01) — word embeddings by matrix factorization (co-occurrence matrix, GloVe), word2vec skip-gram + negative sampling, FastText, sentence representations, language models
 - §B `lectures/12/lecture12b_llms.pdf` (41 p., Wed 2026-12-02, credits A. Hägele & F. D'Angelo) — LLM building blocks (next-token prediction, tokenizers/BPE, autoregressive inference), pretraining (data, scaling laws), post-training (in-context learning, CoT, SFT, RLVR, RLHF: reward model + policy gradient/PPO), evaluation

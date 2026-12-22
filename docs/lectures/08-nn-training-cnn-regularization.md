@@ -1,5 +1,7 @@
 # Lecture 08 — NN Training, SGD & Backpropagation; CNNs, Regularization, Data Augmentation, Dropout
 
+> ⚠ **Mock-exam guard:** some lines below cite finals **2024** (closed until 2027-01-05) and **2025** (closed until 2027-01-08). Skip them until the mock is sat (`docs/revision-plan.md`).
+
 Sources (lecturer **Nicolas Flammarion**; pulled 2026-11-04):
 - §A `lectures/08/lecture08a.pdf` (31 p., Tue 2026-11-03) — Neural networks: training, SGD and backpropagation (+ initialization, BatchNorm/LayerNorm)
 - §B `lectures/08/lecture08b.pdf` (40 p., Wed 2026-11-04) — Convolutional nets, residual nets, data augmentation, weight decay, dropout
