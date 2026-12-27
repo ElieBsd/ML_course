@@ -171,11 +171,11 @@ def test_undo_restores_previous_state(client, conn):
 
 
 def test_suspend_unsuspend(client):
-    assert client.post("/api/items/04a-basic/suspend").json()["suspended"] is True
-    assert client.get("/api/queue").json()["item"]["item_id"] != "04a-basic"
-    assert client.post("/api/review", json={"item_id": "04a-basic", "rating": 3}).status_code == 400
-    client.post("/api/items/04a-basic/unsuspend")
-    assert client.get("/api/queue").json()["item"]["item_id"] == "04a-basic"
+    assert client.post("/api/items/exam-2023-q30/suspend").json()["suspended"] is True
+    assert client.get("/api/queue").json()["item"]["item_id"] != "exam-2023-q30"
+    assert client.post("/api/review", json={"item_id": "exam-2023-q30", "rating": 3}).status_code == 400
+    client.post("/api/items/exam-2023-q30/unsuspend")
+    assert client.get("/api/queue").json()["item"]["item_id"] == "exam-2023-q30"
     assert client.post("/api/items/nope/suspend").status_code == 404
 
 
@@ -358,3 +358,10 @@ def test_version_reports_server_commit_and_served_ui_build(client, cfg):
     cfg.frontend_dist.mkdir(parents=True)
     (cfg.frontend_dist / "version.json").write_text('{"id": "abc1234-20261219T0900Z", "commit": "abc1234"}')
     assert client.get("/api/version").json()["ui"]["id"] == "abc1234-20261219T0900Z"
+
+
+def test_queue_new_origins_and_overview_counts(client):
+    ov = client.get("/api/stats/overview").json()
+    for params, key in (({}, "due"), ({"new_origins": "exam_official"}, "due_official")):
+        assert client.get("/api/queue", params=params).json()["counts"] == ov[key]
+    assert ov["due_official"]["new"] == 2 < ov["due"]["new"]

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { formatInterval } from '../format'
 import { normalizeMath } from '../markdown'
 import { CLOZE_END, CLOZE_START, rehypeCloze } from '../rehypeCloze'
-import { emptySpec, specFromSearch, specToSearch } from '../session'
+import { describeSpec, emptySpec, officialSpec, specFromSearch, specToSearch } from '../session'
 import { choiceOrder } from '../shuffle'
 import { previewText } from '../text'
 
@@ -76,6 +76,12 @@ describe('choiceOrder', () => {
 })
 
 describe('study spec <-> URL', () => {
+  it('Study · official restricts only the new cards', () => {
+    const search = specToSearch(officialSpec())
+    expect(search).toBe('mode=study&new_origins=exam_official')
+    expect(specFromSearch(new URLSearchParams(search))).toEqual(officialSpec())
+    expect(describeSpec(officialSpec())).toBe('Official')
+  })
   it('round-trips', () => {
     const spec = { ...emptySpec('drill'), weeks: [3, 4], lectures: ['04a'], themes: ['ridge'], core: true, limit: 15 }
     expect(specFromSearch(new URLSearchParams(specToSearch(spec)))).toEqual(spec)

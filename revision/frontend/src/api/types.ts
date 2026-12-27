@@ -140,7 +140,10 @@ export interface Overview {
   suspended: number
   /** starred items a Starred session would show (active, not suspended) */
   starred: number
+  /** "Study · all" */
   due: StudyCounts
+  /** "Study · official": same due cards, new ones only from official exams */
+  due_official: StudyCounts
   today: { reviews: number; new: number; minutes: number; auto_graded: number; auto_correct: number }
   streak: number
   exam_date: string | null

@@ -126,7 +126,7 @@
   shuffle: false
   explanation: |
     Official solution: (c). Differentiating $\sum_{i,j}W_{ij}x_ix_j$ w.r.t. $x_k$ gives two terms, one from $W\mathbf{x}$ and one from $\mathbf{x}^\top W$,
-    hence $(W + W^\top)\mathbf{x}$. $W\mathbf{x}$ alone is only correct when $W$ is symmetric (and then the answer is $2W\mathbf{x}$).
+    hence $(W + W^\top)\mathbf{x}$. $W\mathbf{x}$ alone misses the second term, even when $W$ is symmetric: the two terms are then equal and the gradient is $2W\mathbf{x}$, not $W\mathbf{x}$.
   sources:
     - {kind: exam, pdf: exam/final-exam-2016-solutions.pdf, page: 2, label: "Final 2016 Q6"}
   added: 2026-10-02

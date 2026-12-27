@@ -370,8 +370,8 @@ class Content:
         return self.lectures[card.lecture].week
 
     def course_order_key(self, lc: LoadedCard) -> tuple:
-        """New-card order: week -> lecture order in course.yaml -> concept before exam -> file position."""
-        origin_rank = {"concept": 0, "exam_style": 1, "exam_official": 2}[lc.card.origin]
+        """New-card order: week -> lecture order in course.yaml -> official exam questions first -> file position."""
+        origin_rank = {"exam_official": 0, "concept": 1, "exam_style": 2}[lc.card.origin]
         lec = self.lectures[lc.card.lecture]
         return (lec.week, self.lecture_rank[lec.id], origin_rank, lc.file, lc.position)
 

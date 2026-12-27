@@ -138,6 +138,13 @@ def open_db(path: Path) -> sqlite3.Connection:
     return conn
 
 
+def connect_readonly(path: Path) -> sqlite3.Connection:
+    """Connection that cannot write (no migration either): safe next to the running service."""
+    conn = connect(path)
+    conn.execute("PRAGMA query_only = ON")
+    return conn
+
+
 def sync_items(conn: sqlite3.Connection, content: Content, now: datetime) -> dict[str, int]:
     """Create `items` rows for review items that appeared in the content. Rows whose card or cloze
     disappeared are kept (orphans: progress is never deleted) and simply ignored by the queue."""

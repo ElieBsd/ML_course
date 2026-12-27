@@ -269,7 +269,7 @@ A *review item* is the unit scheduled by FSRS: `basic`/`tf`/`mcq` card → 1 ite
 ### 5.2 Scheduler settings (stored in `settings`, editable in the UI)
 - `desired_retention` default **0.90** (UI: 0.80–0.97). `learning_steps` (1 min, 10 min), `relearning_steps` (10 min), `maximum_interval` 36500, fuzzing on — all py-fsrs defaults.
 - `new_per_day` default **20**; `max_reviews_per_day` default **200** (soft cap; "review anyway" button).
-- New-card order: course order (week → lecture order in `course.yaml` → position in file); concept cards of a lecture before its exam cards. Option: random.
+- New-card order: course order (week → lecture order in `course.yaml` → position in file); **within a lecture, official exam questions first** (since 2026-12-27), then concept, then unofficial cards, in every mode. Option: random.
 - Interleave new cards among due reviews (≈ 1 new per 4 reviews). Learning/relearning items due within the session are re-inserted when due (re-poll; if nothing else, show "next card in 3 min" with a wait/continue option).
 - Day boundary: `day_rollover_hour` in `timezone` (default 04:00 Europe/Zurich); store all datetimes in **UTC** (py-fsrs requirement).
 
@@ -286,7 +286,8 @@ All modes respect `active` lectures and suspended items. Reviews done in any mod
 
 | Mode | Content |
 |---|---|
-| **Global** | Due items + new items (daily limits) across all active lectures. Default "Study now". |
+| **Global** | Due items + new items (daily limits) across all active lectures. Home → **Study · all**. |
+| **Global, official first** (2026-12-27) | Home → **Study · official** (main button): the same due items, whatever their origin, but new items only from `exam_official` (`new_origins=exam_official`; unlike the Origin filter below, it never hides a due card). `new_per_day` is one budget shared by both buttons. |
 | **Filtered** | Same, restricted by any combination of: **week(s)**, **lecture(s)**, **theme(s)**, origin (concept / official exam / unofficial exam), type, priority (`core` only). Weeks/lectures/themes selectable as chips on Home. |
 | **Exam mode** | Only `tf`/`mcq` items (`exam_official` + `exam_style`, toggles for each). Option "include not-yet-due" to drill all unlocked exam questions in random order. |
 | **Weak points** | Items ranked by a weakness score — e.g. `lapses × 2 + (1 − retrievability now) × 3 + difficulty/10 + (last rating was Again in last 7 days ? 2 : 0)` — top N (default 30), regardless of due date. Also shows the weakest lectures/themes. |
@@ -297,7 +298,7 @@ All modes respect `active` lectures and suspended items. Reviews done in any mod
 
 ### 5.5 Suspend / reports / stars
 - **Suspend** an item (excluded until unsuspended) from the review screen or Browse.
-- **Star** (personal bookmark, added 2026-12-21 at the student's request: "mark any card I choose, in one tap, to come back to it later, reachable from Home"). ☆/★ button on the card's top-right corner during review (`M` or `*`; `S` is Source and `B` a choice letter), on each Browse row and on the card page. Stored per item (`items.starred_utc`), survives restarts and content reloads; toggling never touches the FSRS state, the rating, the review phase or undo. Home tile **★ Starred · N** (N = starred items a session would show: active, not suspended, not reserved) opens the Starred mode (§5.4); Browse has a *Starred* filter chip. **Not the ⚑ Flag**: a star is private and never processed; a flag reports a content error.
+- **Star** (personal bookmark, added 2026-12-21 at the student's request: "mark any card I choose, in one tap, to come back to it later, reachable from Home"). ☆/★ button on the card's top-right corner during review (`M` or `*`; `S` is Source and `B` a choice letter), on each Browse row and on the card page. Stored per item (`items.starred_utc`), survives restarts and content reloads; toggling never touches the FSRS state, the rating, the review phase or undo. Home tile **★ Starred · N** (N = starred items a session would show: active, not suspended, not reserved) opens the Starred mode (§5.4); Browse has a *Starred* filter chip. `revision stars` (2026-12-27, read-only) prints the starred cards as markdown by lecture and main theme (question, right answer, last answer, errors, guessed, slide), so that Claude can explain them; reserved finals are left out. **Not the ⚑ Flag**: a star is private and never processed; a flag reports a content error.
 - **Flag this card** (`R` key / ⚑ button): dialog with reason (`wrong`, `unclear`, `typo`, `too-long`, `duplicate`, `bad-source`, `other`) + free comment → `reports` table (status `open`). Reviewing continues.
 - Report circuit: `uv run revision reports list --open` (markdown to stdout; works locally and on the VPS over `ssh`) → Claude fixes the card in `content/` (new id if the answer changes) → `uv run revision reports resolve <id> --note "…"`. Reports page in the UI lists open/resolved reports with the card. **Every content session starts by processing open reports** (§9).
 
@@ -343,9 +344,10 @@ mock_exams(...)            # stretch
 - *Added in S1:* `GET /api/session/{session_id}/summary`, `GET /api/stats/weakest`, `POST /api/admin/reload` (reload content + sync items; 422 with the error list if invalid, old content kept). Queue params: `mode=study|exam|weak|drill`, filters as comma lists (`weeks`, `lectures`, `themes`, `origins`, `types`) + `core`, `session_id`, `exclude`, `include_not_due`, `learn_ahead`, `ignore_limits`, `limit`. For tf/mcq the queue **withholds** `answer`, `explanation`, `trap`; they come back in the `POST /api/review` result. Cloze items arrive pre-rendered: the active deletion is wrapped in private-use markers `U+E000 … U+E001` (blank `[…]` / `[hint]` in `front`, the answer in `back`); the frontend turns that span into `<mark class="cloze-mark">` (S2 — `**bold**` was ambiguous with emphasis in the card text). `GET /api/items/{item_id}` (S2) returns one item's review view (used to show the card again after an undo); sources carry `page_count`.
 - `GET /content-img/{path}` → card images.
 - *Added 2026-12-21 (stars, §5.5):* `POST /api/items/{item_id}/star|unstar` (idempotent, 404 for unknown or reserved items); `starred` in every item view, in `/api/cards` items and as a `/api/cards?starred=true` filter; `starred_utc` in the card page item state; `starred` count in `/api/stats/overview`; queue and review accept `mode=starred`.
+- *Added 2026-12-27:* `GET /api/queue?new_origins=` (comma list; restricts **new** items only, study mode and due exam mode) and `due_official` in `/api/stats/overview` (counts of Study · official; `due` = Study · all). Same key in the `/review` URL.
 
 ### 7.2 Pages
-- **Home**: big "Study now" with due counts; streak + today's count; quick-start tiles: *Exam mode*, *Exam drill*, *Weak points*, *Essentials only*, *★ Starred · N* (2026-12-21); filter builder with chips (weeks, lectures with titles, themes); per-week progress bars (cards seen / mature).
+- **Home**: two buttons, "Study · official" (main) and "Study · all", each with its own new / learning / review counts (2026-12-27); streak + today's count; quick-start tiles: *Exam mode*, *Exam drill*, *Weak points*, *Essentials only*, *★ Starred · N* (2026-12-21); filter builder with chips (weeks, lectures with titles, themes); per-week progress bars (cards seen / mature).
 - **Review**: one card at a time; header shows lecture/theme chips, origin badge (**Official exam 2023 Q30** / **Unofficial — exam-style**), remaining counts; footer = action bar. Source button opens a **SourceViewer** sheet showing the rendered PDF page (pinch-zoom on phone, prev/next page, "open full PDF").
 - **Browse**: searchable, filterable card list; card detail with rendered content, sources, per-item state (due, stability, difficulty, retrievability, lapses), review history, suspend.
 - **Stats**: reviews per day (last 90 d) + calendar heatmap; true retention (last 7/30 d, self vs auto-graded); card counts by state; due forecast (next 30 d); mastery by lecture and by theme (mean retrievability, % mature = interval ≥ 21 d); exam stats (accuracy by year, by theme, official vs unofficial); weakest 20 cards; countdown to exam date if set.
@@ -771,3 +773,8 @@ Estimated sessions: **S1** = M0–M2, **S2** = M3, **S3** = M4, **S4** = M5, **S
   24 vitest green (1 new), ruff / tsc clean, eslint no new warning, `content check` OK; tried at 375 px and desktop on the test data dir
   (star by tap and `M` in question and graded phases with no effect on grading, Home count, Starred session to its summary, Browse
   filter and row toggle, card page). Deploy needs a VPS DB backup first (schema change).
+- 2026-12-27 — **Study · official / Study · all, official questions first, `revision stars` (app change, local session).** Home's
+  "Study now" becomes two buttons that differ only in the new cards (`new_origins`, §5.4); new-card order puts the official questions
+  of a lecture first (§5.2); read-only CLI `revision stars` (§5.5). No schema change. Reports: #2 `exam-2016-q6` explanation fixed
+  (Wx is not the gradient even for symmetric W), #3 `style-03d-constrained-form` kept as `detail` (slides marked "Additional notes").
+  No "additional notes" category: only 11 of 590 cards rest on those slides alone, and the staff has not answered (Ed #305, #306).

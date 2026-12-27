@@ -1,14 +1,14 @@
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { api } from '../api/client'
-import type { Mastery } from '../api/types'
+import type { Mastery, StudyCounts } from '../api/types'
 import { useApp } from '../AppContext'
 import { ProgressLegend, ProgressStack } from '../components/charts'
 import { PageTitle } from '../components/Layout'
 import { VersionLine } from '../components/VersionBadge'
 import { Button, Chip, ErrorBox, Panel, SectionTitle, Spinner, Toggle } from '../components/ui'
 import { useAsync } from '../hooks/useAsync'
-import { emptySpec, specToSearch, type StudySpec } from '../lib/session'
+import { emptySpec, officialSpec, specToSearch, type StudySpec } from '../lib/session'
 
 export default function Home() {
   const { meta, settings } = useApp()
@@ -33,8 +33,6 @@ export default function Home() {
 
   if (ov.error) return <ErrorBox message={ov.error} onRetry={ov.reload} />
   const o = ov.data
-  const due = o?.due
-  const total = due ? due.new + due.learning + due.review : 0
 
   return (
     <div className="space-y-5">
@@ -56,23 +54,21 @@ export default function Home() {
         {!o ? (
           <Spinner />
         ) : (
-          <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <p className="text-sm text-slate-500 dark:text-slate-400">Due now</p>
-              <p className="text-5xl font-semibold tracking-tight">{total}</p>
-              <div className="mt-2 flex gap-4 text-sm font-semibold">
-                <span className="text-sky-600 dark:text-sky-400">{due!.new} new</span>
-                <span className="text-orange-600 dark:text-orange-400">{due!.learning} learning</span>
-                <span className="text-emerald-600 dark:text-emerald-400">{due!.review} review</span>
-              </div>
-              <p className="mt-3 text-sm text-slate-500 dark:text-slate-400">
-                Today: {o.today.reviews} reviews · {o.today.minutes} min · streak {o.streak} d
-                {o.today.auto_graded > 0 && ` · exam questions ${o.today.auto_correct}/${o.today.auto_graded}`}
-              </p>
+          <div className="space-y-4">
+            <div className="grid gap-3 sm:grid-cols-2">
+              <StudyButton
+                primary
+                title="Study · official"
+                text="Due cards + new official exam questions"
+                counts={o.due_official}
+                onClick={() => go(officialSpec())}
+              />
+              <StudyButton title="Study · all" text="Due cards + all new cards" counts={o.due} onClick={() => go(emptySpec())} />
             </div>
-            <Button variant="primary" className="h-14 px-8 text-lg sm:min-w-56" onClick={() => go(emptySpec())}>
-              {total ? 'Study now' : 'All caught up ✓'}
-            </Button>
+            <p className="text-sm text-slate-500 dark:text-slate-400">
+              Today: {o.today.reviews} reviews · {o.today.minutes} min · streak {o.streak} d
+              {o.today.auto_graded > 0 && ` · exam questions ${o.today.auto_correct}/${o.today.auto_graded}`}
+            </p>
           </div>
         )}
       </Panel>
@@ -260,6 +256,41 @@ function groupByWeek(rows: Mastery[]) {
     map.set(r.week, w)
   }
   return [...map.values()].sort((a, b) => a.week - b.week)
+}
+
+function StudyButton({
+  title,
+  text,
+  counts,
+  onClick,
+  primary = false,
+}: {
+  title: string
+  text: string
+  counts: StudyCounts
+  onClick: () => void
+  primary?: boolean
+}) {
+  const total = counts.new + counts.learning + counts.review
+  const look = primary
+    ? 'bg-indigo-600 text-white hover:bg-indigo-500 active:bg-indigo-700'
+    : 'bg-white ring-1 ring-slate-300 hover:bg-slate-50 active:bg-slate-100 dark:bg-slate-900 dark:ring-slate-700 dark:hover:bg-slate-800'
+  const muted = primary ? 'text-indigo-100' : 'text-slate-500 dark:text-slate-400'
+  const color = (c: string) => (primary ? '' : c)
+  return (
+    <button type="button" onClick={onClick} className={`rounded-2xl p-4 text-left transition-colors ${look}`}>
+      <span className="flex items-baseline justify-between gap-3">
+        <span className="text-lg font-semibold">{title}</span>
+        <span className="text-3xl font-semibold tracking-tight tabular-nums">{total || '✓'}</span>
+      </span>
+      <span className={`mt-0.5 block text-sm ${muted}`}>{text}</span>
+      <span className="mt-3 flex flex-wrap gap-x-4 text-sm font-semibold tabular-nums">
+        <span className={color('text-sky-600 dark:text-sky-400')}>{counts.new} new</span>
+        <span className={color('text-orange-600 dark:text-orange-400')}>{counts.learning} learning</span>
+        <span className={color('text-emerald-600 dark:text-emerald-400')}>{counts.review} review</span>
+      </span>
+    </button>
+  )
 }
 
 function QuickTile({

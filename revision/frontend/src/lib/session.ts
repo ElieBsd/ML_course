@@ -12,6 +12,8 @@ export interface StudySpec {
   lectures: string[]
   themes: string[]
   origins: string[]
+  /** Origins allowed for new cards only (due cards are not filtered); empty = all. */
+  newOrigins: string[]
   types: string[]
   core: boolean
   includeNotDue: boolean
@@ -24,10 +26,14 @@ export const emptySpec = (mode: Mode = 'study'): StudySpec => ({
   lectures: [],
   themes: [],
   origins: [],
+  newOrigins: [],
   types: [],
   core: false,
   includeNotDue: false,
 })
+
+/** Home "Study · official": every due card, but new cards only from official exams. */
+export const officialSpec = (): StudySpec => ({ ...emptySpec(), newOrigins: ['exam_official'] })
 
 const list = (v: string | null) => (v ? v.split(',').filter(Boolean) : [])
 
@@ -40,6 +46,7 @@ export function specFromSearch(sp: URLSearchParams): StudySpec {
     lectures: list(sp.get('lectures')),
     themes: list(sp.get('themes')),
     origins: list(sp.get('origins')),
+    newOrigins: list(sp.get('new_origins')),
     types: list(sp.get('types')),
     core: sp.get('core') === 'true',
     includeNotDue: sp.get('include_not_due') === 'true',
@@ -55,6 +62,7 @@ export function specToParams(s: StudySpec): Record<string, string | number | boo
     lectures: s.lectures.join(',') || undefined,
     themes: s.themes.join(',') || undefined,
     origins: s.origins.join(',') || undefined,
+    new_origins: s.newOrigins.join(',') || undefined,
     types: s.types.join(',') || undefined,
     core: s.core || undefined,
     include_not_due: s.includeNotDue || undefined,
@@ -69,6 +77,7 @@ export function specToSearch(s: StudySpec): string {
 }
 
 export function describeSpec(s: StudySpec): string {
+  const official = s.newOrigins.join() === 'exam_official' // short: the title is cut early on a phone
   const base =
     s.mode === 'exam'
       ? s.includeNotDue
@@ -80,12 +89,15 @@ export function describeSpec(s: StudySpec): string {
           ? `Custom drill${s.limit ? ` · ${s.limit}` : ''}`
           : s.mode === 'starred'
             ? 'Starred'
-            : 'Study'
+            : official
+              ? 'Official'
+              : 'Study'
   const parts: string[] = []
   if (s.weeks.length) parts.push(`week ${s.weeks.join(', ')}`)
   if (s.lectures.length) parts.push(s.lectures.join(', '))
   if (s.themes.length) parts.push(s.themes.join(', '))
   if (s.origins.length) parts.push(s.origins.map(originShort).join(', '))
+  if (s.newOrigins.length && !official) parts.push(`new: ${s.newOrigins.map(originShort).join(', ')}`)
   if (s.types.length) parts.push(s.types.join(', '))
   if (s.core) parts.push('essentials')
   return parts.length ? `${base} — ${parts.join(' · ')}` : base

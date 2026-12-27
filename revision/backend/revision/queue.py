@@ -7,6 +7,7 @@ and drives new/review interleaving.
 Modes
 - study : due learning/relearning → interleaved (due reviews, new items within daily limits).
           Filters (weeks/lectures/themes/origins/types/core) turn it into the "filtered" mode.
+          `new_origins` restricts the new items only: due cards of every origin still come.
 - exam  : study restricted to tf/mcq exam cards (official and/or unofficial);
           with `include_not_due`, a random drill over all unlocked exam items.
 - weak  : introduced items ranked by weakness score, top N per session.
@@ -73,6 +74,7 @@ class QueueRequest:
     learn_ahead: bool = False  # take a learning item that is not yet due (user chose "continue")
     ignore_limits: bool = False  # "review anyway" past the daily review cap
     limit: int | None = None  # N for weak / drill
+    new_origins: set[str] = field(default_factory=set)  # study: origins allowed for *new* items (empty = all)
 
 
 @dataclass
@@ -225,7 +227,8 @@ def _study(conn, content: Content, rows, settings: Settings, req: QueueRequest, 
     for row, lc in rows:
         st = row["state"]
         if st == "new":
-            new.append((row, lc))
+            if not req.new_origins or lc.card.origin in req.new_origins:
+                new.append((row, lc))
         elif st in LEARNING_STATES:
             (learning_due if row["due_utc"] <= now_s else learning_later).append(row)
         elif row["due_utc"] < day_end_s:

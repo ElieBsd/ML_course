@@ -49,6 +49,7 @@ def overview(conn: sqlite3.Connection, content: Content, settings: Settings, sch
     suspended = conn.execute("SELECT COUNT(*) FROM items WHERE suspended = 1").fetchone()[0]
     starred = sum(1 for r, _ in rows if r["starred_utc"] is not None)  # = size of a Starred session
     queue = next_item(conn, content, settings, sched, QueueRequest(mode="study"), now)
+    official = next_item(conn, content, settings, sched, QueueRequest(mode="study", new_origins={"exam_official"}), now)
     start, _ = day_bounds(now, content.course.timezone, content.course.day_rollover_hour)
     today = conn.execute(
         "SELECT COUNT(*) n, COALESCE(SUM(duration_ms), 0) ms, SUM(auto_graded) auto, SUM(correct) ok"
@@ -71,6 +72,7 @@ def overview(conn: sqlite3.Connection, content: Content, settings: Settings, sch
         "suspended": suspended,
         "starred": starred,
         "due": queue.counts,
+        "due_official": official.counts,  # Home "Study · official": new items = official questions only
         "today": {
             "reviews": today["n"],
             "new": new_today,

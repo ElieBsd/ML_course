@@ -116,3 +116,52 @@ def test_migration_from_v1_keeps_items(tmp_path):
     assert migrate(conn) == len(MIGRATIONS) >= 2
     row = conn.execute("SELECT * FROM items WHERE item_id = 'a'").fetchone()
     assert row["reps"] == 7 and row["starred_utc"] is None
+
+
+def test_stars_cli_markdown(client, conn, cfg, content, clock, monkeypatch):
+    from typer.testing import CliRunner
+
+    from revision import cli
+
+    for i in ("04b-noise", "exam-2023-q30", "04a-multi", "04a-cloze::c2", "exam-2025-q24"):
+        star(client, i)
+    client.put("/api/settings", json={"reserved_exams": [2025]})
+    for answer, guessed in ((True, False), (False, True)):  # wrong, then right by luck
+        body = {"item_id": "exam-2023-q30", "session_id": "s", "answer": answer, "guessed": guessed}
+        assert client.post("/api/review", json=body).status_code == 200
+    client.post("/api/review", json={"item_id": "04a-multi", "session_id": "s", "answer": [0, 2]})
+    before = list(conn.iterdump())
+
+    monkeypatch.setattr(cli, "load_config", lambda: cfg)
+    res = CliRunner().invoke(cli.app, ["stars"])
+    assert res.exit_code == 0, res.output
+    out = res.output
+    assert out.startswith("# Starred cards (4)")
+    assert "exam-2025-q24" not in out and "lambdas" not in out  # reserved
+    order = [
+        "## 04a",
+        "### Generalization",
+        "`exam-2023-q30`",
+        "`04a-cloze::c2`",
+        "`04a-multi`",
+        "## 04b",
+        "### BV",
+        "`04b-noise`",
+    ]
+    assert [out.index(s) for s in order] == sorted(out.index(s) for s in order)
+    q30 = out[out.index("`exam-2023-q30`") : out.index("`04a-cloze::c2`")]
+    assert "correct answer: False" in q30 and "my last answer: False (correct), 2026-10-05" in q30
+    assert "errors: 1 of 2 reviews" in q30 and "guessed: yes (last answer), 1 time(s)" in q30
+    assert "Final 2023 Q30 (`exam/final-exam-2023-solutions.pdf` p. 2)" in q30
+    assert "my last answer: $\\lambda$ ; $w$ (wrong)" in out
+    assert "my last answer: never answered" in out
+    assert list(conn.iterdump()) == before
+
+
+def test_readonly_connection_refuses_writes(conn, cfg):
+    from revision.db import connect_readonly
+
+    ro = connect_readonly(cfg.db_path)
+    with pytest.raises(sqlite3.OperationalError):
+        ro.execute("UPDATE items SET starred_utc = 'x'")
+    ro.close()

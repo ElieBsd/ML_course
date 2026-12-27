@@ -27,6 +27,7 @@ ssh elie@ml-vps '~/ML_course/revision/deploy/update.sh'          # deploy origin
 # CLI on the live db — non-interactive ssh does not read ~/.bashrc, so pass the data dir explicitly:
 ssh elie@ml-vps 'cd ~/ML_course/revision && REVISION_DATA_DIR=/var/lib/revision .venv/bin/revision reports list'
 ssh elie@ml-vps 'cd ~/ML_course/revision && REVISION_DATA_DIR=/var/lib/revision .venv/bin/revision reports resolve 3 --note "…"'
+ssh elie@ml-vps 'cd ~/ML_course/revision && REVISION_DATA_DIR=/var/lib/revision .venv/bin/revision stars'   # my ★ cards, to explain
 ssh -t elie@ml-vps 'sudo systemctl start revision-backup'        # manual backup (daily timer at 03:30 keeps 30)
 deploy/pull-backup.sh                                            # copy the latest backup into data/backups/
 ssh elie@ml-vps 'journalctl -u revision -n 100 --no-pager'       # logs
@@ -44,6 +45,7 @@ Restore a db (on the VPS): `sudo systemctl stop revision`, remove `/var/lib/revi
 uv run revision content check --db       # + list DB items whose card disappeared (orphans)
 uv run revision reports list [--all]     # card reports flagged in the app (markdown) — process at the start of a content session
 uv run revision reports resolve 3 --note "fixed formula"
+uv run revision stars                    # starred cards in markdown, by lecture and theme (read-only, reserved finals left out)
 uv run revision backup                   # online SQLite backup → data/backups/ (keeps 30)
 uv run revision export -o dump.json      # full JSON dump
 uv run revision content mark-added       # exam-index: set status added for every official card that exists

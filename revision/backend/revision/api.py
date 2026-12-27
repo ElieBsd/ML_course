@@ -198,6 +198,7 @@ def queue(
     learn_ahead: bool = False,
     ignore_limits: bool = False,
     limit: Annotated[int | None, Query(ge=1, le=1000)] = None,
+    new_origins: str | None = None,
 ):
     req = QueueRequest(
         mode,
@@ -208,6 +209,7 @@ def queue(
         learn_ahead,
         ignore_limits,
         limit,
+        _csv(new_origins),
     )
     settings = load_settings(conn)
     sched = FsrsScheduler(settings)

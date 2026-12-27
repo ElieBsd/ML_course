@@ -83,13 +83,13 @@ def test_day_bounds_dst_end_is_25h():
 
 def test_new_items_in_course_order_with_cloze_siblings_buried(conn, content, clock):
     res = nxt(conn, content, clock)
-    assert res.item_id == "04a-basic"
+    assert res.item_id == "exam-2023-q30"
     assert res.counts == {"new": 8, "learning": 0, "review": 0}  # 9 active items, c2 buried
     order = drain(conn, content, clock)
     assert set(order) == ACTIVE_ITEMS - {"04a-cloze::c2"}
-    # concept cards of 04a, then 04a exam-style, then 04a official, then 04b
+    # 04a official questions, then 04a concept, then 04a exam-style, then 04b
     pos = order.index
-    assert pos("04a-multi") < pos("style-04a-k") < pos("exam-2023-q30") < pos("04b-noise")
+    assert pos("exam-2025-q24") < pos("04a-basic") < pos("04a-multi") < pos("style-04a-k") < pos("04b-noise")
     # next day the buried sibling shows up
     clock.advance(days=1)
     assert nxt(conn, content, clock).item_id == "04a-cloze::c2"
@@ -109,7 +109,7 @@ def test_inactive_lectures_and_orphans_excluded(conn, content, clock, cfg, tree)
 
 def test_new_per_day_limit(conn, content, clock):
     update_settings(conn, {"new_per_day": 2})
-    assert drain(conn, content, clock) == ["04a-basic", "04a-cloze::c1"]
+    assert drain(conn, content, clock) == ["exam-2023-q30", "exam-2025-q24"]
     res = nxt(conn, content, clock)
     assert res.done and res.counts["new"] == 0
     clock.advance(days=1)
@@ -163,10 +163,37 @@ def test_interleave_new_among_reviews(conn, content, clock):
 
 
 def test_suspended_items_skipped(conn, content, clock):
-    set_suspended(conn, content, "04a-basic", True)
-    assert nxt(conn, content, clock).item_id != "04a-basic"
-    set_suspended(conn, content, "04a-basic", False)
-    assert nxt(conn, content, clock).item_id == "04a-basic"
+    set_suspended(conn, content, "exam-2023-q30", True)
+    assert nxt(conn, content, clock).item_id != "exam-2023-q30"
+    set_suspended(conn, content, "exam-2023-q30", False)
+    assert nxt(conn, content, clock).item_id == "exam-2023-q30"
+
+
+def test_new_origins_restricts_new_items_only(conn, content, clock):
+    """Home "Study · official": due cards of every origin, new cards only from official exams."""
+    rev(conn, content, clock, "04a-basic", rating=4)
+    rev(conn, content, clock, "style-04a-k", correct=False)
+    clock.advance(days=200)
+    official = {"new_origins": {"exam_official"}}
+    assert nxt(conn, content, clock, **official).counts == {"new": 2, "learning": 1, "review": 1}
+    assert nxt(conn, content, clock).counts == {"new": 6, "learning": 1, "review": 1}
+    # the usual origin filter also hides the due cards
+    only = nxt(conn, content, clock, filters=Filters(origins={"exam_official"}))
+    assert only.counts == {"new": 2, "learning": 0, "review": 0}
+    assert set(drain(conn, content, clock, **official)) == {
+        "04a-basic",
+        "style-04a-k",
+        "exam-2023-q30",
+        "exam-2025-q24",
+    }
+
+
+def test_new_per_day_shared_between_official_and_all(conn, content, clock):
+    update_settings(conn, {"new_per_day": 3})
+    official = {"new_origins": {"exam_official"}}
+    assert drain(conn, content, clock, **official) == ["exam-2023-q30", "exam-2025-q24"]
+    assert nxt(conn, content, clock).counts["new"] == 1  # 2 of the 3 already used
+    assert drain(conn, content, clock) == ["04a-basic"]
 
 
 @pytest.mark.parametrize(

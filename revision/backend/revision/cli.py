@@ -208,3 +208,22 @@ def reports_resolve(report_id: int, note: str = typer.Option(..., "--note", help
     finally:
         conn.close()
     typer.echo(f"report #{report_id} resolved")
+
+
+@app.command("stars")
+def stars_list() -> None:
+    """Markdown list of the starred cards, by lecture and theme (read-only; reserved finals left out)."""
+    from revision.db import connect_readonly
+    from revision.settings import load_settings
+    from revision.stars import stars_markdown
+
+    cfg, content = _load_or_exit()
+    if not cfg.db_path.exists():
+        typer.secho("no database yet", fg="red", err=True)
+        sys.exit(1)
+    conn = connect_readonly(cfg.db_path)
+    try:
+        view = content.without_reserved(set(load_settings(conn).reserved_exams))
+        typer.echo(stars_markdown(conn, view))
+    finally:
+        conn.close()
