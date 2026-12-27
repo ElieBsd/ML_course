@@ -9,7 +9,8 @@ Modes
           Filters (weeks/lectures/themes/origins/types/core) turn it into the "filtered" mode.
           `new_origins` restricts the new items only: due cards of every origin still come.
 - exam  : study restricted to tf/mcq exam cards (official and/or unofficial);
-          with `include_not_due`, a random drill over all unlocked exam items.
+          with `include_not_due`, a random drill over all unlocked exam items
+          (`unseen_first`: never-seen ones first, then seen ones up to `limit`).
 - weak  : introduced items ranked by weakness score, top N per session.
 - drill : N random items from the filter, ignoring due dates.
 - starred: every starred item of the filter, random order, ignoring due dates (personal bookmarks).
@@ -75,6 +76,7 @@ class QueueRequest:
     ignore_limits: bool = False  # "review anyway" past the daily review cap
     limit: int | None = None  # N for weak / drill
     new_origins: set[str] = field(default_factory=set)  # study: origins allowed for *new* items (empty = all)
+    unseen_first: bool = False  # drills: never-seen items before the already seen ones
 
 
 @dataclass
@@ -187,7 +189,13 @@ def next_item(
 def _drill(conn, rows, req: QueueRequest, n: int | None) -> QueueResult:
     seen = _session_item_ids(conn, req.session_id)
     seed = req.session_id or "no-session"
-    pool = sorted(rows, key=lambda rl: _stable_rand(seed, rl[0]["item_id"]))
+    pool = sorted(
+        rows,
+        key=lambda rl: (
+            req.unseen_first and rl[0]["introduced_utc"] is not None,
+            _stable_rand(seed, rl[0]["item_id"]),
+        ),
+    )
     total = len(pool) if n is None else min(n, len(pool))
     done = len(seen & {r["item_id"] for r, _ in pool})
     remaining = [r for r, _ in pool if r["item_id"] not in seen]

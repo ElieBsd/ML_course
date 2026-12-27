@@ -360,6 +360,20 @@ def test_version_reports_server_commit_and_served_ui_build(client, cfg):
     assert client.get("/api/version").json()["ui"]["id"] == "abc1234-20261219T0900Z"
 
 
+def test_queue_unseen_first(client):
+    client.post("/api/review", json={"item_id": "exam-2023-q30", "session_id": "a", "answer": False})
+    params = {
+        "mode": "exam",
+        "include_not_due": True,
+        "unseen_first": True,
+        "origins": "exam_official",
+        "lectures": "04a",
+    }
+    for s in "bcdefg":
+        q = client.get("/api/queue", params={**params, "session_id": s, "limit": 2}).json()
+        assert q["item"]["item_id"] == "exam-2025-q24" and q["counts"]["total"] == 2
+
+
 def test_queue_new_origins_and_overview_counts(client):
     ov = client.get("/api/stats/overview").json()
     for params, key in (({}, "due"), ({"new_origins": "exam_official"}, "due_official")):

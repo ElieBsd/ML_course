@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { formatInterval } from '../format'
 import { normalizeMath } from '../markdown'
 import { CLOZE_END, CLOZE_START, rehypeCloze } from '../rehypeCloze'
-import { describeSpec, emptySpec, officialSpec, specFromSearch, specToSearch } from '../session'
+import { describeSpec, emptySpec, examSeriesSpec, officialSpec, specFromSearch, specToSearch } from '../session'
 import { choiceOrder } from '../shuffle'
 import { previewText } from '../text'
 
@@ -76,6 +76,20 @@ describe('choiceOrder', () => {
 })
 
 describe('study spec <-> URL', () => {
+  it('exam series keeps the selection, official questions only, never seen first', () => {
+    const spec = examSeriesSpec({ ...emptySpec(), lectures: ['01a', '07b'], origins: ['exam_style'] }, 25)
+    const sp = new URLSearchParams(specToSearch(spec))
+    expect(Object.fromEntries(sp)).toEqual({
+      mode: 'exam',
+      lectures: '01a,07b',
+      origins: 'exam_official',
+      include_not_due: 'true',
+      unseen_first: 'true',
+      limit: '25',
+    })
+    expect(specFromSearch(sp)).toEqual(spec)
+    expect(describeSpec(spec)).toBe('Exam series — 01a, 07b')
+  })
   it('Study · official restricts only the new cards', () => {
     const search = specToSearch(officialSpec())
     expect(search).toBe('mode=study&new_origins=exam_official')

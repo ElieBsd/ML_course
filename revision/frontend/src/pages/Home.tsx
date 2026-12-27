@@ -8,7 +8,7 @@ import { PageTitle } from '../components/Layout'
 import { VersionLine } from '../components/VersionBadge'
 import { Button, Chip, ErrorBox, Panel, SectionTitle, Spinner, Toggle } from '../components/ui'
 import { useAsync } from '../hooks/useAsync'
-import { emptySpec, officialSpec, specToSearch, type StudySpec } from '../lib/session'
+import { emptySpec, examSeriesSpec, officialSpec, specToSearch, type StudySpec } from '../lib/session'
 
 export default function Home() {
   const { meta, settings } = useApp()
@@ -17,6 +17,8 @@ export default function Home() {
   const lec = useAsync(() => api.byLecture(), [])
   const [spec, setSpec] = useState<StudySpec>(emptySpec())
   const [drillN, setDrillN] = useState<number | null>(null)
+
+  const [seriesN, setSeriesN] = useState(25)
 
   const go = (s: StudySpec) => navigate(`/review?${specToSearch(s)}`)
   const toggle = <K extends 'weeks' | 'lectures' | 'themes' | 'origins' | 'types'>(key: K, v: StudySpec[K][number]) =>
@@ -186,19 +188,15 @@ export default function Home() {
                 <Button onClick={() => go({ ...spec, mode: 'drill', limit: drillN ?? settings?.drill_n ?? 20 })}>
                   Drill random
                 </Button>
-                <label className="sr-only" htmlFor="drill-n">
-                  Number of cards
-                </label>
-                <input
-                  id="drill-n"
-                  type="number"
-                  min={1}
-                  max={500}
-                  value={drillN ?? settings?.drill_n ?? 20}
-                  onChange={(e) => setDrillN(Math.max(1, Math.min(500, Number(e.target.value) || 1)))}
-                  className="h-11 w-20 rounded-xl border border-slate-200 bg-white px-3 text-base tabular-nums dark:border-slate-700 dark:bg-slate-950"
-                />
+                <CountInput label="Number of cards" value={drillN ?? settings?.drill_n ?? 20} onChange={setDrillN} />
                 <span className="text-sm text-slate-500">cards, ignoring due dates</span>
+              </span>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <Button onClick={() => go(examSeriesSpec(spec, seriesN))}>Exam series</Button>
+              <CountInput label="Number of questions" value={seriesN} onChange={setSeriesN} />
+              <span className="text-sm text-slate-500 dark:text-slate-400">
+                official questions, never seen first, then seen ones to fill the series
               </span>
             </div>
           </div>
@@ -316,6 +314,20 @@ function QuickTile({
       <span className="block font-semibold">{title}</span>
       <span className="mt-1 block text-sm text-slate-500 dark:text-slate-400">{text}</span>
     </button>
+  )
+}
+
+function CountInput({ label, value, onChange }: { label: string; value: number; onChange: (n: number) => void }) {
+  return (
+    <input
+      type="number"
+      aria-label={label}
+      min={1}
+      max={500}
+      value={value}
+      onChange={(e) => onChange(Math.max(1, Math.min(500, Number(e.target.value) || 1)))}
+      className="h-11 w-20 rounded-xl border border-slate-200 bg-white px-3 text-base tabular-nums dark:border-slate-700 dark:bg-slate-950"
+    />
   )
 }
 

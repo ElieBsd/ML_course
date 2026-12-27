@@ -241,6 +241,23 @@ def test_exam_mode_include_not_due_drills_everything_once(conn, content, clock):
     assert sorted(got) == sorted(EXAM_ITEMS)
 
 
+def test_exam_series_never_seen_first_then_seen(conn, content, clock):
+    rev(conn, content, clock, "exam-2023-q30", rating=4)
+    kw = {"mode": "exam", "include_not_due": True, "unseen_first": True}
+    official = Filters(origins={"exam_official"}, lectures={"04a"})
+    for s in range(6):  # whatever the random order of the session
+        res = nxt(conn, content, clock, filters=official, session_id=f"peek{s}", limit=25, **kw)
+        assert res.item_id == "exam-2025-q24" and res.counts == {"remaining": 2, "done": 0, "total": 2}
+    # the seen question completes the series; no unofficial card, nothing outside the lecture filter
+    assert drain(conn, content, clock, filters=official, session_id="S", limit=25, **kw) == [
+        "exam-2025-q24",
+        "exam-2023-q30",
+    ]
+    assert nxt(conn, content, clock, filters=Filters(lectures={"04b"}), session_id="T", **kw).done
+    # `limit` cuts the series
+    assert len(drain(conn, content, clock, session_id="U", limit=1, **kw)) == 1
+
+
 def test_drill_n_random_items_ignoring_due(conn, content, clock):
     a = nxt(conn, content, clock, mode="drill", session_id="A", limit=3)
     assert a.counts == {"remaining": 3, "done": 0, "total": 3}
