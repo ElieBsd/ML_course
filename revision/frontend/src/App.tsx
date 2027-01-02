@@ -8,6 +8,7 @@ import Home from './pages/Home'
 // Review/Browse/Stats pull in KaTeX + markdown: load them on demand to keep the first paint small.
 const Review = lazy(() => import('./pages/Review'))
 const Browse = lazy(() => import('./pages/Browse'))
+const Starred = lazy(() => import('./pages/Starred'))
 const CardPage = lazy(() => import('./pages/CardPage'))
 const Stats = lazy(() => import('./pages/Stats'))
 const Reports = lazy(() => import('./pages/Reports'))
@@ -24,6 +25,7 @@ export default function App() {
             <Route element={<Layout />}>
               <Route index element={<Home />} />
               <Route path="browse" element={<Browse />} />
+              <Route path="starred" element={<Starred />} />
               <Route path="browse/:id" element={<CardPage />} />
               <Route path="sheet" element={<Gallery />} />
               <Route path="stats" element={<Stats />} />

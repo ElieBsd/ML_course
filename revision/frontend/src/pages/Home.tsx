@@ -103,9 +103,9 @@ export default function Home() {
               {o && <span className="ml-1.5 font-normal text-slate-500 tabular-nums dark:text-slate-400">· {o.starred}</span>}
             </>
           }
-          text={o?.starred ? 'Your bookmarked cards, any due date' : 'Tap ☆ on a card (or press M) to bookmark it'}
+          text={o?.starred ? 'Your bookmarked cards, by theme or lecture' : 'Tap ☆ on a card (or press M) to bookmark it'}
           disabled={!o?.starred}
-          onClick={() => go(emptySpec('starred'))}
+          onClick={() => navigate('/starred')}
         />
       </div>
 

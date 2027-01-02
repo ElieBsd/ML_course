@@ -1,23 +1,16 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { api } from '../api/client'
-import type { CardSummary } from '../api/types'
 import { useApp } from '../AppContext'
+import { CardRow } from '../components/CardRow'
 import { ReservedNote } from '../components/ReservedNote'
 import { PageTitle } from '../components/Layout'
-import { Chip, ErrorBox, OriginBadge, Panel, Spinner, Tag } from '../components/ui'
+import { Chip, ErrorBox, Panel, Spinner } from '../components/ui'
 import { useAsync } from '../hooks/useAsync'
-import { previewText } from '../lib/text'
-
-const STATE_STYLE: Record<string, string> = {
-  new: 'bg-sky-500',
-  learning: 'bg-orange-500',
-  relearning: 'bg-orange-500',
-  review: 'bg-emerald-500',
-}
+import { useStarToggle } from '../hooks/useStarToggle'
 
 export default function Browse() {
-  const { meta, toast } = useApp()
+  const { meta } = useApp()
   const [sp, setSp] = useSearchParams()
   const [q, setQ] = useState(sp.get('q') ?? '')
   const lecture = sp.get('lecture') ?? ''
@@ -48,25 +41,7 @@ export default function Browse() {
     [query, lecture, origin, type, starred],
   )
 
-  /** Star or unstar every item of a card (one item per card since the tf/mcq-only rules). The row stays
-   * listed until the next reload, so an unstar under the Starred filter can be undone with a second tap. */
-  const toggleStar = async (c: CardSummary) => {
-    const next = !c.items.some((i) => i.starred)
-    const patch = (on: boolean) =>
-      setData((d) =>
-        d && {
-          ...d,
-          cards: d.cards.map((x) => (x.id === c.id ? { ...x, items: x.items.map((i) => ({ ...i, starred: on })) } : x)),
-        },
-      )
-    patch(next)
-    try {
-      await Promise.all(c.items.map((i) => api.star(i.item_id, next)))
-    } catch (e) {
-      patch(!next)
-      toast((e as Error).message, 'error')
-    }
-  }
+  const toggleStar = useStarToggle(setData)
 
   const setParam = (k: string, v: string) => {
     const next = new URLSearchParams(sp)
@@ -145,49 +120,5 @@ export default function Browse() {
         </ul>
       )}
     </div>
-  )
-}
-
-function CardRow({ c, onStar }: { c: CardSummary; onStar: () => void }) {
-  const on = c.items.some((i) => i.starred)
-  return (
-    <li className="relative">
-      <Link
-        to={`/browse/${c.id}`}
-        className={`block rounded-2xl bg-white p-3.5 pr-14 shadow-sm ring-1 ring-slate-200 hover:ring-indigo-400 dark:bg-slate-900 dark:ring-slate-800 ${
-          c.active ? '' : 'opacity-60'
-        }`}
-      >
-        <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
-          <OriginBadge origin={c.origin} examLabel={c.exam_label} />
-          <Tag>{c.lecture}</Tag>
-          <Tag>{c.type}</Tag>
-          {!c.active && <Tag>inactive</Tag>}
-          <span className="ml-auto flex items-center gap-1" aria-label="Item states">
-            {c.items.map((i) => (
-              <span
-                key={i.item_id}
-                title={`${i.item_id}: ${i.suspended ? 'suspended' : i.state}`}
-                className={`h-2.5 w-2.5 rounded-full ${i.suspended ? 'bg-slate-300 dark:bg-slate-600' : STATE_STYLE[i.state]}`}
-              />
-            ))}
-          </span>
-        </div>
-        <p className="text-[0.95rem] text-slate-700 dark:text-slate-200">{previewText(c.front)}</p>
-        <p className="mt-1 font-mono text-xs text-slate-400">{c.id}</p>
-      </Link>
-      <button
-        type="button"
-        onClick={onStar}
-        aria-pressed={on}
-        aria-label={on ? `Remove star from ${c.id}` : `Star ${c.id}`}
-        title={on ? 'Starred — tap to remove' : 'Star: bookmark this card'}
-        className={`absolute right-1.5 bottom-1.5 flex h-11 w-11 items-center justify-center rounded-xl text-xl hover:bg-slate-100 dark:hover:bg-slate-800 ${
-          on ? 'text-amber-500 dark:text-amber-400' : 'text-slate-400 dark:text-slate-500'
-        }`}
-      >
-        <span aria-hidden="true">{on ? '★' : '☆'}</span>
-      </button>
-    </li>
   )
 }
